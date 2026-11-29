@@ -1,7 +1,7 @@
 {
   "source": "SP9CXN",
   "source_url": "https://sp9cxn.pzk.pl/kalendarz.html",
-  "source_updated": "2026-11-25",
+  "source_updated": "2026-11-28",
   "months": [
     "2026-11",
     "2026-12"
@@ -1316,17 +1316,17 @@
       "problems": []
     },
     {
-      "id": "de191aa5bfc9",
+      "id": "40c53c913b02",
       "name": "Powstanie Listopadowe 1830 Dzień Podchorążego CW/SSB",
       "section": "domestic",
       "domestic": true,
       "section_month": 11,
       "section_year": 2026,
-      "start_utc": "2026-11-29T15:00:00Z",
-      "end_utc": "2026-11-29T17:00:00Z",
-      "start_raw": "29.11.2026 15:00",
-      "end_raw": "29.11.2026 17:00",
-      "rules_url": "https://sp9cxn.pzk.pl/powstanie_listopad_2026.pdf",
+      "start_utc": "2026-11-30T16:00:00Z",
+      "end_utc": null,
+      "start_raw": "30.11.2026 16:00",
+      "end_raw": "3011.2026 17:59",
+      "rules_url": "https://sp9cxn.pzk.pl/powstanie%20listopad_cwssb_2027.pdf",
       "rules_pl_url": null,
       "rules_pl_machine_translated": false,
       "vhf": false,
@@ -1337,30 +1337,9 @@
       "unconfirmed": false,
       "old_rules": false,
       "no_ru_by_contacts": false,
-      "problems": []
-    },
-    {
-      "id": "a82744bda8da",
-      "name": "Powstanie Listopadowe 1830 Dzień Podchorążego DIGI",
-      "section": "domestic",
-      "domestic": true,
-      "section_month": 11,
-      "section_year": 2026,
-      "start_utc": "2026-11-29T17:00:00Z",
-      "end_utc": "2026-11-29T17:59:00Z",
-      "start_raw": "29.11.2026 17:00",
-      "end_raw": "29.11.2026 17:59",
-      "rules_url": "https://sp9cxn.pzk.pl/powstanie_listopad_digi_2027.pdf",
-      "rules_pl_url": null,
-      "rules_pl_machine_translated": false,
-      "vhf": false,
-      "modes": [
-        "DIGI"
-      ],
-      "unconfirmed": false,
-      "old_rules": false,
-      "no_ru_by_contacts": false,
-      "problems": []
+      "problems": [
+        "end_unparsed"
+      ]
     },
     {
       "id": "4686b75b3439",
@@ -1379,6 +1358,29 @@
       "vhf": false,
       "modes": [
         "CW"
+      ],
+      "unconfirmed": false,
+      "old_rules": false,
+      "no_ru_by_contacts": false,
+      "problems": []
+    },
+    {
+      "id": "a3f563dff119",
+      "name": "Powstanie Listopadowe 1830 Dzień Podchorążego DIGI",
+      "section": "domestic",
+      "domestic": true,
+      "section_month": 11,
+      "section_year": 2026,
+      "start_utc": "2026-11-30T18:00:00Z",
+      "end_utc": "2026-11-30T18:59:00Z",
+      "start_raw": "30.11.2026 18:00",
+      "end_raw": "30.11.2026 18:59",
+      "rules_url": "https://sp9cxn.pzk.pl/powstanie_listopad_digi_2027.pdf",
+      "rules_pl_url": null,
+      "rules_pl_machine_translated": false,
+      "vhf": false,
+      "modes": [
+        "DIGI"
       ],
       "unconfirmed": false,
       "old_rules": false,
