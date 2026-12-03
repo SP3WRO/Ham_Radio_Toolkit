@@ -1,7 +1,7 @@
 {
   "source": "SP9CXN",
   "source_url": "https://sp9cxn.pzk.pl/kalendarz.html",
-  "source_updated": "2026-11-30",
+  "source_updated": "2026-12-02",
   "months": [
     "2026-12",
     "2027-01",
@@ -1745,7 +1745,7 @@
         "RTTY"
       ],
       "unconfirmed": false,
-      "old_rules": true,
+      "old_rules": false,
       "no_ru_by_contacts": false,
       "problems": []
     },
@@ -2915,8 +2915,8 @@
       "end_utc": "2027-02-09T20:29:00Z",
       "start_raw": "09.02.2027 19:00",
       "end_raw": "09.02.2027 20:29",
-      "rules_url": "https://www.darc.de/der-club/referate/conteste/ft4-contest/ft4-rules/",
-      "rules_pl_url": "https://www-darc-de.translate.goog/der-club/referate/conteste/ft4-contest/ft4-rules/?_x_tr_sl=auto&_x_tr_tl=pl&_x_tr_hl=pl",
+      "rules_url": "https://www.darc.de/der-club/referate/conteste/ft4-contest/darc-ft4-contest-english-version/darc-ft4-rules/",
+      "rules_pl_url": "https://www-darc-de.translate.goog/der-club/referate/conteste/ft4-contest/darc-ft4-contest-english-version/darc-ft4-rules/?_x_tr_sl=auto&_x_tr_tl=pl&_x_tr_hl=pl",
       "rules_pl_machine_translated": true,
       "vhf": false,
       "modes": [
