@@ -1,7 +1,7 @@
 {
   "source": "SP9CXN",
   "source_url": "https://sp9cxn.pzk.pl/kalendarz.html",
-  "source_updated": "2026-12-02",
+  "source_updated": "2026-12-05",
   "months": [
     "2026-12",
     "2027-01",
@@ -518,7 +518,7 @@
         "DIGI"
       ],
       "unconfirmed": false,
-      "old_rules": true,
+      "old_rules": false,
       "no_ru_by_contacts": false,
       "problems": []
     },
@@ -1019,7 +1019,7 @@
         "CW"
       ],
       "unconfirmed": false,
-      "old_rules": true,
+      "old_rules": false,
       "no_ru_by_contacts": false,
       "problems": []
     },
