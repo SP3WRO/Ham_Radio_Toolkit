@@ -1,7 +1,7 @@
 {
   "source": "SP9CXN",
   "source_url": "https://sp9cxn.pzk.pl/kalendarz.html",
-  "source_updated": "2026-12-05",
+  "source_updated": "2026-12-07",
   "months": [
     "2026-12",
     "2027-01",
@@ -1208,7 +1208,7 @@
     },
     {
       "id": "d99d22b839fe",
-      "name": "Marconi Club ARI Loano QSO Party day CW",
+      "name": "Marconi Club ARI Loano QSO Party Day CW",
       "section": "international",
       "domestic": false,
       "section_month": 1,
@@ -1218,7 +1218,7 @@
       "start_raw": "02.01.2027 07:00",
       "end_raw": "02.01.2027 21:00",
       "rules_url": "https://www.marconiclub.it/contest1/qso-party-day/rules-qso-party-day",
-      "rules_pl_url": null,
+      "rules_pl_url": "https://sp9cxn.pzk.pl/Marconi_Club_QSO_Party_Day_2027_PL.pdf",
       "rules_pl_machine_translated": false,
       "vhf": false,
       "modes": [
@@ -2669,15 +2669,15 @@
       "end_utc": "2027-02-05T19:00:00Z",
       "start_raw": "05.02.2027 18:00",
       "end_raw": "05.02.2027 19:00",
-      "rules_url": "https://yl3jd.fizioikskile.lv/mkey/",
-      "rules_pl_url": "https://yl3jd-fizioikskile-lv.translate.goog/mkey/?_x_tr_sl=auto&_x_tr_tl=pl&_x_tr_hl=pl",
+      "rules_url": "https://dogdaytelegraphy.org/mechanical-key/",
+      "rules_pl_url": "https://dogdaytelegraphy-org.translate.goog/mechanical-key/?_x_tr_sl=auto&_x_tr_tl=pl&_x_tr_hl=pl",
       "rules_pl_machine_translated": true,
       "vhf": false,
       "modes": [
         "CW"
       ],
       "unconfirmed": false,
-      "old_rules": true,
+      "old_rules": false,
       "no_ru_by_contacts": false,
       "problems": []
     },
@@ -3778,7 +3778,7 @@
         "CW"
       ],
       "unconfirmed": false,
-      "old_rules": true,
+      "old_rules": false,
       "no_ru_by_contacts": false,
       "problems": []
     },
