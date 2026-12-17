@@ -1,14 +1,14 @@
 {
   "source": "SP9CXN",
   "source_url": "https://sp9cxn.pzk.pl/kalendarz.html",
-  "source_updated": "2026-12-13",
+  "source_updated": "2026-12-16",
   "months": [
     "2026-12",
     "2027-01",
     "2027-02",
     "2027-03"
   ],
-  "count": 233,
+  "count": 234,
   "contests": [
     {
       "id": "02cee7c9f764",
@@ -1223,6 +1223,29 @@
       "vhf": false,
       "modes": [
         "CW"
+      ],
+      "unconfirmed": false,
+      "old_rules": false,
+      "no_ru_by_contacts": false,
+      "problems": []
+    },
+    {
+      "id": "a09fa8749c99",
+      "name": "FT4 Field Day",
+      "section": "international",
+      "domestic": false,
+      "section_month": 1,
+      "section_year": 2027,
+      "start_utc": "2027-01-02T12:00:00Z",
+      "end_utc": "2027-01-03T12:00:00Z",
+      "start_raw": "02.01.2027 12:00",
+      "end_raw": "03.01.2027 12:00",
+      "rules_url": "https://ft4fd.com/rules/",
+      "rules_pl_url": "https://ft4fd-com.translate.goog/rules/?_x_tr_sl=auto&_x_tr_tl=pl&_x_tr_hl=pl",
+      "rules_pl_machine_translated": true,
+      "vhf": false,
+      "modes": [
+        "DIGI"
       ],
       "unconfirmed": false,
       "old_rules": false,
