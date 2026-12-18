@@ -22,6 +22,12 @@ function award(tags, call) {
 }
 
 const allLabel = (x) => (x === "ALL" ? t("common_all") : x);
+/** Wiersz chipów z wielokrotnym wyborem: "ALL" czyści zbiór, pozostałe przełączają. @param {string[]} options @param {Set<string>} set @param {() => void} onchange */
+const multiChipRow = (options, set, onchange) => h("div", { class: "chip-scroll" }, options.map((o) =>
+  chip(allLabel(o), o === "ALL" ? set.size === 0 : set.has(o), () => {
+    if (o === "ALL") set.clear(); else if (set.has(o)) set.delete(o); else set.add(o);
+    onchange();
+  })));
 const chipRow = (options, selected, onselect) => h("div", { class: "chip-scroll" }, options.map((o) => chip(allLabel(o), selected === o, () => onselect(o))));
 
 /** Okno QSO ze spotu – emisja i raport jak w aplikacji. */
@@ -35,7 +41,7 @@ function logFromSpot(callsign, khz, mode, huntedRef, toastText) {
 }
 
 // ---------------------------------------------------------------- DX Cluster
-const dx = { band: "ALL", mode: "ALL", query: "", countries: /** @type {Set<string>} */ (new Set()), showFilters: false };
+const dx = { bands: /** @type {Set<string>} */ (new Set()), modes: /** @type {Set<string>} */ (new Set()), query: "", countries: /** @type {Set<string>} */ (new Set()), showFilters: false };
 /** @type {DxSpot[]} */
 let dxSpots = [];
 /** @type {string | null} */
@@ -55,7 +61,7 @@ export function dxClusterScreen(ctx) {
   cty().then((d) => { db = d; render(); }).catch(() => {});
 
   const countryOf = (s) => db?.resolve(s.dx_call)?.name ?? (s.dx_country?.trim() || null);
-  const filterActive = () => dx.band !== "ALL" || dx.mode !== "ALL" || !!dx.query.trim() || dx.countries.size > 0;
+  const filterActive = () => dx.bands.size > 0 || dx.modes.size > 0 || !!dx.query.trim() || dx.countries.size > 0;
 
   async function fetchSpots() {
     loading = true;
@@ -91,10 +97,10 @@ export function dxClusterScreen(ctx) {
     renderCountryChips();
     replace(filterHost, h("section", { class: "card pad-s col gap-m", style: { margin: "4px 16px", background: "var(--surface-variant)", width: "auto" } },
       h("div", { class: "row between" }, h("span", { class: "body-m bold" }, t("dx_filtering")),
-        filterActive() ? button(t("dx_reset_filters"), () => { dx.band = "ALL"; dx.mode = "ALL"; dx.query = ""; dx.countries.clear(); render(); }, "text") : null),
+        filterActive() ? button(t("dx_reset_filters"), () => { dx.bands.clear(); dx.modes.clear(); dx.query = ""; dx.countries.clear(); render(); }, "text") : null),
       search,
-      h("span", { class: "body-s semibold primary" }, t("dx_band")), chipRow(DX_BANDS, dx.band, (b) => { dx.band = b; render(); }),
-      h("span", { class: "body-s semibold primary" }, t("dx_mode")), chipRow(DX_MODES, dx.mode, (m) => { dx.mode = m; render(); }),
+      h("span", { class: "body-s semibold primary" }, t("dx_band")), multiChipRow(DX_BANDS, dx.bands, render),
+      h("span", { class: "body-s semibold primary" }, t("dx_mode")), multiChipRow(DX_MODES, dx.modes, render),
       h("div", { class: "row" }, h("span", { class: "body-s semibold primary" }, dx.countries.size ? t("dx_country_count", dx.countries.size) : t("dx_country")), countrySearch),
       countryChips));
   }

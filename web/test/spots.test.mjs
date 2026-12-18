@@ -26,10 +26,13 @@ test("DX Cluster: filtry i emisja ze spotu", () => {
     { dx_call: "K1XX", de_call: "DL1A", frequency: 14025.5, time: "x", info: "" },
     { dx_call: "VK2AA", de_call: "G4B", frequency: 7150, time: "x", info: "up 5" },
   ];
-  assert.equal(filterDxSpots(spots, { band: "20M", mode: "ALL", query: "" }).length, 2);
-  assert.equal(filterDxSpots(spots, { band: "ALL", mode: "CW", query: "" })[0].dx_call, "K1XX");
-  assert.equal(filterDxSpots(spots, { band: "ALL", mode: "SSB", query: "" })[0].dx_call, "VK2AA");
-  assert.equal(filterDxSpots(spots, { band: "ALL", mode: "ALL", query: "sp3" })[0].dx_call, "JA1ABC");
+  const f = (bands, modes, query = "") => filterDxSpots(spots, { bands: new Set(bands), modes: new Set(modes), query });
+  assert.equal(f(["20M"], []).length, 2);
+  assert.equal(f(["20M", "40M"], []).length, 3);
+  assert.equal(f([], ["CW"])[0].dx_call, "K1XX");
+  assert.equal(f([], ["SSB"])[0].dx_call, "VK2AA");
+  assert.equal(f([], ["CW", "SSB"]).length, 2);
+  assert.equal(f([], [], "sp3")[0].dx_call, "JA1ABC");
   assert.ok(matchesMode(14074, "FT4", "DIGI"));
   assert.equal(guessModeFromSpot(14025.5, ""), "CW");
   assert.equal(guessModeFromSpot(14200, ""), "SSB");

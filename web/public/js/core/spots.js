@@ -61,12 +61,14 @@ export function guessModeFromSpot(khz, info) {
 }
 
 /**
- * Filtr pasma, emisji i tekstu (jak spots w DxClusterViewModel).
- * @param {DxSpot[]} spots @param {{band: string, mode: string, query: string}} f
+ * Filtr pasm, emisji i tekstu (jak spots w DxClusterViewModel). Można wybrać kilka pasm i emisji; pusty zbiór = wszystkie.
+ * @param {DxSpot[]} spots @param {{bands: Set<string>, modes: Set<string>, query: string}} f
  */
 export function filterDxSpots(spots, f) {
   const q = f.query.trim().toLowerCase();
-  return spots.filter((s) => matchesBand(s.frequency, f.band) && matchesMode(s.frequency, s.info ?? "", f.mode) &&
+  const bands = [...f.bands], modes = [...f.modes];
+  return spots.filter((s) => (!bands.length || bands.some((b) => matchesBand(s.frequency, b))) &&
+    (!modes.length || modes.some((m) => matchesMode(s.frequency, s.info ?? "", m))) &&
     (!q || s.dx_call.toLowerCase().includes(q) || s.de_call.toLowerCase().includes(q) || (s.info ?? "").toLowerCase().includes(q)));
 }
 
