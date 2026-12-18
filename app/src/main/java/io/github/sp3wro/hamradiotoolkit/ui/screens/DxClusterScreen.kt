@@ -102,8 +102,8 @@ fun DxClusterScreen(
     val error by viewModel.error.collectAsState()
     val lastUpdatedTime by viewModel.lastUpdatedTime.collectAsState()
 
-    val selectedBand by viewModel.selectedBand.collectAsState()
-    val selectedMode by viewModel.selectedMode.collectAsState()
+    val selectedBands by viewModel.selectedBands.collectAsState()
+    val selectedModes by viewModel.selectedModes.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
     val selectedCountries by viewModel.selectedCountries.collectAsState()
 
@@ -126,7 +126,7 @@ fun DxClusterScreen(
         if (countryQuery.isBlank()) all else all.filter { it in selectedCountries || it.contains(countryQuery.trim(), ignoreCase = true) }
     }
 
-    val isFilterActive = selectedBand != "ALL" || selectedMode != "ALL" || searchQuery.isNotBlank() || selectedCountries.isNotEmpty()
+    val isFilterActive = selectedBands.isNotEmpty() || selectedModes.isNotEmpty() || searchQuery.isNotBlank() || selectedCountries.isNotEmpty()
 
     val bandsList = listOf("ALL", "160M", "80M", "40M", "30M", "20M", "17M", "15M", "12M", "10M", "6M", "2M", "70CM")
     val modesList = listOf("ALL", "CW", "SSB", "FT8", "DIGI")
@@ -208,7 +208,7 @@ fun DxClusterScreen(
 
                             Spacer(modifier = Modifier.height(6.dp))
 
-                            // Wybór Pasm (Bands)
+                            // Wybór Pasm (Bands) – można zaznaczyć kilka
                             Text(stringResource(R.string.dx_band), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
                             LazyRow(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -216,8 +216,8 @@ fun DxClusterScreen(
                             ) {
                                 items(bandsList) { band ->
                                     FilterChip(
-                                        selected = selectedBand == band,
-                                        onClick = { viewModel.setBandFilter(band) },
+                                        selected = if (band == "ALL") selectedBands.isEmpty() else band in selectedBands,
+                                        onClick = { viewModel.toggleBand(band) },
                                         label = { Text(if (band == "ALL") stringResource(R.string.common_all) else band, style = MaterialTheme.typography.bodySmall) }
                                     )
                                 }
@@ -225,7 +225,7 @@ fun DxClusterScreen(
 
                             Spacer(modifier = Modifier.height(4.dp))
 
-                            // Wybór Emisji (Modes)
+                            // Wybór Emisji (Modes) – można zaznaczyć kilka
                             Text(stringResource(R.string.dx_mode), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
                             LazyRow(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -233,8 +233,8 @@ fun DxClusterScreen(
                             ) {
                                 items(modesList) { mode ->
                                     FilterChip(
-                                        selected = selectedMode == mode,
-                                        onClick = { viewModel.setModeFilter(mode) },
+                                        selected = if (mode == "ALL") selectedModes.isEmpty() else mode in selectedModes,
+                                        onClick = { viewModel.toggleMode(mode) },
                                         label = { Text(if (mode == "ALL") stringResource(R.string.common_all) else mode, style = MaterialTheme.typography.bodySmall) }
                                     )
                                 }
