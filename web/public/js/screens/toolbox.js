@@ -5,13 +5,14 @@ import { t } from "../i18n.js";
 import { layout } from "./common.js";
 
 /** Narzędzia działające już w wersji WWW. */
-export const READY = new Set(["beacons", "locator", "gray_line_calc", "bandplan", "calculators", "coax_calc", "vademecum", "live_spots", "activations", "repeaters", "callsign_lookup", "contest_calendar", "awards", "abroad", "satellites", "cw_trainer", "cw_decoder", "aprs", "rtty_decoder", "ft8_decoder", "sstv_decoder", "horus_decoder", "dsstv_decoder", "about"]);
+export const READY = new Set(["beacons", "locator", "gray_line_calc", "bandplan", "calculators", "coax_calc", "vademecum", "live_spots", "activations", "repeaters", "callsign_lookup", "contest_calendar", "awards", "abroad", "satellites", "cw_trainer", "cw_decoder", "aprs", "rtty_decoder", "ft8_decoder", "sstv_decoder", "horus_decoder", "dsstv_decoder", "meteor_showers", "about"]);
 
 /** @type {[string, string[][]][]} */
 const GROUPS = [
   ["toolbox_group_on_air", [
     ["tool_callsign_lookup", "personSearch", "callsign_lookup"], ["tool_live_spots", "park", "live_spots"], ["tool_aprs", "radar", "aprs"],
     ["tool_repeaters", "cellTower", "repeaters"], ["tool_satellites", "satelliteAlt", "satellites"], ["tool_beacons", "wifiTethering", "beacons"],
+    ["tool_meteors", "autoAwesome", "meteor_showers"],
   ]],
   ["toolbox_group_digital", [
     ["tool_ft8", "waves", "ft8_decoder"], ["tool_rtty", "keyboard", "rtty_decoder"], ["tool_horus", "air", "horus_decoder"],

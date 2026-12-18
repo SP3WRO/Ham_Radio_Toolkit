@@ -416,3 +416,19 @@ dialog.dialog.polyfill[open] { position: fixed; inset: 0; margin: auto; z-index:
 /* Przyciski bez natywnego wyglądu Safari; długie przytrzymanie nie zaznacza tekstu ani nie otwiera menu linku */
 button { -webkit-appearance: none; appearance: none; }
 button, .nav-item, .chip, .tab, .btn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* Ostrzeżenia NOAA (zakładka KF) */
+.noaa { margin-bottom: 12px; background: var(--surface-variant); color: var(--on-surface-variant); }
+.noaa.warn { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+.noaa.danger { background: var(--error-container); color: var(--on-error-container); }
+.noaa-row { display: flex; flex-direction: column; gap: 3px; padding: 10px; border-radius: 8px; cursor: pointer;
+  background: rgba(255, 255, 255, .5); background: color-mix(in srgb, var(--surface) 55%, transparent); color: var(--on-surface); }
+.noaa-row.expired { opacity: .6; }
+/* Roje meteorów */
+.card.highlight { outline: 2px solid var(--primary); }
+.met-stages { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 6px; }
+.met-stage { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6px; border-radius: 8px;
+  background: rgba(255, 255, 255, .5); background: color-mix(in srgb, var(--surface) 50%, transparent); color: var(--on-surface); }
+.met-stage.main { background: color-mix(in srgb, var(--surface) 85%, transparent); }
+.met-bar { position: relative; height: 8px; border-radius: 4px; overflow: hidden; background: var(--surface); }
+.met-bar-fill { position: absolute; inset: 0 auto 0 0; background: var(--primary); }
+.met-bar-peak { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: var(--error); }

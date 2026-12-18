@@ -36,7 +36,7 @@ export const SOON_TITLES = {
   repeaters: "tool_repeaters", satellites: "tool_satellites", ft8_decoder: "tool_ft8", rtty_decoder: "tool_rtty",
   horus_decoder: "tool_horus", sstv_decoder: "tool_sstv", dsstv_decoder: "tool_dsstv", cw_decoder: "tool_cw_decoder",
   cw_trainer: "tool_cw_trainer", contest_calendar: "tool_contests", awards: "tool_awards", abroad: "tool_abroad",
-  activations: "tool_activations", about: "tool_about",
+  activations: "tool_activations", about: "tool_about", meteor_showers: "tool_meteors",
 };
 
 /** Odświeżanie co pełną sekundę (zegary); zwraca funkcję zatrzymującą. @param {(now: Date) => void} fn */

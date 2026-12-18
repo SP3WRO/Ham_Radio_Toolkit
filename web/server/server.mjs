@@ -33,6 +33,8 @@ const USER_AGENT = "HamRadioToolkit-Web/0.1 (+https://github.com/SP3WRO/Ham_Radi
 const SERVICES = {
   // Parametry słoneczne i warunki KF – hamqsl.com aktualizuje dane co ok. godzinę
   hamqsl: { base: "https://www.hamqsl.com/", ttl: 15 * 60, paths: /^solarxml\.php$/ },
+  // Ostrzeżenia NOAA SWPC o burzach (geomagnetycznych, zanikach łączności, radiacyjnych) – zakładka KF
+  swpc: { base: "https://services.swpc.noaa.gov/products/", ttl: 10 * 60, paths: /^alerts\.json$/ },
   // Mapy troposferyczne Tropocast: metadane i obrazy
   // Mapy idą przez serwer: przeglądarka ładująca je bezpośrednio z tropocast.eu dostawała pusty obraz
   tropocast: { base: "https://tropocast.eu/api/v1/tropo/", ttl: 20 * 60,

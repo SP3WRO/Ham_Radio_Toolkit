@@ -9,7 +9,7 @@ Kod jest w czystym JavaScripcie (moduły ES) – **bez zależności i bez kroku 
 | Ekran | Uwagi |
 | --- | --- |
 | Home | czas UTC i lokalny, lokator QTH z GPS, współrzędne, wysokość |
-| Propagacja | SFI, plamy, indeksy A/K, warunki KF dzień/noc (hamqsl.com), mapy Tropocast z przesunięciem ±6 h, ostatnie dane bez sieci |
+| Propagacja | SFI, plamy, indeksy A/K, warunki KF dzień/noc (hamqsl.com), ostrzeżenia NOAA SWPC o burzach (G/R/S, prognoza na kolejne dni), mapy Tropocast z przesunięciem ±6 h, ostatnie dane bez sieci |
 | Logger | dodawanie, edycja, usuwanie, wyszukiwanie, kraj DXCC, wykrywanie dubli, historia QSO ze stacją, odległość i azymut, import i eksport ADIF |
 | Statystyki logu | QSO, znaki, DXCC, POTA, WWFF, tabela pasm i emisji, lista krajów |
 | Lokator | moja stacja, odległość i azymut SP/LP do lokatora, współrzędnych lub znaku (z logu lub kraju DXCC), mapa azymutalna z przybliżaniem, przelicznik |
@@ -22,7 +22,8 @@ Kod jest w czystym JavaScripcie (moduły ES) – **bez zależności i bez kroku 
 | Przemienniki | przemienniki.net / przemienniki.eu / HearHam / repeatermap, filtry, wyszukiwanie po znaku i miejscowości, DMR z RadioID, najbliższy na ekranie głównym |
 | Wyszukiwarka znaków | rejestr UKE, HamDB, RadioID, HamQTH, QRZCQ, PSK Reporter, log; autouzupełnianie okna QSO |
 | Kalendarz zawodów | SP9CXN i PK-UKF / SP1CNV (JSON z repozytorium), QRZ.RU po miesiącach (z tłumaczeniem nazw), filtry, „Do kalendarza” (plik .ics → Kalendarz iOS) |
-| Dyplomy | akcje radiodyplom.pl (public_events.json), obserwowane, stacje na pasmach z ostatnich 30 minut (public_bandmap.json) |
+| Dyplomy | akcje radiodyplom.pl (public_events.json), obserwowane, stacje na pasmach z ostatnich 30 minut (public_bandmap.json) z logowaniem QSO |
+| Roje meteorów | kalendarz IMO dla meteor scatter (21 rojów, także dzienne), początek, maksimum i koniec aktywności; „Do kalendarza” – plik .ics z przypomnieniami zamiast powiadomień |
 | Za granicą | znak wg CEPT T/R 61-01, kraj z pozycji (OpenStreetMap), region IARU, strefy i czas |
 | Satelity | TLE z AMSAT/CelesTrak, przeloty liczone w przeglądarce (SGP4), radar nieboskłonu, częstotliwości AMSAT/SatNOGS |
 | Trener i dekoder CW | metoda Kocha, tempo Farnswortha; dekoder z mikrofonu i pliku |
@@ -137,7 +138,7 @@ Sprawdzenie składni pod Safari: `esbuild public/js/app.js --bundle --target=saf
 
 - **Dane są w przeglądarce na urządzeniu** (log w IndexedDB, ustawienia w localStorage). Aplikacja prosi o trwałe przechowywanie; mimo to warto regularnie eksportować ADIF – Safari może usuwać dane stron nieużywanych od tygodni, jeśli nie są dodane do ekranu początkowego.
 - **Kalendarz**: „Do kalendarza” tworzy plik .ics – Safari od razu proponuje dodanie wydarzenia.
-- **Brak pracy w tle**: przypomnienia o przelotach satelitów i alerty burz geomagnetycznych będą wymagały Web Push (iOS 16.4+, tylko po dodaniu do ekranu początkowego) wysyłanego z serwera.
+- **Brak pracy w tle**: przypomnienia o przelotach satelitów, alerty burz geomagnetycznych i powiadomienia o rojach meteorów będą wymagały Web Push (iOS 16.4+, tylko po dodaniu do ekranu początkowego) wysyłanego z serwera.
 - **APRS-IS** to połączenie TCP – przeglądarka łączy się przez most WebSocket↔TCP na serwerze (`/api/aprs`); serwer proxy (Apache/nginx) musi przepuszczać WebSockety.
 - **Mikrofon** (dekodery FT8/RTTY/CW/SSTV/Horus/DSSTV) działa w Safari po zgodzie użytkownika; kompas (satelity) wymaga zgody na czujniki ruchu.
 

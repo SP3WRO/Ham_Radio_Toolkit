@@ -1,13 +1,25 @@
 // @ts-check
-// Propagacja – parametry słoneczne i warunki KF z hamqsl.com, mapy troposferyczne Tropocast (PropagationScreen.kt)
+// Propagacja – parametry słoneczne i warunki KF z hamqsl.com, ostrzeżenia NOAA o burzach, mapy troposferyczne Tropocast (PropagationScreen.kt)
 import { h, replace, iconButton, icon } from "../ui.js";
-import { t } from "../i18n.js";
+import { t, uiLocale } from "../i18n.js";
+import { stormAlerts, isExpired, SWPC_ALERTS_PAGE } from "../core/spaceweather.js";
 import { settings } from "../store.js";
 import { proxied, apiUrl } from "../services.js";
 import { parseSolarXml } from "../core/world.js";
 import { layout } from "./common.js";
 
 const SOLAR_CACHE = "hrt.solar.v1";
+const NOAA_CACHE = "hrt.noaa.v1";
+const KIND_KEYS = { WATCH: "prop_noaa_kind_watch", WARNING: "prop_noaa_kind_warning", EXTENDED_WARNING: "prop_noaa_kind_extended",
+  ALERT: "prop_noaa_kind_alert", CONTINUED_ALERT: "prop_noaa_kind_continued", SUMMARY: "prop_noaa_kind_summary" };
+const TOPIC_KEYS = { GEOMAGNETIC: "prop_noaa_topic_geomagnetic", RADIO_BLACKOUT: "prop_noaa_topic_blackout", RADIATION: "prop_noaa_topic_radiation" };
+
+/** Co komunikat oznacza dla KF/UKF. @param {import("../core/spaceweather.js").NoaaStormAlert} a */
+function impactKey(a) {
+  if (a.topic === "RADIO_BLACKOUT") return "prop_noaa_hint_blackout";
+  if (a.topic === "RADIATION") return "prop_noaa_hint_radiation";
+  return a.severity >= 3 ? "sw_kp7" : a.severity === 2 ? "sw_kp6" : a.severity === 1 ? "sw_kp5" : "sw_elevated";
+}
 let selectedTab = 0;
 let tropoOffset = 0;
 
@@ -29,6 +41,69 @@ export function propagationScreen(ctx) {
   /** @type {string | null} */
   let tropoError = null;
   const area = settings.get().tropocast_area;
+
+  /** @type {import("../core/spaceweather.js").NoaaStormAlert[] | null} */
+  let noaa = null;
+  /** @type {string | null} */
+  let noaaError = null;
+  let showPastNoaa = false;
+  /** @type {Set<string>} */
+  const expandedNoaa = new Set();
+  try {
+    const cached = localStorage.getItem(NOAA_CACHE);
+    if (cached) noaa = stormAlerts(cached, Date.now());
+  } catch { /* brak kopii */ }
+
+  async function fetchNoaa() {
+    noaaError = null;
+    try {
+      const body = await (await proxied("swpc", "alerts.json")).text();
+      noaa = stormAlerts(body, Date.now());
+      try { localStorage.setItem(NOAA_CACHE, body); } catch { /* pełna pamięć */ }
+    } catch (e) {
+      noaaError = t("prop_noaa_error", /** @type {Error} */ (e).message);
+    }
+    render();
+  }
+
+  /** Panel ostrzeżeń NOAA SWPC (NoaaAlertsCard.kt). */
+  function noaaCard() {
+    const now = Date.now();
+    const active = (noaa ?? []).filter((a) => !isExpired(a, now));
+    const past = (noaa ?? []).filter((a) => isExpired(a, now));
+    const strongest = Math.max(-1, ...active.map((a) => a.severity));
+    const tone = strongest >= 2 ? "danger" : active.length ? "warn" : "";
+    const time = new Intl.DateTimeFormat(uiLocale(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" });
+    const row = (/** @type {import("../core/spaceweather.js").NoaaStormAlert} */ a) => {
+      const key = `${a.productId}-${a.issuedMs}`;
+      const expired = isExpired(a, now);
+      const color = a.severity >= 3 ? "#C62828" : a.severity === 2 ? "#E65100" : a.severity === 1 ? "#F9A825" : "#607D8B";
+      return h("div", { class: `noaa-row ${expired ? "expired" : ""}`, onclick: () => { expandedNoaa.has(key) ? expandedNoaa.delete(key) : expandedNoaa.add(key); render(); } },
+        h("div", { class: "row", style: { gap: "8px" } },
+          a.level ? h("span", { class: "badge s", style: { background: color } }, a.level) : null,
+          h("span", { class: "body-m semibold grow" }, `${t(KIND_KEYS[a.kind])} • ${t(TOPIC_KEYS[a.topic])}`)),
+        h("div", { class: "body-s muted" }, a.headline),
+        a.forecast ? h("div", { class: "body-s code" }, t("prop_noaa_forecast", a.forecast)) : null,
+        h("div", { class: "body-s" }, t(impactKey(a))),
+        h("div", { class: "label-s muted" }, [t("prop_noaa_issued", time.format(a.issuedMs)),
+          a.validToMs != null ? t("prop_noaa_valid_to", time.format(a.validToMs)) : null, expired ? t("prop_noaa_expired") : null].filter(Boolean).join(" • ")),
+        expandedNoaa.has(key) ? h("div", { class: "body-s code pre" }, a.message) : null);
+    };
+    return h("section", { class: `card pad col gap-s noaa ${tone}` },
+      h("div", { class: "row", style: { gap: "8px" } }, icon(active.length ? "warning" : "checkCircle"),
+        h("span", { class: "title-s bold grow" }, t("prop_noaa_title"))),
+      noaa == null && !noaaError ? h("div", { class: "progress" }) : null,
+      noaa == null && noaaError ? h("div", { class: "body-s error-text" }, noaaError) : null,
+      noaa != null ? [
+        active.length ? active.map(row) : h("div", { class: "body-m" }, t("prop_noaa_none")),
+        past.length ? h("button", { type: "button", class: "btn btn-text", style: { alignSelf: "flex-start", marginLeft: "-12px" },
+          onclick: () => { showPastNoaa = !showPastNoaa; render(); } }, showPastNoaa ? t("prop_noaa_hide_past") : t("prop_noaa_show_past", past.length)) : null,
+        showPastNoaa ? past.map(row) : null,
+        noaaError ? h("div", { class: "body-s error-text" }, noaaError) : null,
+      ] : null,
+      h("a", { class: "btn btn-text", href: SWPC_ALERTS_PAGE, target: "_blank", rel: "noopener", style: { alignSelf: "flex-start", marginLeft: "-12px" } },
+        icon("openInNew"), t("common_source_value", "NOAA SWPC")));
+  }
 
   async function fetchSolar() {
     loading = true;
@@ -90,7 +165,7 @@ export function propagationScreen(ctx) {
         onclick: () => { selectedTab = i; render(); if (i === 1 && !tropo && !tropoError) fetchTropo(); } }, label)));
     /** @returns {any} */
     const hfTab = () => {
-      if (solar) return hfList(solar);
+      if (solar) return hfList(solar, noaaCard());
       if (loading) return h("div", { class: "centered" }, h("div", { class: "spinner l" }));
       return null;
     };
@@ -116,10 +191,11 @@ export function propagationScreen(ctx) {
 
   if (selectedTab === 1) fetchTropo();
   fetchSolar();
+  fetchNoaa();
 
   const { el } = layout(ctx, {
     title: t("prop_title"),
-    actions: [iconButton("refresh", t("common_refresh"), () => fetchSolar())],
+    actions: [iconButton("refresh", t("common_refresh"), () => { fetchSolar(); fetchNoaa(); })],
     body: content,
   });
   return { el };
@@ -136,8 +212,8 @@ function solarCard(d) {
       item("SFI", d.solarFlux), item(t("prop_sunspots"), d.sunspots), item(t("prop_a_index"), d.aIndex), item(t("prop_k_index"), d.kIndex)));
 }
 
-/** @param {import("../core/world.js").SolarData} d */
-function hfList(d) {
+/** @param {import("../core/world.js").SolarData} d @param {HTMLElement} [header] */
+function hfList(d, header) {
   /** @type {Map<string, {day?: string, night?: string}>} */
   const bands = new Map();
   for (const c of d.hfConditions) {
@@ -148,6 +224,7 @@ function hfList(d) {
   }
   const cell = (c) => h("div", null, c ? conditionBadge(c) : h("span", { class: "muted" }, "-"));
   return h("div", { class: "scroll no-pad" }, h("div", { style: { padding: "16px" } },
+    header ?? null,
     h("div", { class: "list-row body-m bold muted" }, h("span"), h("span", null, t("prop_day")), h("span", null, t("prop_night"))),
     [...bands].map(([name, e]) => h("div", { class: "list-row" }, h("span", { class: "body-l bold" }, name), cell(e.day), cell(e.night))),
     h("a", { class: "btn btn-text", href: "https://www.hamqsl.com", target: "_blank", rel: "noopener", style: { marginTop: "8px", marginLeft: "-12px" } },

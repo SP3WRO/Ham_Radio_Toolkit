@@ -1,5 +1,5 @@
 // Wygenerowane przez tools/build-data.mjs – nie edytować
-self.HRT_VERSION = "9429cf3669a1";
+self.HRT_VERSION = "c66bf3486ee0";
 self.HRT_ASSETS = [
  "./",
  "css/app.css",
@@ -56,10 +56,12 @@ self.HRT_ASSETS = [
  "js/core/jpx/jpx.js",
  "js/core/jpx/util.js",
  "js/core/logbook.js",
+ "js/core/meteors.js",
  "js/core/radio.js",
  "js/core/repeaters.js",
  "js/core/rtty.js",
  "js/core/sgp4.js",
+ "js/core/spaceweather.js",
  "js/core/spots.js",
  "js/core/sstv.js",
  "js/core/world.js",
@@ -84,6 +86,7 @@ self.HRT_ASSETS = [
  "js/screens/logger.js",
  "js/screens/lookup.js",
  "js/screens/map.js",
+ "js/screens/meteors.js",
  "js/screens/planning.js",
  "js/screens/propagation.js",
  "js/screens/repeaters.js",

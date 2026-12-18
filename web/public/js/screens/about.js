@@ -23,7 +23,8 @@ const SOURCES = [
   ["src_g_propagation", [
     { name: "HamQSL – Paul N0NBH", usage: "src_hamqsl", url: "https://www.hamqsl.com" },
     { name: "NOAA SWPC", usage: "src_noaa", url: "https://www.swpc.noaa.gov" },
-    { name: "Tropocast", usage: "src_tropocast", url: "https://tropocast.eu" }]],
+    { name: "Tropocast", usage: "src_tropocast", url: "https://tropocast.eu" },
+    { name: "IMO – International Meteor Organization", usage: "src_imo", url: "https://www.imo.net" }]],
   ["src_g_dx", [
     { name: "DX Summit", usage: "src_dxsummit", url: "https://www.dxsummit.fi" },
     { name: "AD1C – country-files.com", usage: "src_cty", url: "https://www.country-files.com" }]],

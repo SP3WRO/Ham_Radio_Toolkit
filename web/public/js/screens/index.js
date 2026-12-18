@@ -25,6 +25,7 @@ import { sstvScreen } from "./sstv.js";
 import { horusScreen } from "./horus.js";
 import { dsstvScreen } from "./dsstv.js";
 import { aboutScreen } from "./about.js";
+import { meteorsScreen } from "./meteors.js";
 
 /** @type {Record<string, (ctx: import("../app.js").ScreenContext) => import("../app.js").ScreenInstance>} */
 export const SCREENS = {
@@ -48,6 +49,7 @@ export const SCREENS = {
   horus_decoder: horusScreen,
   dsstv_decoder: dsstvScreen,
   about: aboutScreen,
+  meteor_showers: meteorsScreen,
   logger: loggerScreen,
   log_stats: logStatsScreen,
   toolbox: toolboxScreen,

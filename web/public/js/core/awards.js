@@ -68,6 +68,23 @@ export function parseBandmap(text) {
   return out;
 }
 
+/** Emisja do dziennika na podstawie opisu z mapy pasm (np. "CW", "SSB", "FT8", "DIGI"). @param {BandmapSpot} s */
+export function bandmapQsoMode(s) {
+  const mode = s.mode.toUpperCase();
+  if (!mode) return s.band.endsWith("cm") || s.band === "2m" ? "FM" : "SSB";
+  if (mode === "PHONE" || mode === "LSB" || mode === "USB") return "SSB";
+  if (mode.startsWith("DIG")) return "FT8";
+  return mode;
+}
+
+/** Częstotliwość zastępcza (kHz), gdy mapa pasm podaje tylko pasmo. @param {string} band */
+export function bandCenterKhz(band) {
+  return /** @type {Record<string, string>} */ ({
+    "160m": "1840", "80m": "3700", "60m": "5360", "40m": "7100", "30m": "10120", "20m": "14200", "17m": "18120",
+    "15m": "21200", "12m": "24940", "10m": "28500", "6m": "50150", "2m": "145500", "70cm": "433500",
+  })[band.toLowerCase()] ?? null;
+}
+
 /** Stacje z kopii sprzed [copyAgeMs], które nadal mieszczą się w 30-minutowym oknie. @param {BandmapSpot[]} spots @param {number} copyAgeMs */
 export const activeSpots = (spots, copyAgeMs) => spots.filter((s) => s.minutesAgo + Math.floor(copyAgeMs / MINUTE_MS) <= BANDMAP_WINDOW_MINUTES);
 

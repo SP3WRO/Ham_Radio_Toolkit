@@ -168,7 +168,7 @@ const MODES = ["SSB", "CW", "FT8", "FT4", "FM", "AM", "RTTY", "PSK31", "JS8", "S
 
 /**
  * @param {{initial?: QsoEntry, defaults: {frequency: string, mode: string, rstSent: string, rstRcvd: string},
- *   prefillCallsign?: string, prefillHuntedRef?: string, onsave: (e: QsoEntry) => void}} o
+ *   prefillCallsign?: string, prefillHuntedRef?: string, prefillComment?: string, onsave: (e: QsoEntry) => void}} o
  */
 export function qsoDialog(o) {
   const init = o.initial;
@@ -176,7 +176,7 @@ export function qsoDialog(o) {
   const v = {
     callsign: init?.callsign ?? (o.prefillCallsign ?? "").toUpperCase(), frequency: init?.frequency ?? o.defaults.frequency,
     mode: init?.mode ?? o.defaults.mode, rstSent: init?.rstSent ?? o.defaults.rstSent, rstRcvd: init?.rstRcvd ?? o.defaults.rstRcvd,
-    comment: init?.comment ?? "", name: init?.name ?? "", qth: init?.qth ?? "", gridSquare: init?.gridSquare ?? "",
+    comment: init?.comment ?? o.prefillComment ?? "", name: init?.name ?? "", qth: init?.qth ?? "", gridSquare: init?.gridSquare ?? "",
     huntedRef: init?.huntedRef ?? (o.prefillHuntedRef ?? "").toUpperCase(), datetime: init?.datetimeUtc ?? now,
   };
   let realTime = !init;

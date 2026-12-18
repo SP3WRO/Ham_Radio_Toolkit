@@ -29,6 +29,7 @@ const ICONS = {
   addBox: "MdAddBox", cloudOff: "MdCloudOff", construction: "MdConstruction", filterList: "MdFilterList", sync: "MdSync",
   openInNew: "MdOpenInNew", eventAvailable: "MdEventAvailable", checkCircle: "MdCheckCircle", navigation: "MdNavigation",
   radioButtonUnchecked: "MdRadioButtonUnchecked", warning: "MdWarning", star: "MdStar", starBorder: "MdStarBorder", playArrow: "MdPlayArrow", fullscreenExit: "MdFullscreenExit", stop: "MdStop", mic: "MdMic", upload: "MdUploadFile", send: "MdSend", save: "MdSave", folderOpen: "MdFolderOpen", contentCopy: "MdContentCopy", code: "MdCode",
+  editNote: "MdEditNote", autoAwesome: "MdAutoAwesome", notificationsNone: "MdNotificationsNone",
 };
 
 function toSvg(node) {

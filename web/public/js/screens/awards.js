@@ -1,13 +1,15 @@
 // @ts-check
 // Akcje dyplomowe radiodyplom.pl (AwardsScreen.kt): lista akcji, obserwowane (gwiazdka), mapa pasm z ostatnich 30 minut.
 // Tylko pliki public_events.json i public_bandmap.json (przez serwer aplikacji) – tak zezwala serwis.
-import { h, replace, iconButton, chip, icon } from "../ui.js";
+import { h, replace, iconButton, chip, icon, toast } from "../ui.js";
 import { t, uiLocale, currentLanguage, format } from "../i18n.js";
 import { settings } from "../store.js";
 import { apiUrl } from "../services.js";
 import { Callsigns } from "../core/radio.js";
-import { RADIODYPLOM_PAGE, activeSpots, followedTags, awardTitle, awardOrganizers } from "../core/awards.js";
+import { RADIODYPLOM_PAGE, activeSpots, followedTags, awardTitle, awardOrganizers, bandmapQsoMode, bandCenterKhz } from "../core/awards.js";
 import { contestIcs } from "../core/contests.js";
+import { logbook } from "../db.js";
+import { qsoDialog } from "./logger.js";
 import { layout } from "./common.js";
 import { durationText } from "./contests.js";
 
@@ -145,7 +147,7 @@ export function awardsScreen(ctx) {
         loading ? h("div", { class: "progress" }) : null),
       filter !== "upcoming" && spots ? [
         h("div", { class: "section-title" }, t("aw_on_air_header", spots.length)),
-        spots.length ? spots.map(spotCard) : h("div", { class: "body-s muted" }, t("aw_on_air_none")),
+        spots.length ? (() => { const worked = workedToday(); return spots.map((s) => spotCard(s, worked)); })() : h("div", { class: "body-s muted" }, t("aw_on_air_none")),
       ] : null,
       running.length ? [h("div", { class: "section-title" }, t("aw_running_header", running.length)), running.map((e) => card(e, now, followed.has(e.id)))] : null,
       upcoming.length ? [h("div", { class: "section-title" }, t("aw_upcoming_header", upcoming.length)), upcoming.map((e) => card(e, now, followed.has(e.id)))] : null,
@@ -163,12 +165,37 @@ export function awardsScreen(ctx) {
     return `${fmt(s, o)} – ${fmt(e - 60_000, o)} UTC`;
   };
 
-  /** @param {BandmapSpot} s */
-  const spotCard = (s) => h("div", { class: "card pad-s col", style: { gap: "2px" } },
-    h("div", { class: "row" }, h("span", { class: "title-m bold code grow" }, s.callsign),
-      s.frequencyKhz != null ? h("span", { class: "body-m code" }, format("%.3f MHz", s.frequencyKhz / 1000)) : null),
-    h("div", { class: "body-s muted" }, [s.band, s.mode, s.timeUtc ? `${s.timeUtc} UTC` : ""].filter(Boolean).join(" • ")),
-    s.events.map((e) => h("div", { class: "body-s" }, `${e.title} ${e.pointsInfo}`.trim())));
+  /** Stacje zalogowane dziś (znak bazowy + pasmo, dzień UTC). */
+  const workedToday = () => {
+    const today = new Date().toISOString().slice(0, 10);
+    return new Set(logbook.all().filter((q) => q.datetimeUtc.startsWith(today))
+      .map((q) => `${Callsigns.baseCall(q.callsign)}|${q.band.toLowerCase()}`));
+  };
+
+  /** Okno QSO ze stacją z mapy pasm – znak, częstotliwość, emisja i akcje w komentarzu (AwardsScreen.kt). @param {BandmapSpot} s */
+  function logSpot(s) {
+    const mode = bandmapQsoMode(s);
+    const rst = mode === "CW" || mode === "RTTY" ? "599" : "59";
+    const frequency = s.frequencyKhz != null ? format("%.1f", s.frequencyKhz).replace(/\.0$/, "") : bandCenterKhz(s.band) ?? "14195";
+    qsoDialog({
+      prefillCallsign: s.callsign,
+      prefillComment: s.events.map((e) => e.title).filter(Boolean).join("; ").slice(0, 120),
+      defaults: { frequency, mode, rstSent: rst, rstRcvd: rst },
+      onsave: async (q) => { await logbook.put(q); toast(t("dx_qso_logged", q.callsign)); render(); },
+    });
+  }
+
+  /** @param {BandmapSpot} s @param {Set<string>} worked */
+  const spotCard = (s, worked) => {
+    const done = worked.has(`${Callsigns.baseCall(s.callsign)}|${s.band.toLowerCase()}`);
+    return h("div", { class: `card pad-s col clickable ${done ? "worked" : ""}`, style: { gap: "2px" }, onclick: () => logSpot(s) },
+      h("div", { class: "row" }, h("span", { class: "title-m bold code grow" }, s.callsign),
+        s.frequencyKhz != null ? h("span", { class: "body-m code" }, format("%.3f MHz", s.frequencyKhz / 1000)) : null,
+        iconButton("editNote", t("aw_log_station"), (ev) => { ev?.stopPropagation?.(); logSpot(s); }, { class: "icon-btn primary" })),
+      done ? h("div", { class: "label-s bold tertiary" }, t("live_logged_badge")) : null,
+      h("div", { class: "body-s muted" }, [s.band, s.mode, s.timeUtc ? `${s.timeUtc} UTC` : ""].filter(Boolean).join(" • ")),
+      s.events.map((e) => h("div", { class: "body-s" }, `${e.title} ${e.pointsInfo}`.trim())));
+  };
 
   /** @param {AwardEvent} e @param {number} now @param {boolean} isFollowed */
   function card(e, now, isFollowed) {
