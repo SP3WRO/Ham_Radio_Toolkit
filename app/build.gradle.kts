@@ -17,8 +17,8 @@ android {
         minSdk = 24
         targetSdk = 36
         // Wersja: RR.MM.N (testowe: RR.MM.betaN); versionCode = RRMM·100 + N (musi rosnąć przy każdym wydaniu)
-        versionCode = 261201
-        versionName = "26.12.1"
+        versionCode = 261202
+        versionName = "26.12.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
