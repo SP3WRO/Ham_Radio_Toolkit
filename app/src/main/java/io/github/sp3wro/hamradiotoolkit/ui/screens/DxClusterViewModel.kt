@@ -34,11 +34,12 @@ class DxClusterViewModel : ViewModel() {
     val error: StateFlow<UiText?> = _error.asStateFlow()
 
     // Filtry
-    private val _selectedBand = MutableStateFlow("ALL") // ALL, 160M, 80M, 40M, 30M, 20M, 17M, 15M, 12M, 10M, 6M, 2M, 70CM
-    val selectedBand: StateFlow<String> = _selectedBand.asStateFlow()
+    // Pasma i emisje – można zaznaczyć kilka; pusty zbiór = wszystkie
+    private val _selectedBands = MutableStateFlow<Set<String>>(emptySet()) // 160M, 80M, 40M, 30M, 20M, 17M, 15M, 12M, 10M, 6M, 2M, 70CM
+    val selectedBands: StateFlow<Set<String>> = _selectedBands.asStateFlow()
 
-    private val _selectedMode = MutableStateFlow("ALL") // ALL, CW, SSB, FT8/FT4, DIGI
-    val selectedMode: StateFlow<String> = _selectedMode.asStateFlow()
+    private val _selectedModes = MutableStateFlow<Set<String>>(emptySet()) // CW, SSB, FT8 (FT8/FT4), DIGI
+    val selectedModes: StateFlow<Set<String>> = _selectedModes.asStateFlow()
 
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
@@ -50,13 +51,13 @@ class DxClusterViewModel : ViewModel() {
     // Przefiltrowane spoty
     val spots: StateFlow<List<DxSpot>> = combine(
         _rawSpots,
-        _selectedBand,
-        _selectedMode,
+        _selectedBands,
+        _selectedModes,
         _searchQuery
-    ) { rawList, band, mode, query ->
+    ) { rawList, bands, modes, query ->
         rawList.filter { spot ->
-            val matchesBand = matchesBandFilter(spot.frequency, band)
-            val matchesMode = matchesModeFilter(spot.frequency, spot.info, mode)
+            val matchesBand = bands.isEmpty() || bands.any { matchesBandFilter(spot.frequency, it) }
+            val matchesMode = modes.isEmpty() || modes.any { matchesModeFilter(spot.frequency, spot.info, it) }
             val matchesQuery = query.isBlank() || 
                     spot.dxCall.contains(query, ignoreCase = true) || 
                     spot.deCall.contains(query, ignoreCase = true) || 
@@ -70,12 +71,19 @@ class DxClusterViewModel : ViewModel() {
         fetchSpots()
     }
 
-    fun setBandFilter(band: String) {
-        _selectedBand.value = band
+    // "ALL" czyści wybór, inne przełączają pasmo/emisję w zbiorze
+    fun toggleBand(band: String) {
+        _selectedBands.value = toggled(_selectedBands.value, band)
     }
 
-    fun setModeFilter(mode: String) {
-        _selectedMode.value = mode
+    fun toggleMode(mode: String) {
+        _selectedModes.value = toggled(_selectedModes.value, mode)
+    }
+
+    private fun toggled(current: Set<String>, item: String): Set<String> = when {
+        item == "ALL" -> emptySet()
+        item in current -> current - item
+        else -> current + item
     }
 
     fun setSearchQuery(query: String) {
@@ -92,8 +100,8 @@ class DxClusterViewModel : ViewModel() {
     }
 
     fun clearFilters() {
-        _selectedBand.value = "ALL"
-        _selectedMode.value = "ALL"
+        _selectedBands.value = emptySet()
+        _selectedModes.value = emptySet()
         _searchQuery.value = ""
         _selectedCountries.value = emptySet()
     }
