@@ -8,7 +8,7 @@
 
 A toolkit for radio amateurs on Android. One app brings together propagation, DX Cluster, a station log, APRS, repeaters, satellites, a contest and award calendar, calculators, and FT8/FT4, RTTY, CW, SSTV, DSSTV and Horus Binary decoders.
 
-**Download:** get the APK from [Releases](https://github.com/SP3WRO/Ham_Radio_Toolkit/releases). The current stable version is 26.12.1.
+**Download:** get the APK from [Releases](https://github.com/SP3WRO/Ham_Radio_Toolkit/releases). The current stable version is 26.12.2.
 
 The app requires Android 7.0 or newer. The interface is available in English, Polish, German, Czech, Slovak and Russian. You can change the language and the theme (light, dark or system) in Settings. Translations were made with the help of AI, so corrections are welcome.
 
@@ -181,7 +181,7 @@ Created with the help of AI by Mateusz SP3WRO.
 
 Zestaw narzędzi dla krótkofalowców na Androida. W jednej aplikacji łączy propagację, DX Cluster, log łączności, APRS, przemienniki, satelity, kalendarz zawodów i dyplomów, kalkulatory oraz dekodery FT8/FT4, RTTY, CW, SSTV, DSSTV i Horus Binary.
 
-**Pobieranie:** plik APK znajdziesz w zakładce [Releases](https://github.com/SP3WRO/Ham_Radio_Toolkit/releases). Aktualna wersja stabilna to 26.12.1.
+**Pobieranie:** plik APK znajdziesz w zakładce [Releases](https://github.com/SP3WRO/Ham_Radio_Toolkit/releases). Aktualna wersja stabilna to 26.12.2.
 
 Aplikacja wymaga Androida 7.0 lub nowszego. Interfejs jest dostępny po angielsku, polsku, niemiecku, czesku, słowacku i rosyjsku, a język i motyw (jasny, ciemny lub systemowy) zmienisz w ustawieniach. Tłumaczenia powstały z pomocą AI, więc poprawki są mile widziane.
 
