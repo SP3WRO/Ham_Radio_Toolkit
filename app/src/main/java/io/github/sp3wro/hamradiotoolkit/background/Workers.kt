@@ -2,6 +2,7 @@ package io.github.sp3wro.hamradiotoolkit.background
 
 import io.github.sp3wro.hamradiotoolkit.R
 import io.github.sp3wro.hamradiotoolkit.AppStrings
+import io.github.sp3wro.hamradiotoolkit.ui.navigation.DeepLink
 import android.content.Context
 import android.util.Log
 import androidx.work.CoroutineWorker
@@ -42,7 +43,8 @@ class SpaceWeatherWorker(context: Context, params: WorkerParameters) : Coroutine
                 if (reading.kp >= threshold && state.getString("last_kp_time", null) != reading.timeTag) {
                     AppNotifications.show(
                         applicationContext, AppNotifications.CHANNEL_SPACE_WEATHER, 3001,
-                        AppStrings.get(R.string.ntf_storm), SpaceWeather.describe(reading.kp)
+                        AppStrings.get(R.string.ntf_storm), SpaceWeather.describe(reading.kp),
+                        target = DeepLink.Propagation
                     )
                     state.edit().putString("last_kp_time", reading.timeTag).apply()
                 }
@@ -54,7 +56,8 @@ class SpaceWeatherWorker(context: Context, params: WorkerParameters) : Coroutine
             alerts.lastOrNull()?.let { newest ->
                 AppNotifications.show(
                     applicationContext, AppNotifications.CHANNEL_SPACE_WEATHER, 3002,
-                    AppStrings.get(R.string.ntf_noaa), AppStrings.get(R.string.ntf_issued, newest.headline, newest.issued.take(16))
+                    AppStrings.get(R.string.ntf_noaa), AppStrings.get(R.string.ntf_issued, newest.headline, newest.issued.take(16)),
+                    target = DeepLink.Propagation
                 )
                 state.edit().putLong("last_alert_ms", newest.issuedMs).apply()
             }
@@ -103,7 +106,8 @@ class DxAlertWorker(context: Context, params: WorkerParameters) : CoroutineWorke
                 AppNotifications.show(
                     applicationContext, AppNotifications.CHANNEL_DX, 3101,
                     if (fresh.size == 1) AppStrings.get(R.string.ntf_new_country) else AppStrings.get(R.string.ntf_new_countries, fresh.size),
-                    fresh.take(6).joinToString("\n")
+                    fresh.take(6).joinToString("\n"),
+                    target = DeepLink.DxCluster
                 )
             }
             Result.success()

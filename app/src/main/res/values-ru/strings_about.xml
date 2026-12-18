@@ -35,7 +35,8 @@
     <string name="src_pdfjs">Декодер JPEG 2000 в DSSTV • Apache 2.0</string>
     <string name="src_aprs_symbols">Значки символов APRS</string>
     <string name="src_hamqsl">солнечные индексы и состояние диапазонов</string>
-    <string name="src_noaa">индекс Kp и предупреждения о геомагнитных бурях</string>
+    <string name="src_noaa">индекс Kp и предупреждения о бурях</string>
+    <string name="src_imo">календарь метеорных потоков</string>
     <string name="src_tropocast">карты тропосферного прохождения</string>
     <string name="src_dxsummit">DX-споты</string>
     <string name="src_cty">база территорий DXCC (cty.dat)</string>

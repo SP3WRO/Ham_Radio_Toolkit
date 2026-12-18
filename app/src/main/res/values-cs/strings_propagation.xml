@@ -30,4 +30,24 @@
     <string name="prop_offline_cached">Bez připojení – zobrazuji naposledy stažená data</string>
     <string name="prop_download_error">Chyba stahování dat: %1$s</string>
     <string name="prop_tropocast_error">Mapu Tropocast se nepodařilo stáhnout: %1$s</string>
+    <string name="prop_noaa_title">Varování NOAA před bouřemi</string>
+    <string name="prop_noaa_none">Žádná aktivní varování NOAA před bouřemi.</string>
+    <string name="prop_noaa_show_past">Dřívější zprávy (%1$d)</string>
+    <string name="prop_noaa_hide_past">Skrýt dřívější zprávy</string>
+    <string name="prop_noaa_forecast">Předpověď: %1$s</string>
+    <string name="prop_noaa_issued">vydáno %1$s UTC</string>
+    <string name="prop_noaa_valid_to">platí do %1$s UTC</string>
+    <string name="prop_noaa_expired">neplatné</string>
+    <string name="prop_noaa_error">Varování NOAA nedostupná (%1$s)</string>
+    <string name="prop_noaa_kind_watch">Výhled (WATCH)</string>
+    <string name="prop_noaa_kind_warning">Varování</string>
+    <string name="prop_noaa_kind_extended">Prodloužené varování</string>
+    <string name="prop_noaa_kind_alert">Výstraha</string>
+    <string name="prop_noaa_kind_continued">Výstraha (trvá)</string>
+    <string name="prop_noaa_kind_summary">Shrnutí</string>
+    <string name="prop_noaa_topic_geomagnetic">Geomagnetická bouře</string>
+    <string name="prop_noaa_topic_blackout">Výpadek spojení (erupce)</string>
+    <string name="prop_noaa_topic_radiation">Radiační bouře</string>
+    <string name="prop_noaa_hint_blackout">Výpadky šíření KV na denní straně Země, nejsilnější na nižších pásmech.</string>
+    <string name="prop_noaa_hint_radiation">Absorpce na polárních trasách (PCA) – KV přes póly se může zavřít.</string>
 </resources>

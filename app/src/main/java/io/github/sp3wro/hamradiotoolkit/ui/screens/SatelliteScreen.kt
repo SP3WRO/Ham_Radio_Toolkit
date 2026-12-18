@@ -12,6 +12,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Satellite
@@ -128,6 +130,7 @@ class SatelliteViewModel : ViewModel() {
 fun SatelliteScreen(
     position: LatLon? = null,
     altitudeM: Double? = null,
+    initialSatellite: String = "",
     onSettingsClick: () -> Unit = {},
     viewModel: SatelliteViewModel = viewModel()
 ) {
@@ -419,6 +422,29 @@ fun SatelliteScreen(
             }.thenBy { tle -> tle.name })
     }
 
+    // Wejście z powiadomienia o przelocie: satelita z powiadomienia od razu wybrany (rozwinięty,
+    // w kompasie) i przewinięty na ekran. Czekamy, aż będzie na liście (TLE mogą się jeszcze wczytywać).
+    val listState = rememberLazyListState()
+    var initialSatelliteShown by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(initialSatellite, filteredSortedTles, isCalculatingPasses) {
+        if (initialSatelliteShown || initialSatellite.isBlank()) return@LaunchedEffect
+        val index = filteredSortedTles.indexOfFirst { it.name.equals(initialSatellite, ignoreCase = true) }
+        if (index < 0) {
+            // Ukryty przez wpisany filtr – czyścimy go i próbujemy po przeliczeniu listy
+            if (searchQuery.isNotEmpty()) searchQuery = ""
+            return@LaunchedEffect
+        }
+        expandedSatellite = filteredSortedTles[index].name
+        // Pozycje 0–2 to kompas, wyszukiwarka i nagłówek listy. Lista jest sortowana po najbliższym
+        // przelocie, więc dopóki przeloty się liczą, kolejność może się zmienić – wtedy przewijamy ponownie.
+        if (isCalculatingPasses || (position != null && stablePasses.isEmpty())) {
+            listState.scrollToItem(index + 3)
+            return@LaunchedEffect
+        }
+        initialSatelliteShown = true
+        listState.animateScrollToItem(index + 3)
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -436,6 +462,7 @@ fun SatelliteScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { innerPadding ->
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),

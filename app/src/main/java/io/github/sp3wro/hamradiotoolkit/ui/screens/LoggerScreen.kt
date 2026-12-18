@@ -22,6 +22,8 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import io.github.sp3wro.hamradiotoolkit.ui.jsonSaver
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -48,9 +50,10 @@ fun LoggerScreen(
     val searchQuery by viewModel.searchQuery.collectAsState()
     val busyMessage by viewModel.busyMessage.collectAsState()
     val message by viewModel.message.collectAsState()
-    var showAddDialog by remember { mutableStateOf(false) }
-    var editingQso by remember { mutableStateOf<QsoEntry?>(null) }
-    var qsoToDelete by remember { mutableStateOf<QsoEntry?>(null) }
+    // rememberSaveable: otwarte okno QSO (z wpisanymi danymi) przeżywa obrót ekranu
+    var showAddDialog by rememberSaveable { mutableStateOf(false) }
+    var editingQso by rememberSaveable(stateSaver = jsonSaver<QsoEntry?>()) { mutableStateOf(null) }
+    var qsoToDelete by rememberSaveable(stateSaver = jsonSaver<QsoEntry?>()) { mutableStateOf(null) }
     var searchOpen by remember { mutableStateOf(searchQuery.isNotEmpty()) }
 
     val context = LocalContext.current

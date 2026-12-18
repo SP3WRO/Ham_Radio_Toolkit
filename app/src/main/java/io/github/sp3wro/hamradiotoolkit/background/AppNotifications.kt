@@ -14,11 +14,13 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import io.github.sp3wro.hamradiotoolkit.MainActivity
 import io.github.sp3wro.hamradiotoolkit.R
+import io.github.sp3wro.hamradiotoolkit.ui.navigation.DeepLink
 
 object AppNotifications {
     const val CHANNEL_SATELLITES = "satellite_passes"
     const val CHANNEL_DX = "dx_new_country"
     const val CHANNEL_SPACE_WEATHER = "space_weather"
+    const val CHANNEL_METEORS = "meteor_showers"
 
     fun createChannels(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -33,6 +35,9 @@ object AppNotifications {
                 },
                 NotificationChannel(CHANNEL_SPACE_WEATHER, AppStrings.get(R.string.ch_space), NotificationManager.IMPORTANCE_DEFAULT).apply {
                     description = AppStrings.get(R.string.ch_space_desc)
+                },
+                NotificationChannel(CHANNEL_METEORS, AppStrings.get(R.string.ch_meteors), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = AppStrings.get(R.string.ch_meteors_desc)
                 }
             )
         )
@@ -42,11 +47,14 @@ object AppNotifications {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-    fun show(context: Context, channel: String, id: Int, title: String, text: String) {
+    /** [target] – ekran otwierany po dotknięciu powiadomienia (null = ostatnio otwarty). */
+    fun show(context: Context, channel: String, id: Int, title: String, text: String, target: DeepLink? = null) {
         if (!canNotify(context)) return
         createChannels(context)
         val intent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            // SINGLE_TOP: działająca aplikacja dostaje onNewIntent zamiast uruchamiać się od nowa
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            target?.writeTo(this)
         }
         val pending = PendingIntent.getActivity(
             context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE

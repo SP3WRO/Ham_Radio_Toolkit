@@ -6,6 +6,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -32,6 +35,8 @@ import coil.request.ImageRequest
 @Composable
 fun PropagationScreen(
     tropocastArea: String,
+    showHfRequest: Boolean = false,
+    onShowHfHandled: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     viewModel: PropagationViewModel = viewModel()
 ) {
@@ -42,13 +47,25 @@ fun PropagationScreen(
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
     val tropocastError by viewModel.tropocastError.collectAsState()
+    val noaaAlerts by viewModel.noaaAlerts.collectAsState()
+    val noaaError by viewModel.noaaError.collectAsState()
 
     // Aktualizujemy obszar w ViewModelu, gdy zmieni się on w preferencjach
     LaunchedEffect(tropocastArea) {
         viewModel.setTropocastArea(tropocastArea)
     }
 
-    var selectedTabIndex by remember { mutableStateOf(0) }
+    var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
+    val hfListState = rememberLazyListState()
+
+    // Wejście z powiadomienia o burzy: zakładka KF przewinięta do ostrzeżeń NOAA (na górze listy)
+    LaunchedEffect(showHfRequest) {
+        if (!showHfRequest) return@LaunchedEffect
+        selectedTabIndex = 0
+        viewModel.fetchSolarData()
+        hfListState.scrollToItem(0)
+        onShowHfHandled()
+    }
     val tabs = listOf(stringResource(R.string.prop_tab_hf), stringResource(R.string.prop_tab_vhf))
 
     Scaffold(
@@ -105,7 +122,11 @@ fun PropagationScreen(
                 }
 
                 when (selectedTabIndex) {
-                    0 -> HfConditionsList(conditions = solarData!!.hfConditions)
+                    0 -> HfConditionsList(
+                        conditions = solarData!!.hfConditions,
+                        listState = hfListState,
+                        header = { NoaaAlertsCard(alerts = noaaAlerts, error = noaaError) }
+                    )
                     1 -> TropocastMapTab(
                         imageUrl = tropocastImageUrl,
                         currentOffset = tropocastTimeOffset,
@@ -268,11 +289,18 @@ fun IndicatorItem(label: String, value: String) {
 }
 
 @Composable
-fun HfConditionsList(conditions: List<BandCondition>) {
+fun HfConditionsList(
+    conditions: List<BandCondition>,
+    listState: LazyListState = rememberLazyListState(),
+    header: @Composable () -> Unit = {}
+) {
     val context = LocalContext.current
     val groupedByBand = conditions.groupBy { it.name }
 
-    LazyColumn(contentPadding = PaddingValues(16.dp)) {
+    LazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
+        item(key = "noaa_alerts") {
+            header()
+        }
         item {
             Row(
                 modifier = Modifier

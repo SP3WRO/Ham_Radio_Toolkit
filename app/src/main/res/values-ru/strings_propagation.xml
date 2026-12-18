@@ -30,4 +30,24 @@
     <string name="prop_offline_cached">Нет соединения – показаны последние загруженные данные</string>
     <string name="prop_download_error">Ошибка загрузки данных: %1$s</string>
     <string name="prop_tropocast_error">Не удалось загрузить карту Tropocast: %1$s</string>
+    <string name="prop_noaa_title">Предупреждения NOAA о бурях</string>
+    <string name="prop_noaa_none">Нет активных предупреждений NOAA о бурях.</string>
+    <string name="prop_noaa_show_past">Предыдущие сообщения (%1$d)</string>
+    <string name="prop_noaa_hide_past">Скрыть предыдущие сообщения</string>
+    <string name="prop_noaa_forecast">Прогноз: %1$s</string>
+    <string name="prop_noaa_issued">выпущено %1$s UTC</string>
+    <string name="prop_noaa_valid_to">действует до %1$s UTC</string>
+    <string name="prop_noaa_expired">устарело</string>
+    <string name="prop_noaa_error">Предупреждения NOAA недоступны (%1$s)</string>
+    <string name="prop_noaa_kind_watch">Прогноз (WATCH)</string>
+    <string name="prop_noaa_kind_warning">Предупреждение</string>
+    <string name="prop_noaa_kind_extended">Продлённое предупреждение</string>
+    <string name="prop_noaa_kind_alert">Тревога</string>
+    <string name="prop_noaa_kind_continued">Тревога (продолжается)</string>
+    <string name="prop_noaa_kind_summary">Сводка</string>
+    <string name="prop_noaa_topic_geomagnetic">Геомагнитная буря</string>
+    <string name="prop_noaa_topic_blackout">Радиоблэкаут (вспышка)</string>
+    <string name="prop_noaa_topic_radiation">Радиационная буря</string>
+    <string name="prop_noaa_hint_blackout">Замирания КВ на дневной стороне Земли, сильнее всего на нижних диапазонах.</string>
+    <string name="prop_noaa_hint_radiation">Поглощение на полярных трассах (PCA) – КВ через полюса может закрыться.</string>
 </resources>

@@ -2,6 +2,7 @@ package io.github.sp3wro.hamradiotoolkit.background
 
 import io.github.sp3wro.hamradiotoolkit.R
 import io.github.sp3wro.hamradiotoolkit.AppStrings
+import io.github.sp3wro.hamradiotoolkit.ui.navigation.DeepLink
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -108,7 +109,8 @@ class SatellitePassReceiver : BroadcastReceiver() {
                     AppNotifications.show(
                         context, AppNotifications.CHANNEL_SATELLITES, requestCode(name, aos),
                         AppStrings.get(R.string.ntf_pass_in, name, minutes.toInt()),
-                        AppStrings.get(R.string.ntf_pass_details, time.format(Date(aos)), time.format(Date(los)), String.format(Locale.US, "%.0f", maxEl))
+                        AppStrings.get(R.string.ntf_pass_details, time.format(Date(aos)), time.format(Date(los)), String.format(Locale.US, "%.0f", maxEl)),
+                        target = DeepLink.Satellite(name)
                     )
                 }
             } finally {

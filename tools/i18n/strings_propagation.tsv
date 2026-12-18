@@ -28,3 +28,24 @@ prop_cond_closed	Closed	Zamknięte	Geschlossen	Uzavřené	Uzavreté	Закрыт
 prop_offline_cached	No connection – showing the last downloaded data	Brak połączenia – pokazuję ostatnie pobrane dane	Keine Verbindung – zeige die zuletzt geladenen Daten	Bez připojení – zobrazuji naposledy stažená data	Bez pripojenia – zobrazujem naposledy stiahnuté údaje	Нет соединения – показаны последние загруженные данные
 prop_download_error	Error downloading data: %1$s	Błąd pobierania danych: %1$s	Fehler beim Laden der Daten: %1$s	Chyba stahování dat: %1$s	Chyba sťahovania údajov: %1$s	Ошибка загрузки данных: %1$s
 prop_tropocast_error	Could not download the Tropocast map: %1$s	Nie udało się pobrać mapy Tropocast: %1$s	Tropocast-Karte konnte nicht geladen werden: %1$s	Mapu Tropocast se nepodařilo stáhnout: %1$s	Mapu Tropocast sa nepodarilo stiahnuť: %1$s	Не удалось загрузить карту Tropocast: %1$s
+# --- Ostrzeżenia NOAA SWPC o burzach (zakładka KF)
+prop_noaa_title	NOAA storm warnings	Ostrzeżenia NOAA o burzach	NOAA-Sturmwarnungen	Varování NOAA před bouřemi	Varovania NOAA pred búrkami	Предупреждения NOAA о бурях
+prop_noaa_none	No active NOAA storm warnings.	Brak aktywnych ostrzeżeń NOAA o burzach.	Keine aktiven NOAA-Sturmwarnungen.	Žádná aktivní varování NOAA před bouřemi.	Žiadne aktívne varovania NOAA pred búrkami.	Нет активных предупреждений NOAA о бурях.
+prop_noaa_show_past	Earlier messages (%1$d)	Wcześniejsze komunikaty (%1$d)	Frühere Meldungen (%1$d)	Dřívější zprávy (%1$d)	Staršie správy (%1$d)	Предыдущие сообщения (%1$d)
+prop_noaa_hide_past	Hide earlier messages	Ukryj wcześniejsze komunikaty	Frühere Meldungen ausblenden	Skrýt dřívější zprávy	Skryť staršie správy	Скрыть предыдущие сообщения
+prop_noaa_forecast	Forecast: %1$s	Prognoza: %1$s	Prognose: %1$s	Předpověď: %1$s	Predpoveď: %1$s	Прогноз: %1$s
+prop_noaa_issued	issued %1$s UTC	wydano %1$s UTC	herausgegeben %1$s UTC	vydáno %1$s UTC	vydané %1$s UTC	выпущено %1$s UTC
+prop_noaa_valid_to	valid until %1$s UTC	ważne do %1$s UTC	gültig bis %1$s UTC	platí do %1$s UTC	platí do %1$s UTC	действует до %1$s UTC
+prop_noaa_expired	expired	nieaktualne	abgelaufen	neplatné	neplatné	устарело
+prop_noaa_error	NOAA warnings unavailable (%1$s)	Ostrzeżenia NOAA niedostępne (%1$s)	NOAA-Warnungen nicht verfügbar (%1$s)	Varování NOAA nedostupná (%1$s)	Varovania NOAA nedostupné (%1$s)	Предупреждения NOAA недоступны (%1$s)
+prop_noaa_kind_watch	Watch (forecast)	Prognoza (WATCH)	Vorwarnung (WATCH)	Výhled (WATCH)	Výhľad (WATCH)	Прогноз (WATCH)
+prop_noaa_kind_warning	Warning	Ostrzeżenie	Warnung	Varování	Varovanie	Предупреждение
+prop_noaa_kind_extended	Extended warning	Ostrzeżenie przedłużone	Verlängerte Warnung	Prodloužené varování	Predĺžené varovanie	Продлённое предупреждение
+prop_noaa_kind_alert	Alert	Alert	Alarm	Výstraha	Výstraha	Тревога
+prop_noaa_kind_continued	Alert (continued)	Alert (trwa nadal)	Alarm (fortgesetzt)	Výstraha (trvá)	Výstraha (trvá)	Тревога (продолжается)
+prop_noaa_kind_summary	Summary	Podsumowanie	Zusammenfassung	Shrnutí	Zhrnutie	Сводка
+prop_noaa_topic_geomagnetic	Geomagnetic storm	Burza geomagnetyczna	Geomagnetischer Sturm	Geomagnetická bouře	Geomagnetická búrka	Геомагнитная буря
+prop_noaa_topic_blackout	Radio blackout (solar flare)	Zanik łączności (rozbłysk)	Funkausfall (Sonneneruption)	Výpadek spojení (erupce)	Výpadok spojenia (erupcia)	Радиоблэкаут (вспышка)
+prop_noaa_topic_radiation	Solar radiation storm	Burza radiacyjna	Strahlungssturm	Radiační bouře	Radiačná búrka	Радиационная буря
+prop_noaa_hint_blackout	HF fade-outs on the sunlit side of the Earth, strongest on the lower bands.	Zaniki propagacji KF po dziennej stronie Ziemi, najsilniejsze na niższych pasmach.	KW-Ausfälle auf der Tagseite der Erde, am stärksten auf den unteren Bändern.	Výpadky šíření KV na denní straně Země, nejsilnější na nižších pásmech.	Výpadky šírenia KV na dennej strane Zeme, najsilnejšie na nižších pásmach.	Замирания КВ на дневной стороне Земли, сильнее всего на нижних диапазонах.
+prop_noaa_hint_radiation	Absorption on polar paths (PCA) – HF over the poles may close.	Pochłanianie na trasach polarnych (PCA) – KF przez bieguny może się zamknąć.	Absorption auf polaren Wegen (PCA) – KW über die Pole kann schließen.	Absorpce na polárních trasách (PCA) – KV přes póly se může zavřít.	Absorpcia na polárnych trasách (PCA) – KV cez póly sa môže zavrieť.	Поглощение на полярных трассах (PCA) – КВ через полюса может закрыться.

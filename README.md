@@ -8,7 +8,7 @@
 
 A toolkit for radio amateurs on Android. One app brings together propagation, DX Cluster, a station log, APRS, repeaters, satellites, a contest and award calendar, calculators, and FT8/FT4, RTTY, CW, SSTV, DSSTV and Horus Binary decoders.
 
-**Download:** get the APK from [Releases](https://github.com/SP3WRO/Ham_Radio_Toolkit/releases). The current stable version is 26.11.2.
+**Download:** get the APK from [Releases](https://github.com/SP3WRO/Ham_Radio_Toolkit/releases). The current stable version is 26.12.1.
 
 **iPhone / browser:** the web version (PWA) is in the [`web/`](web/README.md) folder, with server installation steps and the list of ported screens.
 
@@ -24,6 +24,7 @@ UTC and local time, QTH locator from GPS, coordinates and altitude, nearby APRS 
 #### Propagation
 - Solar data: SFI, sunspot number (SN), A and K indices
 - HF band conditions by day and by night
+- NOAA SWPC storm warnings: geomagnetic storms, radio blackouts and solar radiation storms, with a forecast for the next days
 - Tropocast VHF tropospheric propagation maps (ICON-EU) for Europe and selected countries
 - The last downloaded data when there is no connection
 
@@ -55,6 +56,7 @@ All the other tools, described below.
 - **Repeaters:** search within a chosen radius or by callsign and location, and a filter for working repeaters. Sources are przemienniki.eu, przemienniki.net, HearHam and repeatermap.de, and DMR details come from RadioID. Outside Poland the source switches automatically unless you choose one manually.
 - **Satellites:** TLE updates, a pass list with AOS and LOS, a sky plot, a compass with azimuth and elevation, frequencies from AMSAT and SatNOGS, and pass reminders.
 - **NCDXF beacons:** a schedule showing which station is on the air now and when the others transmit.
+- **Meteor showers:** an IMO calendar for meteor scatter with the start, maximum and end of activity for 21 showers, including daytime showers, and optional notifications.
 
 #### Digital modes and CW
 The phone receives the signal through its microphone, so just place it next to the radio's speaker. The decoders do not transmit.
@@ -72,7 +74,7 @@ The **CW trainer** teaches Morse code with the Koch method. You can set the char
 
 #### Planning and maps
 - **Contest calendar:** data from SP9CXN, PK-UKF / SP1CNV and QRZ.RU (the current and next two months, with a link to the original contest page), filters for Polish, international, VHF, digital and country-of-stay contests, and adding contests to the phone calendar. Without internet a built-in calendar with selected major contests is available.
-- **Awards:** running and upcoming programmes from radiodyplom.pl, stations active on the bands now, and following programmes. Stations of followed programmes are marked in the DX Cluster.
+- **Awards:** running and upcoming programmes from radiodyplom.pl, stations active on the bands now with QSO logging, and following programmes. Stations of followed programmes are marked in the DX Cluster.
 - **Abroad:** CEPT T/R 61-01 licence rules, the callsign to use in a given country, guest prefixes, IARU Region, zones and time, and nearby repeaters. Check the country's current regulations before you travel.
 - **Locator and bearing:** converting between locator and coordinates, distance plus short-path and long-path bearing to a locator, point or callsign, and an azimuthal map.
 - **Gray line:** a terminator map with sunrise and sunset times for your QTH.
@@ -94,6 +96,9 @@ DXCC entities, Q codes, RST reports, SP call areas, ham slang, Morse code and th
 - **Satellite passes:** a reminder before a pass of a watched satellite, with a choice of lead time and minimum elevation
 - **New countries in the DX Cluster:** checks every 15 minutes for spots of countries not in your log
 - **Geomagnetic storms:** checks the Kp threshold and NOAA warnings every hour
+- **Meteor showers:** a reminder before the start of activity and before the maximum of selected showers
+
+Tapping a notification opens the matching screen, for example the satellite from the reminder or the HF propagation tab.
 - **"Propagation and satellites" widget:** solar indices, HF band conditions and the next pass of a watched satellite
 
 You can turn notifications on in the app's settings.
@@ -178,7 +183,7 @@ Created with the help of AI by Mateusz SP3WRO.
 
 Zestaw narzędzi dla krótkofalowców na Androida. W jednej aplikacji łączy propagację, DX Cluster, log łączności, APRS, przemienniki, satelity, kalendarz zawodów i dyplomów, kalkulatory oraz dekodery FT8/FT4, RTTY, CW, SSTV, DSSTV i Horus Binary.
 
-**Pobieranie:** plik APK znajdziesz w zakładce [Releases](https://github.com/SP3WRO/Ham_Radio_Toolkit/releases). Aktualna wersja stabilna to 26.11.2.
+**Pobieranie:** plik APK znajdziesz w zakładce [Releases](https://github.com/SP3WRO/Ham_Radio_Toolkit/releases). Aktualna wersja stabilna to 26.12.1.
 
 **iPhone / przeglądarka:** wersja WWW (PWA) jest w katalogu [`web/`](web/README.md) – instalacja na serwerze i lista przeniesionych ekranów.
 
@@ -194,6 +199,7 @@ Czas UTC i lokalny, lokator QTH z GPS, współrzędne i wysokość, stacje APRS 
 #### Propagacja
 - Parametry słoneczne: SFI, liczba plam (SN), indeksy A i K
 - Warunki na pasmach KF w dzień i w nocy
+- Ostrzeżenia NOAA SWPC o burzach: geomagnetycznych, zanikach łączności i burzach radiacyjnych, z prognozą na kolejne dni
 - Mapy propagacji troposferycznej UKF Tropocast (ICON-EU) dla Europy i wybranych krajów
 - Ostatnie pobrane dane, gdy nie ma połączenia
 
@@ -225,6 +231,7 @@ Pozostałe narzędzia, opisane poniżej.
 - **Przemienniki:** wyszukiwanie w wybranym promieniu albo po znaku i miejscowości oraz filtr sprawnych przemienników. Źródła to przemienniki.eu, przemienniki.net, HearHam i repeatermap.de, a szczegóły DMR pochodzą z RadioID. Poza Polską źródło przełącza się samo, chyba że wybierzesz je ręcznie.
 - **Satelity:** aktualizacja danych TLE, lista przelotów z AOS i LOS, skyplot, kompas z azymutem i elewacją, częstotliwości z AMSAT i SatNOGS oraz przypomnienia o przelotach.
 - **Beacony NCDXF:** harmonogram z informacją, która stacja nadaje teraz i kiedy nadają pozostałe.
+- **Roje meteorów:** kalendarz IMO dla meteor scatter z początkiem, maksimum i końcem aktywności 21 rojów, także dziennych, oraz opcjonalnymi powiadomieniami.
 
 #### Emisje cyfrowe i CW
 Telefon odbiera sygnał mikrofonem, więc wystarczy położyć go przy głośniku radia. Dekodery nie nadają.
@@ -242,7 +249,7 @@ Telefon odbiera sygnał mikrofonem, więc wystarczy położyć go przy głośnik
 
 #### Planowanie i mapy
 - **Kalendarz zawodów:** dane SP9CXN, PK-UKF / SP1CNV i QRZ.RU (bieżący i dwa kolejne miesiące, z linkiem do oryginalnej strony zawodów), filtry zawodów polskich, międzynarodowych, UKF, cyfrowych i z kraju pobytu oraz dodawanie do kalendarza telefonu. Bez internetu dostępny jest kalendarz wbudowany z wybranymi dużymi zawodami.
-- **Dyplomy:** trwające i nadchodzące akcje z radiodyplom.pl, stacje aktywne teraz na pasmach i obserwowanie akcji. Stacje obserwowanych akcji są oznaczane w DX Clusterze.
+- **Dyplomy:** trwające i nadchodzące akcje z radiodyplom.pl, stacje aktywne teraz na pasmach z logowaniem QSO i obserwowanie akcji. Stacje obserwowanych akcji są oznaczane w DX Clusterze.
 - **Za granicą:** zasady licencji CEPT T/R 61-01, znak do użycia w danym kraju, prefiksy dla gości, Region IARU, strefy i czas oraz przemienniki w okolicy. Przed wyjazdem sprawdź aktualne przepisy kraju.
 - **Lokator i azymut:** przeliczanie lokatora i współrzędnych, odległość i azymut krótką oraz długą drogą do lokatora, punktu lub znaku, a także mapa azymutalna.
 - **Szara linia:** mapa terminatora oraz godziny wschodu i zachodu słońca dla Twojego QTH.
@@ -264,6 +271,9 @@ Kraje DXCC, kody Q, raporty RST, okręgi SP, slang, alfabet Morse'a i literowani
 - **Przeloty satelitów:** przypomnienie przed przelotem obserwowanego satelity, z wyborem wyprzedzenia i minimalnej elewacji
 - **Nowe kraje w DX Clusterze:** sprawdzanie co 15 minut spotów krajów, których nie masz w logu
 - **Burze geomagnetyczne:** sprawdzanie co godzinę progu Kp i ostrzeżeń NOAA
+- **Roje meteorów:** przypomnienie przed początkiem aktywności i przed maksimum wybranych rojów
+
+Dotknięcie powiadomienia otwiera właściwy ekran, np. satelitę z przypomnienia albo zakładkę propagacji KF.
 - **Widżet „Propagacja i satelity”:** wskaźniki słoneczne, warunki na pasmach KF i najbliższy przelot obserwowanego satelity
 
 Powiadomienia włączysz w ustawieniach aplikacji.

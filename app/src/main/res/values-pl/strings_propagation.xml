@@ -30,4 +30,24 @@
     <string name="prop_offline_cached">Brak połączenia – pokazuję ostatnie pobrane dane</string>
     <string name="prop_download_error">Błąd pobierania danych: %1$s</string>
     <string name="prop_tropocast_error">Nie udało się pobrać mapy Tropocast: %1$s</string>
+    <string name="prop_noaa_title">Ostrzeżenia NOAA o burzach</string>
+    <string name="prop_noaa_none">Brak aktywnych ostrzeżeń NOAA o burzach.</string>
+    <string name="prop_noaa_show_past">Wcześniejsze komunikaty (%1$d)</string>
+    <string name="prop_noaa_hide_past">Ukryj wcześniejsze komunikaty</string>
+    <string name="prop_noaa_forecast">Prognoza: %1$s</string>
+    <string name="prop_noaa_issued">wydano %1$s UTC</string>
+    <string name="prop_noaa_valid_to">ważne do %1$s UTC</string>
+    <string name="prop_noaa_expired">nieaktualne</string>
+    <string name="prop_noaa_error">Ostrzeżenia NOAA niedostępne (%1$s)</string>
+    <string name="prop_noaa_kind_watch">Prognoza (WATCH)</string>
+    <string name="prop_noaa_kind_warning">Ostrzeżenie</string>
+    <string name="prop_noaa_kind_extended">Ostrzeżenie przedłużone</string>
+    <string name="prop_noaa_kind_alert">Alert</string>
+    <string name="prop_noaa_kind_continued">Alert (trwa nadal)</string>
+    <string name="prop_noaa_kind_summary">Podsumowanie</string>
+    <string name="prop_noaa_topic_geomagnetic">Burza geomagnetyczna</string>
+    <string name="prop_noaa_topic_blackout">Zanik łączności (rozbłysk)</string>
+    <string name="prop_noaa_topic_radiation">Burza radiacyjna</string>
+    <string name="prop_noaa_hint_blackout">Zaniki propagacji KF po dziennej stronie Ziemi, najsilniejsze na niższych pasmach.</string>
+    <string name="prop_noaa_hint_radiation">Pochłanianie na trasach polarnych (PCA) – KF przez bieguny może się zamknąć.</string>
 </resources>

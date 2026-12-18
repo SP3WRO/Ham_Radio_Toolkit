@@ -35,7 +35,8 @@
     <string name="src_pdfjs">JPEG-2000-Decoder in DSSTV • Apache 2.0</string>
     <string name="src_aprs_symbols">APRS-Symbolgrafiken</string>
     <string name="src_hamqsl">Sonnenindizes und Bandbedingungen</string>
-    <string name="src_noaa">Kp-Index und Warnungen vor geomagnetischen Stürmen</string>
+    <string name="src_noaa">Kp-Index und Sturmwarnungen</string>
+    <string name="src_imo">Meteorstromkalender</string>
     <string name="src_tropocast">Karten der troposphärischen Ausbreitung</string>
     <string name="src_dxsummit">DX-Spots</string>
     <string name="src_cty">DXCC-Datenbank (cty.dat)</string>

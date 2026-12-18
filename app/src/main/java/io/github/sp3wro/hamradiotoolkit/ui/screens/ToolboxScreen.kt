@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Air
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Cable
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.CellTower
@@ -66,8 +67,9 @@ private val toolboxGroups = listOf(
             ToolboxItem(R.string.tool_live_spots, Icons.Filled.Park, Screen.LiveSpots.route),
             ToolboxItem(R.string.tool_aprs, Icons.Filled.Radar, Screen.Aprs.route),
             ToolboxItem(R.string.tool_repeaters, Icons.Filled.CellTower, Screen.Repeaters.route),
-            ToolboxItem(R.string.tool_satellites, Icons.Filled.SatelliteAlt, Screen.Satellites.route),
-            ToolboxItem(R.string.tool_beacons, Icons.Filled.WifiTethering, Screen.Beacons.route)
+            ToolboxItem(R.string.tool_satellites, Icons.Filled.SatelliteAlt, Screen.Satellites.createRoute()),
+            ToolboxItem(R.string.tool_beacons, Icons.Filled.WifiTethering, Screen.Beacons.route),
+            ToolboxItem(R.string.tool_meteors, Icons.Filled.AutoAwesome, Screen.MeteorShowers.createRoute())
         )
     ),
     ToolboxGroup(

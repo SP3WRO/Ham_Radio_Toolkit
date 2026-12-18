@@ -12,11 +12,19 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.EventAvailable
+import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.clickable
+import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.sp3wro.hamradiotoolkit.ui.components.QsoDialog
+import io.github.sp3wro.hamradiotoolkit.ui.jsonSaver
+import io.github.sp3wro.hamradiotoolkit.utils.Callsigns
+import io.github.sp3wro.hamradiotoolkit.utils.LatLon
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -47,7 +55,10 @@ private enum class AwardFilter(@StringRes val label: Int) {
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun AwardsScreen() {
+fun AwardsScreen(
+    stationPosition: LatLon? = null,
+    loggerViewModel: LoggerViewModel = viewModel()
+) {
     val context = LocalContext.current
     val res = LocalResources.current
     val prefs = remember { UserPreferencesRepository(context.applicationContext.dataStore) }
@@ -68,6 +79,15 @@ fun AwardsScreen() {
     var status by remember { mutableStateOf("") }
     // null – nie udało się ustalić (brak sieci), pusta lista – nikogo nie ma na pasmach
     var spots by remember { mutableStateOf<List<BandmapSpot>?>(null) }
+    // Stacja z mapy pasm, którą logujemy (rememberSaveable – okno przeżywa obrót ekranu)
+    var spotToLog by rememberSaveable(stateSaver = jsonSaver<BandmapSpot?>()) { mutableStateOf(null) }
+    val logs by loggerViewModel.logs.collectAsState()
+    // Stacje zalogowane dziś (znak bazowy + pasmo, dzień UTC) – oznaczane na liście
+    val workedToday = remember(logs) {
+        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date())
+        logs.filter { it.datetimeUtc.startsWith(today) }
+            .map { Callsigns.baseCall(it.callsign) to it.band.lowercase() }.toSet()
+    }
 
     LaunchedEffect(refreshTick) {
         loading = true
@@ -143,7 +163,15 @@ fun AwardsScreen() {
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                visibleSpots.forEach { s -> item(key = "s_${s.callsign}_${s.band}_${s.mode}") { BandmapSpotCard(s) } }
+                visibleSpots.forEach { s ->
+                    item(key = "s_${s.callsign}_${s.band}_${s.mode}") {
+                        BandmapSpotCard(
+                            spot = s,
+                            workedToday = (Callsigns.baseCall(s.callsign) to s.band.lowercase()) in workedToday,
+                            onLog = { spotToLog = s }
+                        )
+                    }
+                }
             }
 
             val cardFor: @Composable (AwardEvent) -> Unit = { e ->
@@ -188,7 +216,48 @@ fun AwardsScreen() {
                 }
             }
         }
+
+        spotToLog?.let { spot ->
+            val mode = qsoModeFor(spot)
+            val signalReport = if (mode == "CW" || mode == "RTTY") "599" else "59"
+            QsoDialog(
+                prefillCallsign = spot.callsign,
+                defaultFrequency = spot.frequencyKhz?.let { String.format(Locale.US, "%.1f", it).removeSuffix(".0") }
+                    ?: bandCenterKhz(spot.band) ?: "14195",
+                defaultMode = mode,
+                defaultRstSent = signalReport,
+                defaultRstRcvd = signalReport,
+                // W komentarzu akcje, do których liczy się łączność – przyda się przy zgłaszaniu do dyplomu
+                prefillComment = spot.events.joinToString("; ") { it.title }.take(120),
+                stationPosition = stationPosition,
+                onDismissRequest = { spotToLog = null },
+                onSave = { qso ->
+                    loggerViewModel.addQso(qso)
+                    spotToLog = null
+                    Toast.makeText(context, res.getString(R.string.dx_qso_logged, qso.callsign), Toast.LENGTH_SHORT).show()
+                }
+            )
+        }
     }
+}
+
+/** Emisja do dziennika na podstawie opisu z mapy pasm radiodyplom.pl (np. "CW", "SSB", "FT8", "DIGI"). */
+private fun qsoModeFor(spot: BandmapSpot): String {
+    val mode = spot.mode.uppercase()
+    return when {
+        mode.isEmpty() -> if (spot.band.endsWith("cm") || spot.band == "2m") "FM" else "SSB"
+        mode == "PHONE" || mode == "LSB" || mode == "USB" -> "SSB"
+        mode.startsWith("DIG") -> "FT8"
+        else -> mode
+    }
+}
+
+/** Częstotliwość zastępcza, gdy mapa pasm podaje tylko pasmo. */
+private fun bandCenterKhz(band: String): String? = when (band.lowercase()) {
+    "160m" -> "1840"; "80m" -> "3700"; "60m" -> "5360"; "40m" -> "7100"; "30m" -> "10120"
+    "20m" -> "14200"; "17m" -> "18120"; "15m" -> "21200"; "12m" -> "24940"; "10m" -> "28500"
+    "6m" -> "50150"; "2m" -> "145500"; "70cm" -> "433500"
+    else -> null
 }
 
 @Composable
@@ -198,15 +267,27 @@ private fun AwardSectionHeader(text: String) {
 }
 
 @Composable
-private fun BandmapSpotCard(spot: BandmapSpot) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+private fun BandmapSpotCard(spot: BandmapSpot, workedToday: Boolean, onLog: () -> Unit) {
+    // Dotknięcie karty otwiera okno logowania QSO z tą stacją (jak w DX Clusterze i POTA/WWFF)
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onLog),
+        colors = if (workedToday) CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        else CardDefaults.cardColors()
+    ) {
+        Column(modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(spot.callsign, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
                 spot.frequencyKhz?.let { khz ->
                     Text(String.format(Locale.US, "%.3f MHz", khz / 1000.0), style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace)
                 }
+                IconButton(onClick = onLog) {
+                    Icon(Icons.Filled.EditNote, contentDescription = stringResource(R.string.aw_log_station), tint = MaterialTheme.colorScheme.primary)
+                }
+            }
+            if (workedToday) {
+                Text(stringResource(R.string.live_logged_badge), style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.tertiary)
             }
             Text(
                 listOf(spot.band, spot.mode, spot.timeUtc.takeIf { it.isNotEmpty() }?.let { "$it UTC" }.orEmpty())

@@ -15,6 +15,8 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import io.github.sp3wro.hamradiotoolkit.ui.jsonSaver
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -58,7 +60,8 @@ fun LiveSpotsScreen(
     var bandFilter by remember { mutableStateOf("ALL") }
     var modeFilter by remember { mutableStateOf("ALL") }
     var sortByDistance by remember { mutableStateOf(false) }
-    var spotToLog by remember { mutableStateOf<LiveSpot?>(null) }
+    // rememberSaveable: okno logowania przeżywa obrót ekranu
+    var spotToLog by rememberSaveable(stateSaver = jsonSaver<LiveSpot?>()) { mutableStateOf(null) }
 
     // Odświeżanie co minutę, dopóki ekran jest otwarty
     LaunchedEffect(refreshTrigger) {

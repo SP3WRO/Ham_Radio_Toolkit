@@ -30,4 +30,24 @@
     <string name="prop_offline_cached">Keine Verbindung – zeige die zuletzt geladenen Daten</string>
     <string name="prop_download_error">Fehler beim Laden der Daten: %1$s</string>
     <string name="prop_tropocast_error">Tropocast-Karte konnte nicht geladen werden: %1$s</string>
+    <string name="prop_noaa_title">NOAA-Sturmwarnungen</string>
+    <string name="prop_noaa_none">Keine aktiven NOAA-Sturmwarnungen.</string>
+    <string name="prop_noaa_show_past">Frühere Meldungen (%1$d)</string>
+    <string name="prop_noaa_hide_past">Frühere Meldungen ausblenden</string>
+    <string name="prop_noaa_forecast">Prognose: %1$s</string>
+    <string name="prop_noaa_issued">herausgegeben %1$s UTC</string>
+    <string name="prop_noaa_valid_to">gültig bis %1$s UTC</string>
+    <string name="prop_noaa_expired">abgelaufen</string>
+    <string name="prop_noaa_error">NOAA-Warnungen nicht verfügbar (%1$s)</string>
+    <string name="prop_noaa_kind_watch">Vorwarnung (WATCH)</string>
+    <string name="prop_noaa_kind_warning">Warnung</string>
+    <string name="prop_noaa_kind_extended">Verlängerte Warnung</string>
+    <string name="prop_noaa_kind_alert">Alarm</string>
+    <string name="prop_noaa_kind_continued">Alarm (fortgesetzt)</string>
+    <string name="prop_noaa_kind_summary">Zusammenfassung</string>
+    <string name="prop_noaa_topic_geomagnetic">Geomagnetischer Sturm</string>
+    <string name="prop_noaa_topic_blackout">Funkausfall (Sonneneruption)</string>
+    <string name="prop_noaa_topic_radiation">Strahlungssturm</string>
+    <string name="prop_noaa_hint_blackout">KW-Ausfälle auf der Tagseite der Erde, am stärksten auf den unteren Bändern.</string>
+    <string name="prop_noaa_hint_radiation">Absorption auf polaren Wegen (PCA) – KW über die Pole kann schließen.</string>
 </resources>

@@ -64,6 +64,7 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
 
     private val contestsShowRussianKey = booleanPreferencesKey("contests_show_russian_regional")
     private val followedAwardsKey = stringSetPreferencesKey("followed_awards")
+    private val followedMeteorShowersKey = stringSetPreferencesKey("followed_meteor_showers")
 
     // Ręcznie wpisany lokator ma pierwszeństwo przed GPS (np. gdy telefon jest w domu, a stacja na działce)
     val userLocator: Flow<String> = dataStore.data.map { it[userLocatorKey] ?: "" }
@@ -98,6 +99,16 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
 
     /** Obserwowane akcje dyplomowe radiodyplom.pl (numery akcji) – ich stacje są oznaczane w DX Clusterze. */
     val followedAwards: Flow<Set<String>> = dataStore.data.map { it[followedAwardsKey] ?: emptySet() }
+
+    /** Roje meteorów z włączonymi powiadomieniami (identyfikatory IMO, np. "PER"). */
+    val followedMeteorShowers: Flow<Set<String>> = dataStore.data.map { it[followedMeteorShowersKey] ?: emptySet() }
+
+    suspend fun setMeteorShowerFollowed(showerId: String, followed: Boolean) {
+        dataStore.edit {
+            val current = it[followedMeteorShowersKey] ?: emptySet()
+            it[followedMeteorShowersKey] = if (followed) current + showerId else current - showerId
+        }
+    }
 
     suspend fun setAwardFollowed(eventId: String, followed: Boolean) {
         dataStore.edit {
