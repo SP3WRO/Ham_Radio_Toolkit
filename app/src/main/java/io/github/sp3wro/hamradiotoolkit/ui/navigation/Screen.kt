@@ -13,7 +13,9 @@ sealed class Screen(val route: String) {
     object Calculators : Screen("calculators")
     object CoaxCalc : Screen("coax_calc")
     object GrayLineCalc : Screen("gray_line_calc")
-    object Satellites : Screen("satellites")
+    object Satellites : Screen("satellites?sat={sat}") {
+        fun createRoute(satellite: String = "") = "satellites?sat=${android.net.Uri.encode(satellite)}"
+    }
     object SstvDecoder : Screen("sstv_decoder")
     object Vademecum : Screen("vademecum/{topic}") {
         fun createRoute(topic: String) = "vademecum/$topic"
@@ -33,6 +35,9 @@ sealed class Screen(val route: String) {
     object ContestCalendar : Screen("contest_calendar")
     object Awards : Screen("awards")
     object Abroad : Screen("abroad")
+    object MeteorShowers : Screen("meteor_showers?id={id}") {
+        fun createRoute(showerId: String = "") = "meteor_showers?id=${android.net.Uri.encode(showerId)}"
+    }
     object CallsignLookup : Screen("callsign_lookup?call={call}") {
         fun createRoute(call: String = "") = "callsign_lookup?call=$call"
     }

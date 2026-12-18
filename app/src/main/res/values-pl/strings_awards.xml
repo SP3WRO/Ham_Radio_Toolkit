@@ -18,4 +18,5 @@
     <string name="aw_on_air_header">Teraz na pasmach (%1$d)</string>
     <string name="aw_on_air_none">Brak zgłoszonych stacji akcji w ostatnich 30 minutach.</string>
     <string name="aw_organizers_value">Organizatorzy: %1$s</string>
+    <string name="aw_log_station">Zaloguj QSO</string>
 </resources>

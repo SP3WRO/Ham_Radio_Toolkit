@@ -8,6 +8,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -50,46 +51,51 @@ fun QsoDialog(
     defaultRstRcvd: String = "59",
     prefillCallsign: String = "",
     prefillHuntedRef: String = "",
+    prefillComment: String = "",
     stationPosition: LatLon? = null,
     onDismissRequest: () -> Unit,
     onSave: (QsoEntry) -> Unit
 ) {
     val context = LocalContext.current
     val res = LocalResources.current
-    var callsign by remember { mutableStateOf(initialQso?.callsign ?: prefillCallsign.uppercase()) }
-    var frequency by remember { mutableStateOf(initialQso?.frequency ?: defaultFrequency) }
-    var mode by remember { mutableStateOf(initialQso?.mode ?: defaultMode) }
-    var rstSent by remember { mutableStateOf(initialQso?.rstSent ?: defaultRstSent) }
-    var rstRcvd by remember { mutableStateOf(initialQso?.rstRcvd ?: defaultRstRcvd) }
-    var comment by remember { mutableStateOf(initialQso?.comment ?: "") }
-    var name by remember { mutableStateOf(initialQso?.name ?: "") }
-    var qth by remember { mutableStateOf(initialQso?.qth ?: "") }
-    var gridSquare by remember { mutableStateOf(initialQso?.gridSquare ?: "") }
-    var huntedRef by remember { mutableStateOf(initialQso?.huntedRef ?: prefillHuntedRef.uppercase()) }
+    var callsign by rememberSaveable { mutableStateOf(initialQso?.callsign ?: prefillCallsign.uppercase()) }
+    var frequency by rememberSaveable { mutableStateOf(initialQso?.frequency ?: defaultFrequency) }
+    var mode by rememberSaveable { mutableStateOf(initialQso?.mode ?: defaultMode) }
+    var rstSent by rememberSaveable { mutableStateOf(initialQso?.rstSent ?: defaultRstSent) }
+    var rstRcvd by rememberSaveable { mutableStateOf(initialQso?.rstRcvd ?: defaultRstRcvd) }
+    var comment by rememberSaveable { mutableStateOf(initialQso?.comment ?: prefillComment) }
+    var name by rememberSaveable { mutableStateOf(initialQso?.name ?: "") }
+    var qth by rememberSaveable { mutableStateOf(initialQso?.qth ?: "") }
+    var gridSquare by rememberSaveable { mutableStateOf(initialQso?.gridSquare ?: "") }
+    var huntedRef by rememberSaveable { mutableStateOf(initialQso?.huntedRef ?: prefillHuntedRef.uppercase()) }
 
     var lookup by remember { mutableStateOf<CallsignLookup?>(null) }
-    var hamQthStatus by remember { mutableStateOf<String?>(null) }
+    var hamQthStatus by rememberSaveable { mutableStateOf<String?>(null) }
     // Wartości wpisane automatycznie z HamQTH – czyszczone po zmianie znaku, jeśli użytkownik ich nie ruszał
-    var autoName by remember { mutableStateOf<String?>(null) }
-    var autoQth by remember { mutableStateOf<String?>(null) }
-    var autoGrid by remember { mutableStateOf<String?>(null) }
+    var autoName by rememberSaveable { mutableStateOf<String?>(null) }
+    var autoQth by rememberSaveable { mutableStateOf<String?>(null) }
+    var autoGrid by rememberSaveable { mutableStateOf<String?>(null) }
 
     // Dropdown dla emisji (Mode)
     var expandedModeDropdown by remember { mutableStateOf(false) }
     val availableModes = listOf("SSB", "CW", "FT8", "FT4", "FM", "AM", "RTTY", "PSK31", "JS8", "SSTV", "DMR", "C4FM")
 
     // Real-time vs manual time toggle
-    var isRealTime by remember { mutableStateOf(initialQso == null) }
+    var isRealTime by rememberSaveable { mutableStateOf(initialQso == null) }
 
-    val currentUtcString = remember {
+    val currentUtcString = rememberSaveable {
         val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
         sdf.timeZone = TimeZone.getTimeZone("UTC")
         sdf.format(Date())
     }
 
-    var datetimeUtcInput by remember {
+    var datetimeUtcInput by rememberSaveable {
         mutableStateOf(initialQso?.datetimeUtc ?: currentUtcString)
     }
+
+    // Znak, dla którego zakończono sprawdzanie w callbooku – po obrocie ekranu nie kasujemy
+    // pobranych danych i nie pytamy serwisów drugi raz o ten sam znak
+    var lookedUpCall by rememberSaveable { mutableStateOf<String?>(null) }
 
     // Sprawdzenie znaku po chwili bez pisania: kraj DXCC, wcześniejsze QSO, HamQTH
     LaunchedEffect(callsign) {
@@ -98,12 +104,16 @@ fun QsoDialog(
             lookup = null
             return@LaunchedEffect
         }
-        delay(600)
-        if (autoName != null && name == autoName) name = ""
-        if (autoQth != null && qth == autoQth) qth = ""
-        if (autoGrid != null && gridSquare == autoGrid) gridSquare = ""
-        autoName = null; autoQth = null; autoGrid = null
-        hamQthStatus = null
+        val alreadyLookedUp = call == lookedUpCall
+        if (!alreadyLookedUp) {
+            delay(600)
+            if (autoName != null && name == autoName) name = ""
+            if (autoQth != null && qth == autoQth) qth = ""
+            if (autoGrid != null && gridSquare == autoGrid) gridSquare = ""
+            autoName = null; autoQth = null; autoGrid = null
+            hamQthStatus = null
+            lookedUpCall = null
+        }
 
         val cty = CtyRepository.get(context)
         val entity = cty?.resolve(call)
@@ -117,7 +127,7 @@ fun QsoDialog(
             previous = previous
         )
 
-        if (Callbook.isCompleteCall(call)) {
+        if (!alreadyLookedUp && Callbook.isCompleteCall(call)) {
             hamQthStatus = res.getString(R.string.qso_looking_up)
             val result = Callbook.lookup(context, call)
             val grid = result.grid
@@ -129,6 +139,7 @@ fun QsoDialog(
                 gridSquare.isBlank() -> res.getString(R.string.qso_no_locator)
                 else -> null
             }.let { listOfNotNull(it) + result.notes }.joinToString("\n").ifEmpty { null }
+            lookedUpCall = call
         }
     }
 

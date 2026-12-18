@@ -1,6 +1,9 @@
 package io.github.sp3wro.hamradiotoolkit
 
 import android.content.Context
+import android.content.Intent
+import io.github.sp3wro.hamradiotoolkit.ui.navigation.DeepLink
+import io.github.sp3wro.hamradiotoolkit.ui.screens.MeteorShowersScreen
 import android.os.Bundle
 import io.github.sp3wro.hamradiotoolkit.utils.AppLanguage
 import io.github.sp3wro.hamradiotoolkit.data.preferences.CountryDefaultChange
@@ -116,8 +119,13 @@ class MainActivity : ComponentActivity() {
         super.attachBaseContext(AppLanguage.wrap(newBase))
     }
 
+    // Ekran wskazany przez dotknięte powiadomienie (np. satelita, propagacja) – czeka na obsłużenie przez nawigację
+    private val pendingDeepLink = mutableStateOf<DeepLink?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Po obrocie ekranu Intent jest ten sam – nie otwieramy ekranu z powiadomienia drugi raz
+        if (savedInstanceState == null) pendingDeepLink.value = DeepLink.from(intent)
         enableEdgeToEdge()
         setContent {
             val appTheme by repository.appTheme.collectAsState(initial = "system")
@@ -133,10 +141,21 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
                 ) {
-                    HamRadioToolkitApp(repository)
+                    HamRadioToolkitApp(
+                        repository = repository,
+                        deepLink = pendingDeepLink.value,
+                        onDeepLinkHandled = { pendingDeepLink.value = null }
+                    )
                 }
             }
         }
+    }
+
+    // Powiadomienie dotknięte, gdy aplikacja już działa
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        DeepLink.from(intent)?.let { pendingDeepLink.value = it }
     }
 }
 
@@ -195,7 +214,8 @@ private val toolboxSubRoutes = setOf(
     Screen.ContestCalendar.route,
     Screen.Awards.route,
     Screen.CallsignLookup.route,
-    Screen.Abroad.route
+    Screen.Abroad.route,
+    Screen.MeteorShowers.route
 )
 
 // Ekrany, na których GPS pracuje w trybie najwyższej dokładności (reszta – tryb zbalansowany)
@@ -236,7 +256,11 @@ private fun NavHostController.openTab(tab: BottomTab, currentRoute: String?) {
 }
 
 @Composable
-fun HamRadioToolkitApp(repository: UserPreferencesRepository) {
+fun HamRadioToolkitApp(
+    repository: UserPreferencesRepository,
+    deepLink: DeepLink? = null,
+    onDeepLinkHandled: () -> Unit = {}
+) {
     val navController = rememberNavController()
     val coroutineScope = rememberCoroutineScope()
     val aprsViewModel: AprsViewModel = viewModel()
@@ -365,6 +389,30 @@ fun HamRadioToolkitApp(repository: UserPreferencesRepository) {
         }
     }
 
+    // Prośba o pokazanie zakładki KF z ostrzeżeniami NOAA (powiadomienie o burzy geomagnetycznej)
+    var showHfPropagation by remember { mutableStateOf(false) }
+
+    // Otwarcie ekranu z dotkniętego powiadomienia. Ekran trafia na stos zaraz nad stroną główną,
+    // więc "Wstecz" prowadzi do strony głównej, a kolejne powiadomienia nie mnożą ekranów na stosie.
+    LaunchedEffect(deepLink) {
+        val link = deepLink ?: return@LaunchedEffect
+        when (link) {
+            is DeepLink.Satellite -> navController.navigate(Screen.Satellites.createRoute(link.name)) {
+                popUpTo(Screen.Home.route)
+            }
+            is DeepLink.MeteorShower -> navController.navigate(Screen.MeteorShowers.createRoute(link.showerId)) {
+                popUpTo(Screen.Home.route)
+            }
+            DeepLink.Propagation -> {
+                showHfPropagation = true
+                bottomTabs.first { it.route == Screen.Propagation.route }.let { navController.openTab(it, currentRoute) }
+            }
+            DeepLink.DxCluster ->
+                bottomTabs.first { it.route == Screen.DxCluster.route }.let { navController.openTab(it, currentRoute) }
+        }
+        onDeepLinkHandled()
+    }
+
     Scaffold(
         bottomBar = {
             NavigationBar {
@@ -414,6 +462,8 @@ fun HamRadioToolkitApp(repository: UserPreferencesRepository) {
             composable(Screen.Propagation.route) {
                 PropagationScreen(
                     tropocastArea = tropocastArea,
+                    showHfRequest = showHfPropagation,
+                    onShowHfHandled = { showHfPropagation = false },
                     onSettingsClick = openSettings
                 )
             }
@@ -477,7 +527,7 @@ fun HamRadioToolkitApp(repository: UserPreferencesRepository) {
                 ContestCalendarScreen(countryIso = country?.isoCode, onSettingsClick = openSettings)
             }
             composable(Screen.Awards.route) {
-                AwardsScreen()
+                AwardsScreen(stationPosition = stationPosition)
             }
             composable(
                 Screen.CallsignLookup.route,
@@ -549,10 +599,23 @@ fun HamRadioToolkitApp(repository: UserPreferencesRepository) {
                     onSettingsClick = openSettings
                 )
             }
-            composable(Screen.Satellites.route) {
+            composable(
+                Screen.Satellites.route,
+                arguments = listOf(navArgument("sat") { type = NavType.StringType; defaultValue = "" })
+            ) { backStackEntry ->
                 SatelliteScreen(
                     position = livePosition ?: stationPosition,
                     altitudeM = liveFix?.altitude?.meters,
+                    initialSatellite = backStackEntry.arguments?.getString("sat").orEmpty(),
+                    onSettingsClick = openSettings
+                )
+            }
+            composable(
+                Screen.MeteorShowers.route,
+                arguments = listOf(navArgument("id") { type = NavType.StringType; defaultValue = "" })
+            ) { backStackEntry ->
+                MeteorShowersScreen(
+                    highlightId = backStackEntry.arguments?.getString("id").orEmpty(),
                     onSettingsClick = openSettings
                 )
             }

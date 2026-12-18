@@ -20,6 +20,7 @@ private fun potaTimeFormat() = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.
     timeZone = TimeZone.getTimeZone("UTC")
 }
 
+@Serializable
 data class LiveSpot(
     val program: String,      // "POTA" albo "WWFF"
     val activator: String,

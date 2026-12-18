@@ -1,0 +1,59 @@
+# key	en	pl	de	cs	sk	ru
+# --- Roje meteorów (kalendarz IMO, meteor scatter)
+tool_meteors	Meteor showers	Roje meteorów	Meteorströme	Meteorické roje	Meteorické roje	Метеорные потоки
+met_intro	IMO meteor shower calendar for meteor scatter. Times in UTC. Tap the bell to be notified before a shower starts and before its maximum.	Kalendarz rojów meteorów IMO dla łączności meteor scatter. Czas UTC. Dotknij dzwonka, aby dostać powiadomienie przed początkiem aktywności i przed maksimum roju.	IMO-Meteorstromkalender für Meteorscatter. Zeiten in UTC. Tippe auf die Glocke, um vor Beginn der Aktivität und vor dem Maximum benachrichtigt zu werden.	Kalendář meteorických rojů IMO pro spojení meteor scatter. Čas UTC. Klepnutím na zvonek dostaneš upozornění před začátkem aktivity a před maximem roje.	Kalendár meteorických rojov IMO pre spojenia meteor scatter. Čas UTC. Ťuknutím na zvonček dostaneš upozornenie pred začiatkom aktivity a pred maximom roja.	Календарь метеорных потоков IMO для связей meteor scatter. Время UTC. Нажмите на колокольчик, чтобы получить уведомление перед началом активности и перед максимумом потока.
+met_filter_active	Active now	Aktywne teraz	Jetzt aktiv	Aktivní teď	Aktívne teraz	Активны сейчас
+met_filter_followed	With notifications	Z powiadomieniem	Mit Benachrichtigung	S upozorněním	S upozornením	С уведомлением
+met_active_header	Active now (%1$d)	Aktywne teraz (%1$d)	Jetzt aktiv (%1$d)	Aktivní teď (%1$d)	Aktívne teraz (%1$d)	Активны сейчас (%1$d)
+met_upcoming_header	Upcoming (%1$d)	Nadchodzące (%1$d)	Bevorstehend (%1$d)	Nadcházející (%1$d)	Nadchádzajúce (%1$d)	Предстоящие (%1$d)
+met_status_starts	Activity starts in %1$s	Za %1$s początek aktywności	Aktivität beginnt in %1$s	Aktivita začne za %1$s	Aktivita začne o %1$s	Активность начнётся через %1$s
+met_status_active_peak	Active – maximum in %1$s	Aktywny – maksimum za %1$s	Aktiv – Maximum in %1$s	Aktivní – maximum za %1$s	Aktívny – maximum o %1$s	Активен – максимум через %1$s
+met_status_peak_now	MAXIMUM now	MAKSIMUM teraz	Jetzt MAXIMUM	MAXIMUM teď	MAXIMUM teraz	МАКСИМУМ сейчас
+met_status_after_peak	After maximum – activity ends in %1$s	Po maksimum – koniec aktywności za %1$s	Nach dem Maximum – Aktivität endet in %1$s	Po maximu – konec aktivity za %1$s	Po maxime – koniec aktivity o %1$s	После максимума – активность закончится через %1$s
+met_start	Start	Początek	Beginn	Začátek	Začiatok	Начало
+met_peak	Maximum	Maksimum	Maximum	Maximum	Maximum	Максимум
+met_end	End	Koniec	Ende	Konec	Koniec	Конец
+met_in	in %1$s	za %1$s	in %1$s	za %1$s	o %1$s	через %1$s
+met_ago	%1$s ago	%1$s temu	vor %1$s	před %1$s	pred %1$s	%1$s назад
+met_zhr	ZHR %1$s	ZHR %1$s	ZHR %1$s	ZHR %1$s	ZHR %1$s	ZHR %1$s
+met_zhr_variable	variable	zmienna	variabel	proměnná	premenlivá	переменная
+met_velocity	%1$d km/s	%1$d km/s	%1$d km/s	%1$d km/s	%1$d km/s	%1$d км/с
+met_daytime	DAYTIME – radio only	DZIENNY – tylko radiowo	TAGSÜBER – nur Funk	DENNÍ – jen rádiově	DENNÝ – len rádiovo	ДНЕВНОЙ – только радио
+met_daytime_hint	Radiant close to the Sun – meteors invisible to the eye, but a good shower for meteor scatter (best in the morning).	Radiant blisko Słońca – meteory niewidoczne gołym okiem, ale dobry rój do meteor scatter (najlepiej rano).	Radiant nahe der Sonne – Meteore mit bloßem Auge unsichtbar, aber ein guter Strom für Meteorscatter (am besten morgens).	Radiant blízko Slunce – meteory jsou okem neviditelné, ale roj je dobrý pro meteor scatter (nejlépe ráno).	Radiant blízko Slnka – meteory sú okom neviditeľné, ale roj je dobrý pre meteor scatter (najlepšie ráno).	Радиант близко к Солнцу – метеоры не видны глазом, но поток хорош для meteor scatter (лучше всего утром).
+met_radiant	Radiant RA %1$d° Dec %2$s°	Radiant RA %1$d° Dec %2$s°	Radiant RA %1$d° Dek. %2$s°	Radiant RA %1$d° Dek. %2$s°	Radiant RA %1$d° Dek. %2$s°	Радиант RA %1$d° Dec %2$s°
+met_parent	parent body %1$s	ciało macierzyste %1$s	Ursprungskörper %1$s	mateřské těleso %1$s	materské teleso %1$s	родительское тело %1$s
+met_notify_on	Notify about this shower	Powiadamiaj o tym roju	Über diesen Strom benachrichtigen	Upozorňovat na tento roj	Upozorňovať na tento roj	Уведомлять об этом потоке
+met_notify_off	Stop notifications	Wyłącz powiadomienia	Benachrichtigungen aus	Vypnout upozornění	Vypnúť upozornenia	Отключить уведомления
+met_notify_enabled	%1$s: you will be notified before the activity starts and before the maximum	%1$s: powiadomimy Cię przed początkiem aktywności i przed maksimum	%1$s: Du wirst vor Beginn der Aktivität und vor dem Maximum benachrichtigt	%1$s: upozorníme tě před začátkem aktivity a před maximem	%1$s: upozorníme ťa pred začiatkom aktivity a pred maximom	%1$s: уведомим перед началом активности и перед максимумом
+met_none	No showers for the selected filter.	Brak rojów dla wybranego filtra.	Keine Ströme für den gewählten Filter.	Pro zvolený filtr nejsou žádné roje.	Pre zvolený filter nie sú žiadne roje.	Нет потоков для выбранного фильтра.
+met_footer	Data: IMO Meteor Shower Calendar (working list of visual meteor showers). ZHR is the visual zenithal hourly rate under ideal conditions; meteor scatter rates can be higher, especially for daytime showers. Time of maximum calculated from solar longitude – accurate to a few hours; real maxima can shift.	Dane: kalendarz rojów IMO (lista robocza rojów meteorów). ZHR to wizualna liczba godzinna w zenicie w idealnych warunkach; w meteor scatter aktywność bywa wyższa, zwłaszcza w rojach dziennych. Czas maksimum liczony z długości ekliptycznej Słońca – z dokładnością do kilku godzin; rzeczywiste maksimum może się przesunąć.	Daten: IMO-Meteorstromkalender (Arbeitsliste visueller Meteorströme). ZHR ist die visuelle zenitale Stundenrate unter idealen Bedingungen; bei Meteorscatter kann die Aktivität höher sein, besonders bei Tagesströmen. Zeit des Maximums aus der Sonnenlänge berechnet – auf einige Stunden genau; das tatsächliche Maximum kann abweichen.	Data: kalendář rojů IMO (pracovní seznam meteorických rojů). ZHR je vizuální zenitová hodinová frekvence za ideálních podmínek; při meteor scatter bývá aktivita vyšší, zejména u denních rojů. Čas maxima je vypočten z délky Slunce – s přesností na několik hodin; skutečné maximum se může posunout.	Dáta: kalendár rojov IMO (pracovný zoznam meteorických rojov). ZHR je vizuálna zenitová hodinová frekvencia za ideálnych podmienok; pri meteor scatter býva aktivita vyššia, najmä pri denných rojoch. Čas maxima je vypočítaný z dĺžky Slnka – s presnosťou na niekoľko hodín; skutočné maximum sa môže posunúť.	Данные: календарь потоков IMO (рабочий список метеорных потоков). ZHR – визуальное зенитное часовое число в идеальных условиях; в meteor scatter активность бывает выше, особенно у дневных потоков. Время максимума рассчитано по долготе Солнца с точностью до нескольких часов; реальный максимум может сместиться.
+ch_meteors	Meteor showers	Roje meteorów	Meteorströme	Meteorické roje	Meteorické roje	Метеорные потоки
+ch_meteors_desc	Reminders before the start of activity and the maximum of selected showers	Przypomnienia przed początkiem aktywności i maksimum wybranych rojów	Erinnerungen vor Beginn der Aktivität und dem Maximum ausgewählter Ströme	Připomínky před začátkem aktivity a maximem vybraných rojů	Pripomienky pred začiatkom aktivity a maximom vybraných rojov	Напоминания перед началом активности и максимумом выбранных потоков
+ntf_meteor_start_in	%1$s: activity starts in %2$s	%1$s: za %2$s początek aktywności	%1$s: Aktivität beginnt in %2$s	%1$s: aktivita začne za %2$s	%1$s: aktivita začne o %2$s	%1$s: активность начнётся через %2$s
+ntf_meteor_started	%1$s: activity has started	%1$s: rój jest już aktywny	%1$s: Aktivität hat begonnen	%1$s: roj je už aktivní	%1$s: roj je už aktívny	%1$s: активность началась
+ntf_meteor_start_text	Activity %1$s – %3$s, maximum %2$s UTC.	Aktywność %1$s – %3$s, maksimum %2$s UTC.	Aktivität %1$s – %3$s, Maximum %2$s UTC.	Aktivita %1$s – %3$s, maximum %2$s UTC.	Aktivita %1$s – %3$s, maximum %2$s UTC.	Активность %1$s – %3$s, максимум %2$s UTC.
+ntf_meteor_peak_in	%1$s: maximum in %2$s	%1$s: maksimum za %2$s	%1$s: Maximum in %2$s	%1$s: maximum za %2$s	%1$s: maximum o %2$s	%1$s: максимум через %2$s
+ntf_meteor_peak_now	%1$s: maximum now	%1$s: maksimum teraz	%1$s: jetzt Maximum	%1$s: maximum teď	%1$s: maximum teraz	%1$s: максимум сейчас
+ntf_meteor_peak_text	Maximum %1$s UTC, ZHR %2$s – good time for meteor scatter.	Maksimum %1$s UTC, ZHR %2$s – dobry czas na meteor scatter.	Maximum %1$s UTC, ZHR %2$s – gute Zeit für Meteorscatter.	Maximum %1$s UTC, ZHR %2$s – vhodná doba pro meteor scatter.	Maximum %1$s UTC, ZHR %2$s – vhodný čas na meteor scatter.	Максимум %1$s UTC, ZHR %2$s – хорошее время для meteor scatter.
+# Nazwy rojów
+met_qua	Quadrantids	Kwadrantydy	Quadrantiden	Kvadrantidy	Kvadrantidy	Квадрантиды
+met_lyr	Lyrids	Lirydy	Lyriden	Lyridy	Lyridy	Лириды
+met_eta	η-Aquariids	η-Akwarydy	η-Aquariiden	η-Akvaridy	η-Akvaridy	η-Аквариды
+met_ari	Daytime Arietids	Arietydy dzienne	Tages-Arietiden	Denní Arietidy	Denné Arietidy	Дневные Ариетиды
+met_zpe	Daytime ζ-Perseids	ζ-Perseidy dzienne	Tages-ζ-Perseiden	Denní ζ-Perseidy	Denné ζ-Perseidy	Дневные ζ-Персеиды
+met_jbo	June Bootids	Bootydy czerwcowe	Juni-Bootiden	Červnové Bootidy	Júnové Bootidy	Июньские Боотиды
+met_bta	Daytime β-Taurids	β-Taurydy dzienne	Tages-β-Tauriden	Denní β-Tauridy	Denné β-Tauridy	Дневные β-Тауриды
+met_cap	α-Capricornids	α-Kaprikornidy	α-Capricorniden	α-Kaprikornidy	α-Kaprikornidy	α-Каприкорниды
+met_sda	Southern δ-Aquariids	Południowe δ-Akwarydy	Südliche δ-Aquariiden	Jižní δ-Akvaridy	Južné δ-Akvaridy	Южные δ-Аквариды
+met_per	Perseids	Perseidy	Perseiden	Perseidy	Perseidy	Персеиды
+met_aur	Aurigids	Aurygidy	Aurigiden	Aurigidy	Aurigidy	Ауригиды
+met_spe	September ε-Perseids	Wrześniowe ε-Perseidy	September-ε-Perseiden	Zářijové ε-Perseidy	Septembrové ε-Perseidy	Сентябрьские ε-Персеиды
+met_dsx	Daytime Sextantids	Sekstantydy dzienne	Tages-Sextantiden	Denní Sextantidy	Denné Sextantidy	Дневные Секстантиды
+met_dra	Draconids	Drakonidy	Draconiden	Drakonidy	Drakonidy	Дракониды
+met_sta	Southern Taurids	Południowe Taurydy	Südliche Tauriden	Jižní Tauridy	Južné Tauridy	Южные Тауриды
+met_ori	Orionids	Orionidy	Orioniden	Orionidy	Orionidy	Ориониды
+met_nta	Northern Taurids	Północne Taurydy	Nördliche Tauriden	Severní Tauridy	Severné Tauridy	Северные Тауриды
+met_leo	Leonids	Leonidy	Leoniden	Leonidy	Leonidy	Леониды
+met_hyd	σ-Hydrids	σ-Hydrydy	σ-Hydriden	σ-Hydridy	σ-Hydridy	σ-Гидриды
+met_gem	Geminids	Geminidy	Geminiden	Geminidy	Geminidy	Геминиды
+met_urs	Ursids	Ursydy	Ursiden	Ursidy	Ursidy	Урсиды

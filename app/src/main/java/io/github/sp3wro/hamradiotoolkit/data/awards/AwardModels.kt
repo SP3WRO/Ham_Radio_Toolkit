@@ -1,5 +1,7 @@
 package io.github.sp3wro.hamradiotoolkit.data.awards
 
+import kotlinx.serialization.Serializable
+
 /** Akcja dyplomowa z public_events.json. [endMs] – koniec akcji (wyłącznie). Wersje "global" podaje tylko część akcji. */
 data class AwardEvent(
     val id: String,
@@ -17,9 +19,11 @@ data class AwardEvent(
 }
 
 /** Akcja, do której liczy się stacja z mapy pasm. [pointsInfo] – tekst serwisu, np. "(+1 p.)". */
+@Serializable
 data class BandmapEvent(val id: String, val title: String, val pointsInfo: String)
 
 /** Stacja z public_bandmap.json. [timeUtc] – czas zgłoszenia "HH:mm", [minutesAgo] – względem utworzenia pliku. */
+@Serializable
 data class BandmapSpot(
     val callsign: String,
     val band: String,

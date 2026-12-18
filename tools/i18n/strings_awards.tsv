@@ -16,3 +16,4 @@ aw_event_page	Programme page	Strona akcji	Aktionsseite	Stránka akce	Stránka ak
 aw_on_air_header	On the air now (%1$d)	Teraz na pasmach (%1$d)	Jetzt auf den Bändern (%1$d)	Teď na pásmech (%1$d)	Teraz na pásmach (%1$d)	Сейчас в эфире (%1$d)
 aw_on_air_none	No programme stations reported in the last 30 minutes.	Brak zgłoszonych stacji akcji w ostatnich 30 minutach.	In den letzten 30 Minuten wurden keine Stationen der Aktionen gemeldet.	Za posledních 30 minut nebyly nahlášeny žádné stanice akcí.	Za posledných 30 minút neboli nahlásené žiadne stanice akcií.	За последние 30 минут нет сообщений о станциях программы.
 aw_organizers_value	Organisers: %1$s	Organizatorzy: %1$s	Veranstalter: %1$s	Pořadatelé: %1$s	Organizátori: %1$s	Организаторы: %1$s
+aw_log_station	Log QSO	Zaloguj QSO	QSO loggen	Zapsat QSO	Zapísať QSO	Записать QSO

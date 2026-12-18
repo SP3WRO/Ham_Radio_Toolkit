@@ -35,7 +35,8 @@ src_horus	Horus Binary balloon decoder • LGPL-2.1	dekoder balonów Horus Binar
 src_pdfjs	JPEG 2000 decoder in DSSTV • Apache 2.0	dekoder JPEG 2000 w DSSTV • Apache 2.0	JPEG-2000-Decoder in DSSTV • Apache 2.0	dekodér JPEG 2000 v DSSTV • Apache 2.0	dekodér JPEG 2000 v DSSTV • Apache 2.0	Декодер JPEG 2000 в DSSTV • Apache 2.0
 src_aprs_symbols	APRS symbol icons	ikony symboli APRS	APRS-Symbolgrafiken	ikony symbolů APRS	ikony symbolov APRS	Значки символов APRS
 src_hamqsl	solar indices and band conditions	wskaźniki solarne i warunki na pasmach	Sonnenindizes und Bandbedingungen	sluneční indexy a podmínky na pásmech	slnečné indexy a podmienky na pásmach	солнечные индексы и состояние диапазонов
-src_noaa	Kp index and geomagnetic storm alerts	indeks Kp i alerty burz magnetycznych	Kp-Index und Warnungen vor geomagnetischen Stürmen	index Kp a výstrahy před geomagnetickými bouřemi	index Kp a výstrahy pred geomagnetickými búrkami	индекс Kp и предупреждения о геомагнитных бурях
+src_noaa	Kp index and storm warnings	indeks Kp i ostrzeżenia o burzach	Kp-Index und Sturmwarnungen	index Kp a varování před bouřemi	index Kp a varovania pred búrkami	индекс Kp и предупреждения о бурях
+src_imo	meteor shower calendar	kalendarz rojów meteorów	Meteorstromkalender	kalendář meteorických rojů	kalendár meteorických rojov	календарь метеорных потоков
 src_tropocast	tropospheric propagation maps	mapy propagacji troposferycznej	Karten der troposphärischen Ausbreitung	mapy troposférického šíření	mapy troposférického šírenia	карты тропосферного прохождения
 src_dxsummit	DX spots	spoty DX	DX-Spots	DX spoty	DX spoty	DX-споты
 src_cty	DXCC entity database (cty.dat)	baza krajów DXCC (cty.dat)	DXCC-Datenbank (cty.dat)	databáze zemí DXCC (cty.dat)	databáza krajín DXCC (cty.dat)	база территорий DXCC (cty.dat)

@@ -16,6 +16,8 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import io.github.sp3wro.hamradiotoolkit.ui.jsonSaver
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -94,7 +96,8 @@ fun DxClusterScreen(
         val call = spot.dxCall.trim().uppercase()
         (awardStations[call] ?: awardStations[Callsigns.baseCall(call)])?.joinToString(" • ") { it.text }
     }
-    var spotToLog by remember { mutableStateOf<DxSpot?>(null) }
+    // rememberSaveable: okno logowania przeżywa obrót ekranu
+    var spotToLog by rememberSaveable(stateSaver = jsonSaver<DxSpot?>()) { mutableStateOf(null) }
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
     val lastUpdatedTime by viewModel.lastUpdatedTime.collectAsState()
@@ -105,7 +108,7 @@ fun DxClusterScreen(
     val selectedCountries by viewModel.selectedCountries.collectAsState()
 
     var showFilterPanel by remember { mutableStateOf(false) }
-    var showAddDialog by remember { mutableStateOf(false) }
+    var showAddDialog by rememberSaveable { mutableStateOf(false) }
     var countryQuery by remember { mutableStateOf("") }
     val context = LocalContext.current
     val res = LocalResources.current

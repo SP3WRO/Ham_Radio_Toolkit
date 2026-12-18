@@ -49,7 +49,8 @@ private val dataSources = listOf(
         R.string.src_g_propagation, listOf(
             Credit("HamQSL – Paul N0NBH", R.string.src_hamqsl, "https://www.hamqsl.com"),
             Credit("NOAA SWPC", R.string.src_noaa, "https://www.swpc.noaa.gov"),
-            Credit("Tropocast", R.string.src_tropocast, "https://tropocast.eu")
+            Credit("Tropocast", R.string.src_tropocast, "https://tropocast.eu"),
+            Credit("IMO – International Meteor Organization", R.string.src_imo, "https://www.imo.net")
         )
     ),
     CreditGroup(

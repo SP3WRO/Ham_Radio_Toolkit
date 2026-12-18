@@ -18,4 +18,5 @@
     <string name="aw_on_air_header">Сейчас в эфире (%1$d)</string>
     <string name="aw_on_air_none">За последние 30 минут нет сообщений о станциях программы.</string>
     <string name="aw_organizers_value">Организаторы: %1$s</string>
+    <string name="aw_log_station">Записать QSO</string>
 </resources>

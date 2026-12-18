@@ -35,7 +35,8 @@
     <string name="src_pdfjs">dekoder JPEG 2000 w DSSTV • Apache 2.0</string>
     <string name="src_aprs_symbols">ikony symboli APRS</string>
     <string name="src_hamqsl">wskaźniki solarne i warunki na pasmach</string>
-    <string name="src_noaa">indeks Kp i alerty burz magnetycznych</string>
+    <string name="src_noaa">indeks Kp i ostrzeżenia o burzach</string>
+    <string name="src_imo">kalendarz rojów meteorów</string>
     <string name="src_tropocast">mapy propagacji troposferycznej</string>
     <string name="src_dxsummit">spoty DX</string>
     <string name="src_cty">baza krajów DXCC (cty.dat)</string>

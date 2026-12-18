@@ -30,4 +30,24 @@
     <string name="prop_offline_cached">No connection – showing the last downloaded data</string>
     <string name="prop_download_error">Error downloading data: %1$s</string>
     <string name="prop_tropocast_error">Could not download the Tropocast map: %1$s</string>
+    <string name="prop_noaa_title">NOAA storm warnings</string>
+    <string name="prop_noaa_none">No active NOAA storm warnings.</string>
+    <string name="prop_noaa_show_past">Earlier messages (%1$d)</string>
+    <string name="prop_noaa_hide_past">Hide earlier messages</string>
+    <string name="prop_noaa_forecast">Forecast: %1$s</string>
+    <string name="prop_noaa_issued">issued %1$s UTC</string>
+    <string name="prop_noaa_valid_to">valid until %1$s UTC</string>
+    <string name="prop_noaa_expired">expired</string>
+    <string name="prop_noaa_error">NOAA warnings unavailable (%1$s)</string>
+    <string name="prop_noaa_kind_watch">Watch (forecast)</string>
+    <string name="prop_noaa_kind_warning">Warning</string>
+    <string name="prop_noaa_kind_extended">Extended warning</string>
+    <string name="prop_noaa_kind_alert">Alert</string>
+    <string name="prop_noaa_kind_continued">Alert (continued)</string>
+    <string name="prop_noaa_kind_summary">Summary</string>
+    <string name="prop_noaa_topic_geomagnetic">Geomagnetic storm</string>
+    <string name="prop_noaa_topic_blackout">Radio blackout (solar flare)</string>
+    <string name="prop_noaa_topic_radiation">Solar radiation storm</string>
+    <string name="prop_noaa_hint_blackout">HF fade-outs on the sunlit side of the Earth, strongest on the lower bands.</string>
+    <string name="prop_noaa_hint_radiation">Absorption on polar paths (PCA) – HF over the poles may close.</string>
 </resources>

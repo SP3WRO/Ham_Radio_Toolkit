@@ -7,6 +7,11 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.sp3wro.hamradiotoolkit.data.model.SolarData
+import io.github.sp3wro.hamradiotoolkit.background.NoaaStormAlert
+import io.github.sp3wro.hamradiotoolkit.background.SpaceWeather
+import io.github.sp3wro.hamradiotoolkit.data.network.HttpClients
+import okhttp3.Request
+import java.io.IOException
 import io.github.sp3wro.hamradiotoolkit.data.model.TropocastFrame
 import io.github.sp3wro.hamradiotoolkit.data.network.SolarApi
 import io.github.sp3wro.hamradiotoolkit.data.network.SolarXmlParser
@@ -40,6 +45,15 @@ class PropagationViewModel(application: Application) : AndroidViewModel(applicat
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
 
+    // Ostrzeżenia NOAA SWPC o burzach (null – jeszcze nie pobrano)
+    private val _noaaAlerts = MutableStateFlow<List<NoaaStormAlert>?>(null)
+    val noaaAlerts: StateFlow<List<NoaaStormAlert>?> = _noaaAlerts.asStateFlow()
+
+    private val _noaaError = MutableStateFlow<String?>(null)
+    val noaaError: StateFlow<String?> = _noaaError.asStateFlow()
+
+    private var noaaJob: Job? = null
+
     // Tropocast State
     private val _tropocastFrames = MutableStateFlow<List<TropocastFrame>>(emptyList())
     private val _tropocastMetadataRun = MutableStateFlow("")
@@ -70,6 +84,7 @@ class PropagationViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     fun fetchSolarData() {
+        fetchNoaaAlerts()
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
@@ -86,6 +101,27 @@ class PropagationViewModel(application: Application) : AndroidViewModel(applicat
                 }
             } finally {
                 _isLoading.value = false
+            }
+        }
+    }
+
+    private fun fetchNoaaAlerts() {
+        if (noaaJob?.isActive == true) return
+        noaaJob = viewModelScope.launch {
+            _noaaError.value = null
+            try {
+                val body = withContext(Dispatchers.IO) {
+                    HttpClients.default.newCall(Request.Builder().url(SpaceWeather.ALERTS_URL).build()).execute().use { response ->
+                        if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
+                        response.body?.string() ?: throw IOException("empty")
+                    }
+                }
+                _noaaAlerts.value = withContext(Dispatchers.Default) { SpaceWeather.stormAlerts(body, System.currentTimeMillis()) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("PropagationViewModel", "Ostrzeżenia NOAA niedostępne", e)
+                _noaaError.value = getApplication<Application>().localizedString(R.string.prop_noaa_error, e.message.orEmpty())
             }
         }
     }
