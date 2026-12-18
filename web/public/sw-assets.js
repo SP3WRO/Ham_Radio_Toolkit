@@ -1,5 +1,5 @@
 // Wygenerowane przez tools/build-data.mjs – nie edytować
-self.HRT_VERSION = "cf15025be9cd";
+self.HRT_VERSION = "b7474405c45e";
 self.HRT_ASSETS = [
  "./",
  "css/app.css",
