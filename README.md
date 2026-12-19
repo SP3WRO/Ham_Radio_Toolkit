@@ -12,6 +12,16 @@ A toolkit for radio amateurs on Android. One app brings together propagation, DX
 
 The app requires Android 7.0 or newer. The interface is available in English, Polish, German, Czech, Slovak and Russian. You can change the language and the theme (light, dark or system) in Settings. Translations were made with the help of AI, so corrections are welcome.
 
+### New in 26.12
+
+<p>
+  <img src="Screenshots/Screenshot_2026-12-19-10-55-26-25_2f23bdcaa2485cabf10149bda49a2391.jpg" alt="Meteor showers" width="260">
+  &nbsp;
+  <img src="Screenshots/Screenshot_2026-12-19-10-55-40-81_2f23bdcaa2485cabf10149bda49a2391.jpg" alt="NOAA storm warnings" width="260">
+</p>
+
+**Meteor showers** – an IMO calendar for meteor scatter with ZHR, speed, radiant and activity progress. **NOAA SWPC warnings** – geomagnetic storm alerts with a forecast for the next days on the Propagation screen. More screenshots are in the [Screenshots](Screenshots) folder.
+
 ### Main screens
 
 The bottom menu leads to five screens.
@@ -184,6 +194,16 @@ Zestaw narzędzi dla krótkofalowców na Androida. W jednej aplikacji łączy pr
 **Pobieranie:** plik APK znajdziesz w zakładce [Releases](https://github.com/SP3WRO/Ham_Radio_Toolkit/releases). Aktualna wersja stabilna to 26.12.2.
 
 Aplikacja wymaga Androida 7.0 lub nowszego. Interfejs jest dostępny po angielsku, polsku, niemiecku, czesku, słowacku i rosyjsku, a język i motyw (jasny, ciemny lub systemowy) zmienisz w ustawieniach. Tłumaczenia powstały z pomocą AI, więc poprawki są mile widziane.
+
+### Nowości w 26.12
+
+<p>
+  <img src="Screenshots/Screenshot_2026-12-19-10-55-26-25_2f23bdcaa2485cabf10149bda49a2391.jpg" alt="Roje meteorów" width="260">
+  &nbsp;
+  <img src="Screenshots/Screenshot_2026-12-19-10-55-40-81_2f23bdcaa2485cabf10149bda49a2391.jpg" alt="Ostrzeżenia NOAA o burzach" width="260">
+</p>
+
+**Roje meteorów** – kalendarz IMO dla meteor scatter z ZHR, prędkością, radiantem i postępem aktywności. **Ostrzeżenia NOAA SWPC** – alerty o burzach geomagnetycznych z prognozą na kolejne dni na ekranie Propagacji. Więcej zrzutów jest w folderze [Screenshots](Screenshots).
 
 ### Główne ekrany
 
