@@ -5466,7 +5466,7 @@
       "year": 2027
     },
     {
-      "id": "c15a76f490aa",
+      "id": "65f25fffab2d",
       "name": "Polish EME Contest – Activity Test",
       "major": true,
       "month": 7,
@@ -5476,7 +5476,7 @@
       "time_utc_raw": "00:00 – 23:59",
       "start_utc": "2027-07-24T00:00:00Z",
       "end_utc": "2027-07-25T23:59:00Z",
-      "band": "23cm i 3cm",
+      "band": "1,3GHz i 10GHz",
       "organizer": "SP0KKM & PZK",
       "rules_pl": null,
       "rules_en": "https://sp0kkm.pl/",
