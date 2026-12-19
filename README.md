@@ -8,7 +8,12 @@
 
 A toolkit for radio amateurs on Android. One app brings together propagation, DX Cluster, a station log, APRS, repeaters, satellites, a contest and award calendar, calculators, and FT8/FT4, RTTY, CW, SSTV, DSSTV and Horus Binary decoders.
 
-**Download:** get the APK from [Releases](https://github.com/SP3WRO/Ham_Radio_Toolkit/releases). The current stable version is 26.12.2.
+**Download:**
+- **Google Play:** [Ham Radio Toolkit](https://play.google.com/store/apps/details?id=io.github.sp3wro.hamradiotoolkit)
+- **Web version** (iPhone, iPad and other devices, in the browser): [toolkit.czysty.eu](https://toolkit.czysty.eu)
+- **APK file:** [Releases](https://github.com/SP3WRO/Ham_Radio_Toolkit/releases)
+
+The current stable version is 26.12.2.
 
 The app requires Android 7.0 or newer. The interface is available in English, Polish, German, Czech, Slovak and Russian. You can change the language and the theme (light, dark or system) in Settings. Translations were made with the help of AI, so corrections are welcome.
 
@@ -113,6 +118,10 @@ You can turn notifications on in the app's settings.
 
 ### Installation
 
+The easiest way is to install the app from [Google Play](https://play.google.com/store/apps/details?id=io.github.sp3wro.hamradiotoolkit), which also keeps it up to date. On iPhone and iPad, open the web version at [toolkit.czysty.eu](https://toolkit.czysty.eu).
+
+To install the APK manually:
+
 1. Download the APK from [Releases](https://github.com/SP3WRO/Ham_Radio_Toolkit/releases) to your phone.
 2. Open it and allow installation from this source if Android asks.
 3. Enter your callsign in the app's settings. Without a callsign you can use the app as a listener.
@@ -191,7 +200,12 @@ Created with the help of AI by Mateusz SP3WRO.
 
 Zestaw narzędzi dla krótkofalowców na Androida. W jednej aplikacji łączy propagację, DX Cluster, log łączności, APRS, przemienniki, satelity, kalendarz zawodów i dyplomów, kalkulatory oraz dekodery FT8/FT4, RTTY, CW, SSTV, DSSTV i Horus Binary.
 
-**Pobieranie:** plik APK znajdziesz w zakładce [Releases](https://github.com/SP3WRO/Ham_Radio_Toolkit/releases). Aktualna wersja stabilna to 26.12.2.
+**Pobieranie:**
+- **Google Play:** [Ham Radio Toolkit](https://play.google.com/store/apps/details?id=io.github.sp3wro.hamradiotoolkit)
+- **Wersja web** (iPhone, iPad i inne urządzenia, w przeglądarce): [toolkit.czysty.eu](https://toolkit.czysty.eu)
+- **Plik APK:** zakładka [Releases](https://github.com/SP3WRO/Ham_Radio_Toolkit/releases)
+
+Aktualna wersja stabilna to 26.12.2.
 
 Aplikacja wymaga Androida 7.0 lub nowszego. Interfejs jest dostępny po angielsku, polsku, niemiecku, czesku, słowacku i rosyjsku, a język i motyw (jasny, ciemny lub systemowy) zmienisz w ustawieniach. Tłumaczenia powstały z pomocą AI, więc poprawki są mile widziane.
 
@@ -295,6 +309,10 @@ Dotknięcie powiadomienia otwiera właściwy ekran, np. satelitę z przypomnieni
 Powiadomienia włączysz w ustawieniach aplikacji.
 
 ### Instalacja
+
+Najprościej zainstalować aplikację z [Google Play](https://play.google.com/store/apps/details?id=io.github.sp3wro.hamradiotoolkit), który dba też o aktualizacje. Na iPhonie i iPadzie otwórz wersję web pod adresem [toolkit.czysty.eu](https://toolkit.czysty.eu).
+
+Ręczna instalacja z pliku APK:
 
 1. Pobierz plik APK z zakładki [Releases](https://github.com/SP3WRO/Ham_Radio_Toolkit/releases) na telefon.
 2. Otwórz go i zezwól na instalację z tego źródła, jeśli Android o to zapyta.
