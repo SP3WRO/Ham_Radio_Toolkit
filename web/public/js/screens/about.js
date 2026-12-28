@@ -58,7 +58,8 @@ const SOURCES = [
     { name: "radiodyplom.pl – SP8TZ", usage: "src_radiodyplom", url: "https://radiodyplom.pl" }]],
   ["src_g_log", [
     { name: "QRZ.com Logbook", usage: "src_upload", url: "https://logbook.qrz.com" },
-    { name: "eQSL.cc", usage: "src_upload", url: "https://www.eqsl.cc" }]],
+    { name: "LoTW (ARRL)", usage: "src_confirm", url: "https://lotw.arrl.org" },
+    { name: "eQSL.cc", usage: "src_confirm", url: "https://www.eqsl.cc" }]],
   ["src_g_bandplans", [
     { name: "IARU", nameKey: "src_iaru_name", usage: "src_iaru", url: "https://www.iaru.org" },
     { name: "CEPT/ECO", nameKey: "src_cept_name", usage: "src_cept", url: "https://docdb.cept.org" },

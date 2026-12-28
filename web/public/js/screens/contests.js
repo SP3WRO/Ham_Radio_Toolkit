@@ -174,7 +174,8 @@ export function contestsScreen(ctx) {
     const open = expanded === key;
     const runningNow = now >= c.startMs && now < c.endMs;
     const modes = modesText(c);
-    const bands = L(c.bands);
+    // Twarda spacja: "6 m" i "144 MHz" nie rozrywają się na końcu wiersza
+    const bands = L(c.bands).replace(/(\d) (?=[a-zA-Z])/g, "$1\u00a0");
     const sources = c.sources.filter((s) => s !== "BUILTIN").map((s) => CONTEST_SOURCES[/** @type {"SP9CXN"} */ (s)]?.label ?? s);
     const details = [[t("ct_organizer"), c.organizer], [t("ct_exchange"), L(c.exchange)], [t("ct_log_deadline"), c.logDeadline], [t("common_source"), sources.join(", ")]]
       .filter(([, v]) => v?.trim());

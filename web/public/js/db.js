@@ -1,6 +1,7 @@
 // @ts-check
 // Dziennik łączności w IndexedDB (odpowiednik LogbookRepository/SQLite). Lista w pamięci posortowana od najnowszego.
-import { Callsigns } from "./core/radio.js";
+import { Callsigns, bandForKhz, parseNum } from "./core/radio.js";
+import { makeQso } from "./core/logbook.js";
 
 /** @typedef {import("./core/logbook.js").QsoEntry} QsoEntry */
 
@@ -55,9 +56,16 @@ export const logbook = {
     const db = await open();
     logs = await new Promise((resolve, reject) => {
       const req = db.transaction(STORE, "readonly").objectStore(STORE).getAll();
-      req.onsuccess = () => resolve(/** @type {QsoEntry[]} */ (req.result).sort(byNewest));
+      // makeQso dopisuje pola, których nie miały wpisy ze starszych wersji (własny obiekt, potwierdzenia)
+      req.onsuccess = () => resolve(req.result.map(makeQso).sort(byNewest));
       req.onerror = () => reject(req.error);
     });
+    // Do wersji 26.12.2 częstotliwość spoza znanych pasm (np. 13 cm, QO-100) dostawała pasmo "20m"
+    await this.update(logs.flatMap((q) => {
+      const khz = q.band === "20m" ? parseNum(q.frequency) : null;
+      const band = khz != null ? bandForKhz(khz) : null;
+      return band && band !== "20m" ? [{ ...q, band }] : [];
+    }));
     emit();
     return logs;
   },
@@ -66,6 +74,15 @@ export const logbook = {
   async put(entry) {
     await tx("readwrite", (s) => s.put(entry));
     logs = [...logs.filter((q) => q.id !== entry.id), entry].sort(byNewest);
+    emit();
+  },
+
+  /** Zmienione wpisy w jednej transakcji. @param {QsoEntry[]} entries */
+  async update(entries) {
+    if (!entries.length) return;
+    await tx("readwrite", (s) => entries.forEach((e) => s.put(e)));
+    const map = new Map(entries.map((e) => [e.id, e]));
+    logs = logs.map((q) => map.get(q.id) ?? q).sort(byNewest);
     emit();
   },
 

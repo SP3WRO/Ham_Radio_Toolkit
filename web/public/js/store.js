@@ -26,6 +26,9 @@ export const DEFAULTS = {
   last_known_lon: /** @type {number | null} */ (null),
   install_hint_dismissed: false,
   contests_show_russian: false,
+  // Trwająca aktywacja POTA/WWFF: obiekty po przecinku (pusto = żadna) i znak używany w terenie
+  activation_refs: "",
+  activation_callsign: "",
   followed_awards: /** @type {string[]} */ ([]),
   cw_lesson: 1,
   cw_char_wpm: 20,

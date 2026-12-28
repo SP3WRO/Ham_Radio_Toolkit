@@ -78,23 +78,25 @@ async function hearHam(box, ua) {
   return (await hearHamAll(ua)).filter((r) => boxContains(box, r.latitude, r.longitude));
 }
 
-/** repeatermap.de – kafelki 2°×2°, każdy w pamięci przez dobę. */
+/** repeatermap.de – kafelki 2°×2°, każdy w pamięci przez 3 dni: właściciel prosi o oszczędne korzystanie z serwisu. */
 async function repeatermap(box, ua) {
   const tiles = boxTiles(box, 2);
-  // Kafelki zaokrąglone do siatki co 2°, żeby sąsiednie zapytania trafiały w te same kopie
-  const keys = [...new Set(tiles.map((t) => `${Math.floor(t.south / 2) * 2},${Math.floor(t.west / 2) * 2}`))];
   let failures = 0;
-  const parts = await Promise.all(keys.map(async (k) => {
-    const [s, w] = k.split(",").map(Number);
-    const url = `https://www.repeatermap.de/api/v1/map.php?bounds=${encodeURIComponent(`${s + 2},${w + 2},${s},${w}`)}`;
+  const parts = await Promise.all(tiles.map(async (tile) => {
+    const url = `https://www.repeatermap.de/api/v1/map.php?bounds=${encodeURIComponent(`${tile.north},${tile.east},${tile.south},${tile.west}`)}`;
     try {
-      return await cached(`rm:${k}`, 24 * HOUR, async () => parseRepeatermap(await get(url, ua)));
+      return await cached(`rm:${tile.south},${tile.west}`, 3 * 24 * HOUR, async () => {
+        const text = await get(url, ua);
+        // Odpowiedź bez listy (np. po zmianie API) to błąd, a nie pusty obszar – nie trzymamy jej przez 3 dni
+        if (!("locations" in JSON.parse(text))) throw new Error("Nieoczekiwana odpowiedź repeatermap.de");
+        return parseRepeatermap(text);
+      });
     } catch {
       failures++;
       return [];
     }
   }));
-  if (keys.length && failures === keys.length) throw new Error("repeatermap.de niedostępny");
+  if (tiles.length && failures === tiles.length) throw new Error("repeatermap.de niedostępny");
   // Ten sam przemiennik bywa osobnym wpisem dla FM i DMR
   return merge(parts.flat().filter((r) => boxContains(box, r.latitude, r.longitude)));
 }

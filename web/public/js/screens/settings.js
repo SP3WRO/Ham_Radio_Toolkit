@@ -1,19 +1,70 @@
 // @ts-check
 // Ustawienia (SettingsScreen.kt) – te same sekcje; powiadomienia i konta dojdą z funkcjami online
-import { h, settingsSection, settingsChoice, settingsText, settingsSwitch, settingsSlider, settingsItem, divider, replace } from "../ui.js";
+import { h, settingsSection, settingsChoice, settingsText, settingsSwitch, settingsSlider, settingsItem, divider, replace, dialog, button, textField } from "../ui.js";
 import { t, LANGUAGES } from "../i18n.js";
-import { settings, credentials, DEFAULT_APRS_ICON } from "../store.js";
+import { settings, credentials } from "../store.js";
 import { serverStatus, cty, ctyInfo } from "../services.js";
 import { APP_VERSION } from "../core/logbook.js";
 import { Callsigns } from "../core/radio.js";
 import { Maidenhead } from "../core/geo.js";
 import { isValidSymbolCode } from "../core/aprs.js";
+import { POPULAR_SYMBOLS, PRIMARY_SYMBOLS, SECONDARY_SYMBOLS, symbolNameKey } from "../core/aprs-symbols.js";
 import { aprsSymbolPreview } from "./aprs.js";
 import { layout } from "./common.js";
 
 const APRS_SSID = /^-?(\d|1[0-5])$/;
-const APRS_ICONS = [["/>", "settings_aprs_icon_car"], ["/<", "settings_aprs_icon_motorcycle"], ["/v", "settings_aprs_icon_van"],
-  ["/[", "settings_aprs_icon_walker"], ["/-", "settings_aprs_icon_home"], ["/;", "settings_aprs_icon_tent"]];
+
+/** Ikona na jasnym tle – część symboli jest czarna i ginęłaby w ciemnym motywie. @param {string} code @param {number} [size] */
+const symbolTile = (code, size = 32) => h("span", { class: "sym-tile" }, aprsSymbolPreview(code, size));
+
+/**
+ * Okno wyboru ikony APRS (AprsSymbolPicker.kt). Siatka i pole na własny kod to jeden wybór: dotknięcie ikony wpisuje
+ * jej kod, a wpisany kod zaznacza ikonę. @param {string} current @param {(code: string) => void} onsave
+ */
+function aprsSymbolDialog(current, onsave) {
+  /** @type {[string, string[]][]} */
+  const groups = [["aprs_sym_popular", POPULAR_SYMBOLS.map(([c]) => c)], ["aprs_sym_primary", PRIMARY_SYMBOLS], ["aprs_sym_secondary", SECONDARY_SYMBOLS]];
+  let code = current;
+  let group = Math.max(0, groups.findIndex(([, list]) => list.includes(current)));
+  const preview = h("div", { class: "sym-preview" });
+  const tabs = h("div", { class: "tabs fixed", role: "tablist", style: { background: "transparent" } });
+  const grid = h("div", { class: "sym-grid", role: "radiogroup" });
+  /** @type {HTMLButtonElement} */
+  let save;
+  const field = textField({ label: t("settings_aprs_icon_custom"), value: code, maxlength: 2, oninput: (v) => { code = v; update(); } });
+  const update = () => {
+    const valid = isValidSymbolCode(code);
+    field.setError(!valid);
+    field.setSupport(t(valid ? "settings_aprs_icon_custom_desc" : "settings_aprs_icon_custom_invalid"));
+    replace(preview, valid ? symbolTile(code, 40) : null);
+    if (save) save.disabled = !valid;
+    grid.querySelectorAll("button").forEach((b) => {
+      b.setAttribute("aria-checked", String(b.dataset.code === code));
+      b.classList.toggle("selected", b.dataset.code === code);
+    });
+  };
+  const renderGroup = () => {
+    replace(tabs, groups.map(([key], i) => h("button", { type: "button", role: "tab", class: `tab ${i === group ? "active" : ""}`, "aria-selected": String(i === group),
+      onclick: () => { group = i; renderGroup(); } }, t(key))));
+    grid.classList.toggle("named", group === 0);
+    replace(grid, groups[group][1].map((c) => {
+      const name = group === 0 ? t(String(symbolNameKey(c))) : c;
+      const b = h("button", { type: "button", role: "radio", class: "sym-cell", "aria-label": name, onclick: () => { code = c; field.input.value = c; update(); } },
+        symbolTile(c), h("span", null, name));
+      b.dataset.code = c;
+      return b;
+    }));
+    grid.scrollTop = 0;
+    update();
+  };
+  dialog({
+    title: t("settings_aprs_icon"),
+    body: h("div", { class: "sym-picker" }, h("div", { class: "row top", style: { gap: "12px" } }, h("div", { class: "grow" }, field), preview), tabs, grid),
+    actions: (close) => [button(t("common_cancel"), close, "text"),
+      (save = /** @type {HTMLButtonElement} */ (button(t("common_save"), () => { onsave(code); close(); }, "text")))],
+  });
+  renderGroup();
+}
 
 /** Konta w serwisach (AccountsSettings) – na razie te, z których korzysta wyszukiwarka znaków. */
 /** @param {() => void} rerender */
@@ -38,7 +89,6 @@ export function settingsScreen(ctx) {
 
   const render = () => {
     const s = settings.get();
-    const customIcon = APRS_ICONS.some(([v]) => v === s.aprs_icon) ? null : s.aprs_icon;
     const km = (v) => t("common_km", String(v));
     replace(host,
       settingsSection(t("settings_language"), "language",
@@ -79,14 +129,8 @@ export function settingsScreen(ctx) {
           validate: (v) => (!v || APRS_SSID.test(v) ? null : t("settings_aprs_ssid_invalid")),
           onsave: (v) => settings.set({ aprs_ssid: !v || v.startsWith("-") ? v : `-${v}` }) }),
         divider(),
-        settingsChoice(t("settings_aprs_icon"), APRS_ICONS.map(([v, k]) => [v, t(k)]),
-          s.aprs_icon, (v) => settings.set({ aprs_icon: v }), customIcon ? t("settings_aprs_icon_custom_value", customIcon) : null),
-        divider(),
-        settingsText({ title: t("settings_aprs_icon_custom"), value: customIcon ?? "", emptySummary: t("settings_aprs_icon_custom_desc"), placeholder: "/b",
-          validate: (v) => (!v || isValidSymbolCode(v) ? null : t("settings_aprs_icon_custom_invalid")),
-          trailing: customIcon && isValidSymbolCode(customIcon) ? aprsSymbolPreview(customIcon) : null,
-          preview: (v) => (isValidSymbolCode(v) ? aprsSymbolPreview(v, 48) : null),
-          onsave: (v) => settings.set({ aprs_icon: v || DEFAULT_APRS_ICON }) }),
+        settingsItem(t("settings_aprs_icon"), symbolNameKey(s.aprs_icon) ? t(String(symbolNameKey(s.aprs_icon))) : t("aprs_icon_desc", s.aprs_icon),
+          () => aprsSymbolDialog(s.aprs_icon, (code) => settings.set({ aprs_icon: code })), isValidSymbolCode(s.aprs_icon) ? symbolTile(s.aprs_icon) : null),
         divider(),
         settingsText({ title: t("settings_aprs_comment"), value: s.aprs_comment, emptySummary: t("settings_none"), onsave: (v) => settings.set({ aprs_comment: v }) }),
         divider(),

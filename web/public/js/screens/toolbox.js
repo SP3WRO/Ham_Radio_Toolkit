@@ -5,7 +5,7 @@ import { t } from "../i18n.js";
 import { layout } from "./common.js";
 
 /** Narzędzia działające już w wersji WWW. */
-export const READY = new Set(["beacons", "locator", "gray_line_calc", "bandplan", "calculators", "coax_calc", "vademecum", "live_spots", "activations", "repeaters", "callsign_lookup", "contest_calendar", "awards", "abroad", "satellites", "cw_trainer", "cw_decoder", "aprs", "rtty_decoder", "ft8_decoder", "sstv_decoder", "horus_decoder", "dsstv_decoder", "meteor_showers", "about"]);
+export const READY = new Set(["beacons", "locator", "gray_line_calc", "bandplan", "calculators", "coax_calc", "vademecum", "live_spots", "activation", "activations", "repeaters", "callsign_lookup", "contest_calendar", "awards", "abroad", "satellites", "cw_trainer", "cw_decoder", "aprs", "rtty_decoder", "ft8_decoder", "sstv_decoder", "horus_decoder", "dsstv_decoder", "meteor_showers", "about"]);
 
 /** @type {[string, string[][]][]} */
 const GROUPS = [
@@ -22,7 +22,7 @@ const GROUPS = [
   ["toolbox_group_planning", [
     ["tool_contests", "emojiEvents", "contest_calendar"], ["tool_awards", "workspacePremium", "awards"], ["tool_abroad", "flight", "abroad"],
     ["tool_locator", "explore", "locator"], ["tool_grayline", "wbSunny", "gray_line_calc"], ["tool_bandplan", "tableChart", "bandplan"],
-    ["tool_activations", "locationOn", "activations"],
+    ["actv_title", "hiking", "activation"], ["tool_activations", "locationOn", "activations"],
   ]],
   ["toolbox_group_calculators", [["tool_calculators", "calculate", "calculators"], ["tool_coax", "cable", "coax_calc"]]],
   ["toolbox_group_cheatsheets", [

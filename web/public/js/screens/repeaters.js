@@ -1,11 +1,11 @@
 // @ts-check
 // Przemienniki (RepeatersScreen.kt, RepeatersViewModel.kt) – jedna baza dla ekranu i karty na stronie głównej
 import { h, replace, iconButton, chip, icon, textField } from "../ui.js";
-import { t, format } from "../i18n.js";
+import { t, format, currentLanguage } from "../i18n.js";
 import { settings, stationPosition } from "../store.js";
 import { apiUrl, proxied } from "../services.js";
 import { GreatCircle } from "../core/geo.js";
-import { RepeaterSources, buildRepeaterList, parseRadioId, pickRadioId } from "../core/repeaters.js";
+import { RepeaterSources, buildRepeaterList, parseRadioId, pickRadioId, repeatermapReportUrl } from "../core/repeaters.js";
 import { layout } from "./common.js";
 
 /** @typedef {import("../core/repeaters.js").Repeater} Repeater */
@@ -172,12 +172,15 @@ export function repeatersScreen(ctx) {
           dmr ? [dmr.talkgroups.slice(0, 12).map((tg) => h("span", { class: "body-s muted" }, tg)),
             dmr.trustee.trim() ? h("span", { class: "body-s muted" }, t("rep_trustee", dmr.trustee)) : null] : null) : null,
         notes.map((n) => h("div", { class: "body-s muted" }, n)),
-        sources.length ? h("div", { class: "label-s muted" }, t("common_source_value", sources.join(" + ")) + (dmr ? " • DMR: RadioID.net" : "")) : null) : null);
+        sources.length ? h("div", { class: "label-s muted" }, t("common_source_value", sources.join(" + ")) + (dmr ? " • DMR: RadioID.net" : "")) : null,
+        // Bazę repeatermap.de utrzymują zgłoszenia użytkowników
+        sources.includes("repeatermap.de") ? h("a", { class: "btn btn-text", href: repeatermapReportUrl(g.callsign, currentLanguage()), target: "_blank", rel: "noopener",
+          style: { alignSelf: "flex-start", marginLeft: "-12px" }, onclick: (e) => e.stopPropagation() }, t("rep_report")) : null) : null);
   }
 
   const unsubscribe = (() => { const l = () => render(); repeaterStore.listeners.add(l); return () => repeaterStore.listeners.delete(l); })();
-  const titleEl = h("div", { class: "col" }, h("span", { class: "title-m" }, t("rep_title", radius)),
-    h("span", { class: "body-s muted" }, t("common_source_value", RepeaterSources.label(source))));
+  const titleEl = h("div", { class: "col" }, h("span", { class: "title-m" }, t("tool_repeaters")),
+    h("span", { class: "body-s muted" }, `${t("common_km", String(radius))} • ${RepeaterSources.label(source)}`));
   const { el } = layout(ctx, { title: titleEl, body: h("div", { class: "screen" }, searchHost, panel, list), actions: [searchBtn, filterBtn, syncBtn] });
   repeaterStore.ensure();
   render();

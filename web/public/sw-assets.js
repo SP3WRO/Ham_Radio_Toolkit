@@ -1,5 +1,5 @@
 // Wygenerowane przez tools/build-data.mjs – nie edytować
-self.HRT_VERSION = "b7474405c45e";
+self.HRT_VERSION = "54db1f1bf3e6";
 self.HRT_ASSETS = [
  "./",
  "css/app.css",
@@ -35,6 +35,7 @@ self.HRT_ASSETS = [
  "js/audio/capture-worklet.js",
  "js/audio/ft8-worker.js",
  "js/compat.js",
+ "js/core/aprs-symbols.js",
  "js/core/aprs.js",
  "js/core/awards.js",
  "js/core/callbook.js",
@@ -57,6 +58,8 @@ self.HRT_ASSETS = [
  "js/core/jpx/util.js",
  "js/core/logbook.js",
  "js/core/meteors.js",
+ "js/core/parks.js",
+ "js/core/qsl.js",
  "js/core/radio.js",
  "js/core/repeaters.js",
  "js/core/rtty.js",
@@ -70,6 +73,7 @@ self.HRT_ASSETS = [
  "js/icons.js",
  "js/screens/about.js",
  "js/screens/abroad.js",
+ "js/screens/activation.js",
  "js/screens/aprs.js",
  "js/screens/awards.js",
  "js/screens/calculators.js",

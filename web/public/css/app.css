@@ -266,8 +266,8 @@ dialog.dialog.fullscreen { width: 100vw; max-width: 100vw; height: 100dvh; max-h
 .stat-tiles { display: flex; gap: 8px; }
 .stat-tile { flex: 1; padding: 12px; text-align: center; }
 .table-scroll { overflow-x: auto; }
-table.grid { border-collapse: collapse; }
-table.grid td, table.grid th { width: 64px; min-width: 64px; text-align: center; padding: 4px 0; font-size: 14px; }
+table.grid { border-collapse: collapse; width: 100%; max-width: 480px; }
+table.grid td, table.grid th { width: 64px; min-width: 53px; text-align: center; padding: 4px 0; font-size: 14px; }
 table.grid th { font-weight: 700; border-bottom: 1px solid var(--outline-variant); }
 table.grid td:first-child { font-weight: 700; }
 .kv { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
@@ -432,3 +432,21 @@ button, .nav-item, .chip, .tab, .btn { -webkit-user-select: none; user-select: n
 .met-bar { position: relative; height: 8px; border-radius: 4px; overflow: hidden; background: var(--surface); }
 .met-bar-fill { position: absolute; inset: 0 auto 0 0; background: var(--primary); }
 .met-bar-peak { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: var(--error); }
+
+/* Aktywacja POTA/WWFF */
+.meter { height: 6px; border-radius: 3px; background: var(--outline-variant); overflow: hidden; }
+.meter span { display: block; height: 100%; background: var(--primary); }
+.activation-banner { width: 100%; border: 0; padding: 10px 16px; text-align: left; font-size: 14px; font-weight: 600; cursor: pointer;
+  background: var(--secondary-container); color: var(--on-secondary-container); }
+.qrz-link { min-width: 48px; padding: 0; }
+
+/* Okno wyboru ikony APRS */
+.sym-tile { display: inline-flex; flex-shrink: 0; padding: 4px; border-radius: 8px; background: #f1f1f1; }
+.sym-picker { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.sym-preview { width: 48px; flex-shrink: 0; padding-top: 4px; }
+.sym-picker .tabs .tab { padding: 0 4px; font-size: 13px; }
+.sym-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 4px; max-height: 46vh; overflow-y: auto; align-content: start; }
+.sym-grid.named { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+.sym-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border: 2px solid transparent; border-radius: 12px;
+  background: none; color: var(--on-surface-variant); font-size: 12px; line-height: 16px; text-align: center; cursor: pointer; }
+.sym-cell.selected { background: var(--primary-container); color: var(--on-primary-container); border-color: var(--primary); }

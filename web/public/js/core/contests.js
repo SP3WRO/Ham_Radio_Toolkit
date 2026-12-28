@@ -452,5 +452,7 @@ export function contestIcs(c, description) {
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ham Radio Toolkit//PL", "BEGIN:VEVENT",
     `UID:${c.startMs}-${encodeURIComponent(c.name).slice(0, 40)}@hamradiotoolkit`, `DTSTAMP:${stamp(Date.now())}`,
     `DTSTART:${stamp(c.startMs)}`, `DTEND:${stamp(c.endMs)}`, `SUMMARY:${esc(c.name)}`, `DESCRIPTION:${esc(description)}`,
-    ...(c.rulesUrl ? [`URL:${c.rulesUrl}`] : []), "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
+    ...(c.rulesUrl ? [`URL:${c.rulesUrl}`] : []),
+    // Przypomnienie godzinę przed startem – zamiast powiadomień z aplikacji na Androida
+    "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${esc(c.name)}`, "TRIGGER:-PT1H", "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
 }

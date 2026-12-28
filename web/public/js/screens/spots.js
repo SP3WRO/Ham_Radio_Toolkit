@@ -8,6 +8,7 @@ import { cty, proxied, apiUrl } from "../services.js";
 import { followedAwardStations, awardTextFor, refreshBandmap, BANDMAP_POLL_MS } from "./awards.js";
 import { GreatCircle } from "../core/geo.js";
 import { bandForKhz, Callsigns, parseNum } from "../core/radio.js";
+import { ParkRefs } from "../core/parks.js";
 import { DX_BANDS, DX_MODES, filterDxSpots, spotKhz, guessModeFromSpot, qsoFrequency, parsePota, parseWwff } from "../core/spots.js";
 import { layout } from "./common.js";
 import { qsoDialog } from "./logger.js";
@@ -319,7 +320,10 @@ export function activationsScreen(ctx) {
           h("div", { class: "row" }, h("span", { class: "badge s", style: { background: PROGRAM_COLORS[s.program] ?? "#888", borderRadius: "4px" } }, s.program),
             h("span", { class: "title-m bold primary" }, s.reference)),
           h("span", { class: "body-m muted" }, s.name)),
-        h("span", { class: "body-l semibold secondary" }, `${s.distanceKm} km`))));
+        h("div", { class: "col", style: { alignItems: "flex-end" } }, h("span", { class: "body-l semibold secondary" }, `${s.distanceKm} km`),
+          // Cała karta otwiera mapę, więc przycisk zatrzymuje dotknięcie u siebie
+          ParkRefs.program(s.reference) ? h("button", { type: "button", class: "btn btn-text", style: { marginRight: "-12px" },
+            onclick: (e) => { e.preventDefault(); e.stopPropagation(); ctx.navigate(`activation/${encodeURIComponent(s.reference)}`); } }, t("actv_activate")) : null))));
   }
 
   const syncBtn = iconButton("sync", t("act_sync"), sync);

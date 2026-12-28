@@ -263,20 +263,21 @@ export function geoBox(lat, lon, radiusKm) {
 }
 export const boxContains = (b, lat, lon) => lat >= b.south && lat <= b.north && lon >= b.west && lon <= b.east;
 
-/** Kafelki o boku [step]° (repeatermap.de zwraca szczegóły tylko dla małych obszarów). */
+/**
+ * Kafelki stałej siatki o boku [step]°, które pokrywają obszar (repeatermap.de zwraca szczegóły tylko dla małych obszarów).
+ * Siatka nie zależy od pozycji, więc sąsiednie zapytania korzystają z tych samych kopii.
+ */
 export function boxTiles(b, step) {
   const result = [];
-  for (let s = b.south; s < b.north;) {
-    const n = Math.min(s + step, b.north);
-    for (let w = b.west; w < b.east;) {
-      const e = Math.min(w + step, b.east);
-      result.push({ north: n, south: s, east: e, west: w });
-      w = e;
-    }
-    s = n;
-  }
+  for (let r = Math.floor(b.south / step); r < Math.ceil(b.north / step); r++)
+    for (let c = Math.floor(b.west / step); c < Math.ceil(b.east / step); c++)
+      result.push({ north: (r + 1) * step, south: r * step, east: (c + 1) * step, west: c * step });
   return result;
 }
+
+/** Formularz repeatermap.de do poprawiania danych przemiennika (strona jest po niemiecku i angielsku). @param {string} callsign @param {string} language */
+export const repeatermapReportUrl = (callsign, language) =>
+  `https://www.repeatermap.de/new_repeater.php?${new URLSearchParams({ callsign: callsign.trim().toUpperCase(), lang: language === "de" ? "de" : "en" })}`;
 
 /**
  * Jeden przemiennik ze wszystkimi częstotliwościami: grupa po znaku i położeniu (~1 km); kolejność jak pierwszych wpisów.

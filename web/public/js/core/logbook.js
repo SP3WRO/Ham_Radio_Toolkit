@@ -1,13 +1,15 @@
 // @ts-check
 // Model QSO, ADIF (eksport/import), statystyki logu i baza DXCC cty.csv – port QsoEntry.kt, utils/AdifGenerator.kt,
 // utils/AdifParser.kt, utils/LogStatistics.kt i data/dxcc/CtyDatabase.kt
-import { calculateBandFromFreq, parseNum, Callsigns } from "./radio.js";
+import { calculateBandFromFreq, isValidQsoDateTime, parseNum, Callsigns } from "./radio.js";
+import { ParkRefs } from "./parks.js";
 
 /**
  * @typedef {{
  *  id: string, callsign: string, datetimeUtc: string, frequency: string, band: string, mode: string,
  *  rstSent: string, rstRcvd: string, comment: string, name: string, qth: string, gridSquare: string,
- *  dxcc: number | null, country: string, huntedRef: string, qrzUploaded: boolean, eqslUploaded: boolean
+ *  dxcc: number | null, country: string, huntedRef: string, qrzUploaded: boolean, eqslUploaded: boolean,
+ *  myRef: string, lotwConfirmed: boolean, eqslConfirmed: boolean
  * }} QsoEntry
  */
 
@@ -29,11 +31,16 @@ export function makeQso(p) {
     band: p.band ?? "", mode: p.mode ?? "", rstSent: p.rstSent ?? "", rstRcvd: p.rstRcvd ?? "", comment: p.comment ?? "",
     name: p.name ?? "", qth: p.qth ?? "", gridSquare: p.gridSquare ?? "", dxcc: p.dxcc ?? null, country: p.country ?? "",
     huntedRef: p.huntedRef ?? "", qrzUploaded: p.qrzUploaded ?? false, eqslUploaded: p.eqslUploaded ?? false,
+    // Mój obiekt POTA/WWFF w chwili łączności (kilka po przecinku) i potwierdzenia z LoTW / eQSL
+    myRef: p.myRef ?? "", lotwConfirmed: p.lotwConfirmed ?? false, eqslConfirmed: p.eqslConfirmed ?? false,
   };
 }
 
-const POTA_REF = /^[A-Z0-9]{1,4}-\d{4,5}$/;
-const WWFF_REF = /^[A-Z0-9]{1,4}FF-\d{4}$/;
+/** Potwierdzenie dotyczy konkretnego znaku, czasu, pasma i emisji – po ich zmianie przestaje pasować. @param {QsoEntry} after @param {QsoEntry} before */
+export function keepConfirmations(after, before) {
+  const same = after.callsign === before.callsign && after.datetimeUtc === before.datetimeUtc && after.band === before.band && after.mode === before.mode;
+  return { ...after, lotwConfirmed: same && before.lotwConfirmed, eqslConfirmed: same && before.eqslConfirmed };
+}
 
 // ---------------------------------------------------------------- eksport ADIF
 // Emisje, które w ADIF są podtrybami innej emisji
@@ -60,8 +67,12 @@ export const Adif = {
       field("PROGRAMID", "Ham Radio Toolkit") + "\n" + field("PROGRAMVERSION", APP_VERSION) + "\n<EOH>\n";
   },
 
-  /** Jeden rekord zakończony <EOR>. @param {QsoEntry} qso @param {string} [stationCallsign] */
-  record(qso, stationCallsign) {
+  /**
+   * Jeden rekord zakończony <EOR>. backup – plik z kopią dziennika (własny obiekt, wysyłka, potwierdzenia);
+   * activation – plik jednej aktywacji z MY_SIG / MY_SIG_INFO, których wymagają POTA i WWFF.
+   * @param {QsoEntry} qso @param {string} [stationCallsign] @param {{backup?: boolean, activation?: import("./parks.js").ParkActivation}} [o]
+   */
+  record(qso, stationCallsign, o = {}) {
     let s = "";
     const [datePart = "", timePart = ""] = qso.datetimeUtc.split(" ").map((x, i) => (i === 0 ? x.replace(/-/g, "") : x.replace(/:/g, "")));
     s += field("CALL", qso.callsign.toUpperCase());
@@ -69,7 +80,7 @@ export const Adif = {
     if (timePart.length >= 4) s += field("TIME_ON", timePart.slice(0, 4));
     const khz = parseNum(qso.frequency);
     if (khz != null && khz > 0) s += field("FREQ", (khz / 1000).toFixed(4));
-    s += field("BAND", qso.band.toLowerCase());
+    if (qso.band) s += field("BAND", qso.band.toLowerCase());
     const mode = qso.mode.toUpperCase();
     const parent = SUBMODES[mode];
     if (parent) s += field("MODE", parent) + field("SUBMODE", mode);
@@ -82,19 +93,42 @@ export const Adif = {
     if (qso.dxcc != null) s += field("DXCC", String(qso.dxcc));
     if (qso.country) s += field("COUNTRY", qso.country);
     const ref = qso.huntedRef.toUpperCase();
-    if (WWFF_REF.test(ref)) s += field("WWFF_REF", ref) + field("SIG", "WWFF") + field("SIG_INFO", ref);
-    else if (POTA_REF.test(ref)) s += field("POTA_REF", ref) + field("SIG", "POTA") + field("SIG_INFO", ref);
+    const program = ParkRefs.program(ref);
+    // W pliku aktywacji obiekt korespondenta tylko z tego samego programu (inaczej to nie park–park)
+    if (program && (!o.activation || o.activation.program === program)) s += field(`${program}_REF`, ref) + field("SIG", program) + field("SIG_INFO", ref);
+    const mine = (o.activation ? [o.activation.ref] : o.backup ? ParkRefs.split(qso.myRef) : []).filter((r) => ParkRefs.program(r));
+    for (const p of ["POTA", "WWFF"]) {
+      const refs = mine.filter((r) => ParkRefs.program(r) === p);
+      if (refs.length) s += field(`MY_${p}_REF`, refs.join(","));
+    }
+    if (mine.length) s += field("MY_SIG", String(ParkRefs.program(mine[0]))) + field("MY_SIG_INFO", mine[0]);
     if (qso.comment) s += field("COMMENT", qso.comment);
     if (stationCallsign && stationCallsign.trim() && stationCallsign !== "NOCALL") s += field("STATION_CALLSIGN", stationCallsign.toUpperCase());
+    if (o.backup) {
+      if (qso.qrzUploaded) s += field("QRZCOM_QSO_UPLOAD_STATUS", "Y");
+      if (qso.eqslUploaded) s += field("EQSL_QSL_SENT", "Y");
+      if (qso.eqslConfirmed) s += field("EQSL_QSL_RCVD", "Y");
+      if (qso.lotwConfirmed) s += field("LOTW_QSL_RCVD", "Y");
+    }
     return s + "<EOR>";
   },
 
   /** @param {QsoEntry[]} entries @param {string} [stationCallsign] */
   generate(entries, stationCallsign) {
-    return this.header() + "\n" + entries.map((q) => this.record(q, stationCallsign) + "\n").join("");
+    return this.header() + "\n" + entries.map((q) => this.record(q, stationCallsign, { backup: true }) + "\n").join("");
   },
 
-  // ---------------------------------------------------------------- import ADIF (ADIF 2/3, długość pola w znakach)
+  /** Plik ADIF jednej aktywacji. @param {import("./parks.js").ParkActivation} activation @param {string} [stationCallsign] */
+  generateActivation(activation, stationCallsign) {
+    return this.header() + "\n" + activation.qsos.map((q) => this.record(q, stationCallsign, { activation }) + "\n").join("");
+  },
+
+  /** Tekst pliku .adi: UTF-8, a gdy to nie UTF-8 – Windows-1250 (starsze polskie programy). @param {ArrayBuffer | Uint8Array} bytes */
+  decode(bytes) {
+    try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch { return new TextDecoder("windows-1250").decode(bytes); }
+  },
+
+  // ---------------------------------------------------------------- import ADIF (ADIF 2/3, długość pola w bajtach UTF-8 albo w znakach)
   /** @param {string} text @returns {Record<string, string>[]} */
   parseRecords(text) {
     const eoh = /<eoh>/i.exec(text);
@@ -118,7 +152,7 @@ export const Adif = {
       } else if (parts.length >= 2) {
         const len = parseInt(parts[1].trim(), 10);
         if (!Number.isFinite(len) || !/^\d+$/.test(parts[1].trim())) continue;
-        const end = Math.min(pos + len, text.length);
+        const end = valueEnd(text, pos, len);
         current[name] = text.slice(pos, end);
         pos = end;
       }
@@ -138,6 +172,32 @@ export const Adif = {
   },
 };
 
+/**
+ * Koniec wartości o zadeklarowanej długości. Część programów liczy bajty UTF-8, a część znaki; właściwa jest
+ * ta długość, po której jest już tylko następny znacznik albo koniec pliku. @param {string} text @param {number} start @param {number} length
+ */
+function valueEnd(text, start, length) {
+  const byChars = Math.min(start + length, text.length);
+  let bytes = 0, end = start;
+  while (end < text.length && bytes < length) {
+    const code = /** @type {number} */ (text.codePointAt(end));
+    bytes += code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+    end += code > 0xffff ? 2 : 1;
+  }
+  if (end === byChars || bytes !== length) return byChars;
+  let next = end;
+  while (next < text.length && /\s/.test(text[next])) next++;
+  return next === text.length || text[next] === "<" ? end : byChars;
+}
+
+/** Własne obiekty z rekordu; POTA dopuszcza dopisek z regionem ("US-1234@US-CA"). @param {Record<string, string>} f */
+function myRefs(f) {
+  const direct = [f.MY_POTA_REF, f.MY_WWFF_REF].filter(Boolean).join(",");
+  const sig = (f.MY_SIG ?? "").trim().toUpperCase();
+  const refs = direct.trim() || (sig === "POTA" || sig === "WWFF" ? f.MY_SIG_INFO ?? "" : "");
+  return [...new Set(ParkRefs.split(refs).map((r) => r.split("@")[0]).filter((r) => ParkRefs.program(r)))].join(",");
+}
+
 function formatKhz(khz) {
   return khz.toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
 }
@@ -149,6 +209,7 @@ function toQso(f) {
   const date = g("QSO_DATE"), time = g("TIME_ON");
   if (!call || date.length !== 8 || time.length < 4) return null;
   const datetime = `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6, 8)} ${time.slice(0, 2)}:${time.slice(2, 4)}`;
+  if (!isValidQsoDateTime(datetime)) return null;
   const mhz = parseNum(g("FREQ"));
   const freqKhz = mhz != null ? formatKhz(mhz * 1000) : "";
   let band = g("BAND").toLowerCase();
@@ -171,12 +232,16 @@ function toQso(f) {
     huntedRef: (refRaw ?? "").trim().toUpperCase(),
     qrzUploaded: g("QRZCOM_QSO_UPLOAD_STATUS").toUpperCase() === "Y",
     eqslUploaded: g("EQSL_QSL_SENT").toUpperCase() === "Y",
+    myRef: myRefs(f),
+    lotwConfirmed: g("LOTW_QSL_RCVD").toUpperCase() === "Y",
+    eqslConfirmed: g("EQSL_QSL_RCVD").toUpperCase() === "Y",
   });
 }
 
 // ---------------------------------------------------------------- statystyki
 export const LogStatistics = {
-  BAND_ORDER: ["160m", "80m", "60m", "40m", "30m", "20m", "17m", "15m", "12m", "10m", "6m", "4m", "2m", "70cm", "23cm"],
+  BAND_ORDER: ["2190m", "630m", "160m", "80m", "60m", "40m", "30m", "20m", "17m", "15m", "12m", "10m", "6m", "4m", "2m", "1.25m", "70cm", "33cm", "23cm",
+    "13cm", "9cm", "6cm", "3cm", "1.25cm", "6mm", "4mm"],
   MODE_GROUPS: ["CW", "PHONE", "DIGI"],
 
   // Grupy emisji jak w dyplomach DXCC: CW / fonia / emisje cyfrowe
@@ -198,6 +263,8 @@ export const LogStatistics = {
       qsoCount: qsos.length,
       bands: new Set(qsos.map((q) => q.band.toLowerCase())),
       modes: new Set(qsos.map((q) => this.modeGroup(q.mode))),
+      lotwBands: new Set(qsos.filter((q) => q.lotwConfirmed).map((q) => q.band.toLowerCase())),
+      eqslBands: new Set(qsos.filter((q) => q.eqslConfirmed).map((q) => q.band.toLowerCase())),
     })).sort((x, y) => (x.name < y.name ? -1 : x.name > y.name ? 1 : 0));
 
     /** @type {Record<string, Record<string, number>>} */
@@ -211,6 +278,10 @@ export const LogStatistics = {
     for (const q of withDxcc) (perBand[q.band.toLowerCase()] ??= new Set()).add(/** @type {number} */ (q.dxcc));
     const dxccPerBand = Object.fromEntries(Object.entries(perBand).map(([b, s]) => [b, s.size]));
 
+    /** @type {Record<string, number>} */
+    const dxccLotwPerBand = {};
+    for (const e of entities) for (const b of e.lotwBands) dxccLotwPerBand[b] = (dxccLotwPerBand[b] ?? 0) + 1;
+
     const refs = logs.map((q) => q.huntedRef.toUpperCase()).filter((r) => r.trim());
     return {
       totalQso: logs.length,
@@ -219,9 +290,13 @@ export const LogStatistics = {
       entities,
       bandModeCounts,
       dxccPerBand,
-      // Wzorzec POTA (XX-1234) pasuje też do WWFF (XXFF-1234), więc WWFF wykluczamy jawnie
-      potaRefs: new Set(refs.filter((r) => POTA_REF.test(r) && !WWFF_REF.test(r))),
-      wwffRefs: new Set(refs.filter((r) => WWFF_REF.test(r))),
+      potaRefs: new Set(refs.filter((r) => ParkRefs.program(r) === "POTA")),
+      wwffRefs: new Set(refs.filter((r) => ParkRefs.program(r) === "WWFF")),
+      lotwQso: logs.filter((q) => q.lotwConfirmed).length,
+      eqslQso: logs.filter((q) => q.eqslConfirmed).length,
+      dxccLotw: entities.filter((e) => e.lotwBands.size > 0).length,
+      dxccEqsl: entities.filter((e) => e.eqslBands.size > 0).length,
+      dxccLotwPerBand,
       withoutDxcc: logs.length - withDxcc.length,
     };
   },
@@ -235,7 +310,7 @@ export function filterLogs(list, query) {
   const eq = (s, t) => s.toLowerCase() === t.toLowerCase();
   return list.filter((q) => terms.every((t) =>
     has(q.callsign, t) || eq(q.band, t) || eq(q.mode, t) || has(q.country, t) ||
-    q.gridSquare.toLowerCase().startsWith(t.toLowerCase()) || has(q.huntedRef, t) || has(q.name, t) ||
+    q.gridSquare.toLowerCase().startsWith(t.toLowerCase()) || has(q.huntedRef, t) || has(q.myRef, t) || has(q.name, t) ||
     has(q.qth, t) || has(q.comment, t) || q.datetimeUtc.startsWith(t)));
 }
 

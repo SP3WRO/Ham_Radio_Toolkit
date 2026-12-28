@@ -4,14 +4,23 @@ Wersja przeglądarkowa aplikacji Ham Radio Toolkit, przeznaczona przede wszystki
 
 Kod jest w czystym JavaScripcie (moduły ES) – **bez zależności i bez kroku budowania**. Serwer to jeden plik dla Node.js 18+.
 
+<p>
+  <img src="screenshots/aktywacja.png" alt="Aktywacja POTA/WWFF" width="240">
+  &nbsp;
+  <img src="screenshots/statystyki.png" alt="Statystyki logu z potwierdzeniami" width="240">
+  &nbsp;
+  <img src="screenshots/ikony-aprs.png" alt="Wybór ikony APRS" width="240">
+</p>
+
 ## Co już działa
 
 | Ekran | Uwagi |
 | --- | --- |
 | Home | czas UTC i lokalny, lokator QTH z GPS, współrzędne, wysokość |
 | Propagacja | SFI, plamy, indeksy A/K, warunki KF dzień/noc (hamqsl.com), ostrzeżenia NOAA SWPC o burzach (G/R/S, prognoza na kolejne dni), mapy Tropocast z przesunięciem ±6 h, ostatnie dane bez sieci |
-| Logger | dodawanie, edycja, usuwanie, wyszukiwanie, kraj DXCC, wykrywanie dubli, historia QSO ze stacją, odległość i azymut, import i eksport ADIF |
-| Statystyki logu | QSO, znaki, DXCC, POTA, WWFF, tabela pasm i emisji, lista krajów |
+| Logger | dodawanie, edycja, usuwanie, wyszukiwanie, kraj DXCC, wykrywanie dubli, historia QSO ze stacją, odległość i azymut, import i eksport ADIF, potwierdzenia z pliku LoTW albo eQSL, strona korespondenta na QRZ.com |
+| Aktywacja POTA/WWFF | własny obiekt w nowych QSO, licznik do 10 lub 44, park–park, plik ADIF z aktywacji |
+| Statystyki logu | QSO, znaki, DXCC, POTA, WWFF, tabela pasm i emisji, lista krajów, kraje potwierdzone w LoTW i eQSL |
 | Lokator | moja stacja, odległość i azymut SP/LP do lokatora, współrzędnych lub znaku (z logu lub kraju DXCC), mapa azymutalna z przybliżaniem, przelicznik |
 | Szara linia, Beacony NCDXF, Bandplan R1/R2/R3 | jak w aplikacji |
 | Kalkulatory, Tłumienność kabli | wszystkie 11 kalkulatorów i 16 kabli |
@@ -19,9 +28,9 @@ Kod jest w czystym JavaScripcie (moduły ES) – **bez zależności i bez kroku 
 | Ustawienia | język (6), motyw, stacja, APRS, przemienniki, programy, konta HamQTH i QRZCQ |
 | DX Cluster | spoty DX Summit z filtrami pasm, emisji i krajów, nowe kraje, wysyłanie spotów, QSO ze spotu, akcje dyplomowe przy spotach |
 | Aktywacje na żywo, Aktywacje w okolicy | POTA, WWFF, SOTA – spoty i obiekty w promieniu do 500 km |
-| Przemienniki | przemienniki.net / przemienniki.eu / HearHam / repeatermap, filtry, wyszukiwanie po znaku i miejscowości, DMR z RadioID, najbliższy na ekranie głównym |
+| Przemienniki | przemienniki.net / przemienniki.eu / HearHam / repeatermap, filtry, wyszukiwanie po znaku i miejscowości, DMR z RadioID, najbliższy na ekranie głównym, „Zgłoś poprawkę” do repeatermap |
 | Wyszukiwarka znaków | rejestr UKE, HamDB, RadioID, HamQTH, QRZCQ, PSK Reporter, log; autouzupełnianie okna QSO |
-| Kalendarz zawodów | SP9CXN i PK-UKF / SP1CNV (JSON z repozytorium), QRZ.RU po miesiącach (z tłumaczeniem nazw), filtry, „Do kalendarza” (plik .ics → Kalendarz iOS) |
+| Kalendarz zawodów | SP9CXN i PK-UKF / SP1CNV (JSON z repozytorium), QRZ.RU po miesiącach (z tłumaczeniem nazw), filtry, „Do kalendarza” (plik .ics z przypomnieniem godzinę przed startem → Kalendarz iOS) |
 | Dyplomy | akcje radiodyplom.pl (public_events.json), obserwowane, stacje na pasmach z ostatnich 30 minut (public_bandmap.json) z logowaniem QSO |
 | Roje meteorów | kalendarz IMO dla meteor scatter (21 rojów, także dzienne), początek, maksimum i koniec aktywności; „Do kalendarza” – plik .ics z przypomnieniami zamiast powiadomień |
 | Za granicą | znak wg CEPT T/R 61-01, kraj z pozycji (OpenStreetMap), region IARU, strefy i czas |
@@ -109,7 +118,7 @@ Przeglądarka nie może pobierać danych z większości serwisów krótkofalarsk
 | Adres | Źródła | Odświeżanie |
 | --- | --- | --- |
 | `/api/activations` | POTA, SOTA, WWFF (CSV) | raz na dobę |
-| `/api/repeaters` | przemienniki.net (rpts.json, gdy zmieni się timestamp.xml), przemienniki.eu (7 dni), HearHam, repeatermap | 1–7 dni |
+| `/api/repeaters` | przemienniki.net (rpts.json, gdy zmieni się timestamp.xml), przemienniki.eu (7 dni), HearHam, repeatermap (3 dni) | 1–7 dni |
 | `/api/callbook` (POST) | UKE, HamDB, RadioID, HamQTH, QRZCQ, PSK Reporter | UKE raz w tygodniu, PSK Reporter najwyżej co 5 min |
 | `/api/contests` | SP9CXN i PK-UKF / SP1CNV (JSON z tego repozytorium), QRZ.RU (bieżący i 2 kolejne miesiące) | 24 h |
 | `/api/awards`, `/api/awards/bandmap` | radiodyplom.pl – tylko public_events.json i public_bandmap.json | 12 h / 5 min |
@@ -138,7 +147,8 @@ Sprawdzenie składni pod Safari: `esbuild public/js/app.js --bundle --target=saf
 
 - **Dane są w przeglądarce na urządzeniu** (log w IndexedDB, ustawienia w localStorage). Aplikacja prosi o trwałe przechowywanie; mimo to warto regularnie eksportować ADIF – Safari może usuwać dane stron nieużywanych od tygodni, jeśli nie są dodane do ekranu początkowego.
 - **Kalendarz**: „Do kalendarza” tworzy plik .ics – Safari od razu proponuje dodanie wydarzenia.
-- **Brak pracy w tle**: przypomnienia o przelotach satelitów, alerty burz geomagnetycznych i powiadomienia o rojach meteorów będą wymagały Web Push (iOS 16.4+, tylko po dodaniu do ekranu początkowego) wysyłanego z serwera.
+- **Potwierdzenia QSO**: w aplikacji na Androida pobiera je sama aplikacja, a tu wskazuje się plik ADIF pobrany z LoTW albo eQSL – dzięki temu hasła do tych serwisów nie przechodzą przez serwer.
+- **Brak pracy w tle**: alerty DX, przypomnienia o przelotach satelitów, alerty burz geomagnetycznych i powiadomienia o rojach meteorów będą wymagały Web Push (iOS 16.4+, tylko po dodaniu do ekranu początkowego) wysyłanego z serwera.
 - **APRS-IS** to połączenie TCP – przeglądarka łączy się przez most WebSocket↔TCP na serwerze (`/api/aprs`); serwer proxy (Apache/nginx) musi przepuszczać WebSockety.
 - **Mikrofon** (dekodery FT8/RTTY/CW/SSTV/Horus/DSSTV) działa w Safari po zgodzie użytkownika; kompas (satelity) wymaga zgody na czujniki ruchu.
 

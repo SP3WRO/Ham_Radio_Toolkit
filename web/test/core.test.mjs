@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { Maidenhead, GreatCircle, parseWorldOutlines } from "../public/js/core/geo.js";
-import { AntennaMath, FeedlineMath, NcdxfBeacons, bandForKhz, calculateBandFromFreq, Callsigns, COAX_DATABASE, attenuationForFreq } from "../public/js/core/radio.js";
+import { AntennaMath, FeedlineMath, NcdxfBeacons, bandForKhz, calculateBandFromFreq, normalizeFrequencyKhz, isValidQsoDateTime, Callsigns, COAX_DATABASE, attenuationForFreq } from "../public/js/core/radio.js";
 import { Adif, CtyDatabase, LogStatistics, makeQso, filterLogs } from "../public/js/core/logbook.js";
 import { IaruRegion, inPoland, PhraseLocalizer, parseSolarXml, sunInfo, formatDecimalHour } from "../public/js/core/world.js";
 import { format } from "../public/js/i18n.js";
@@ -102,7 +102,12 @@ test("pasma i znaki", () => {
   assert.equal(bandForKhz(14074), "20m");
   assert.equal(bandForKhz(5357), "60m");
   assert.equal(bandForKhz(11000), null);
-  assert.equal(calculateBandFromFreq("abc"), "20m");
+  assert.equal(calculateBandFromFreq("abc"), "");
+  assert.equal(calculateBandFromFreq("11000"), "");
+  assert.equal(calculateBandFromFreq("14.195"), "20m"); assert.equal(normalizeFrequencyKhz("14,195"), "14195");
+  assert.equal(calculateBandFromFreq("10489.55"), "3cm"); assert.equal(calculateBandFromFreq("2400100"), "13cm");
+  assert.ok(isValidQsoDateTime("2028-02-29 23:59"));
+  for (const bad of ["2026-02-30 10:00", "2026-13-01 10:00", "2026-01-01 24:00", "2026-01-01"]) assert.ok(!isValidQsoDateTime(bad), bad);
   for (const c of ["SP3WRO", "sp3wro", "SQ9ABC", "W1AW", "K1JT", "DL1ABC", "VK2ABC", "9A1A", "E73A", "4X1AB", "3Z0X", "3DA0RU",
     "SN100PZK", "HF0POL", "VP2EX", "SP3WRO/P", "SP3WRO/M", "DL/SP3WRO", "W1AW/4"]) assert.ok(Callsigns.isValidAmateur(c), c);
   for (const c of ["", "  ", "NOCALL", "N0CALL", "MYCALL", "JAN", "KOWALSKI", "TEST", "12345", "SP3", "SP3WRO//P", "/SP3WRO", "SP3-WRO"])

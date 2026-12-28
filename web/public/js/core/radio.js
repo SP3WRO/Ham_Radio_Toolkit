@@ -6,19 +6,42 @@
 export function bandForKhz(khz) {
   /** @type {[number, number, string][]} */
   const r = [
-    [1800, 2000, "160m"], [3500, 4000, "80m"], [5350, 5450, "60m"], [7000, 7300, "40m"],
+    [135.7, 137.8, "2190m"], [472, 479, "630m"], [1800, 2000, "160m"], [3500, 4000, "80m"], [5250, 5450, "60m"], [7000, 7300, "40m"],
     [10100, 10150, "30m"], [14000, 14350, "20m"], [18068, 18168, "17m"], [21000, 21450, "15m"],
     [24890, 24990, "12m"], [28000, 29700, "10m"], [50000, 54000, "6m"], [70000, 71000, "4m"],
-    [144000, 148000, "2m"], [430000, 440000, "70cm"], [1240000, 1300000, "23cm"],
+    [144000, 148000, "2m"], [222000, 225000, "1.25m"], [420000, 450000, "70cm"], [902000, 928000, "33cm"], [1240000, 1300000, "23cm"],
+    // 13 cm i 3 cm to także QO-100 (nadawanie i odbiór)
+    [2300000, 2450000, "13cm"], [3300000, 3500000, "9cm"], [5650000, 5925000, "6cm"], [10000000, 10500000, "3cm"],
+    [24000000, 24250000, "1.25cm"], [47000000, 47200000, "6mm"], [75500000, 81000000, "4mm"],
   ];
   for (const [lo, hi, name] of r) if (khz >= lo && khz <= hi) return /** @type {string} */ (name);
   return null;
 }
 
-/** Jak calculateBandFromFreq w Kotlinie: domyślnie "20m". @param {string} freqStr kHz */
+/** Częstotliwość w kHz albo – gdy tylko tak trafia w pasmo – w MHz ("14.195"); null = to nie liczba. @param {string} text */
+export function parseFrequencyKhz(text) {
+  const v = parseNum(text);
+  if (v == null || v <= 0) return null;
+  return bandForKhz(v) == null && bandForKhz(v * 1000) != null ? v * 1000 : v;
+}
+
+/** Zapis częstotliwości w kHz do dziennika; tekst, który nie jest liczbą, zostaje bez zmian. @param {string} text */
+export function normalizeFrequencyKhz(text) {
+  const khz = parseFrequencyKhz(text);
+  return khz == null ? text.trim() : khz.toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
+}
+
+/** Pasmo dla wpisanej częstotliwości albo pusty tekst poza pasmami (nigdy pasmo "domyślne"). @param {string} freqStr */
 export function calculateBandFromFreq(freqStr) {
-  const v = parseNum(freqStr);
-  return (v != null && bandForKhz(v)) || "20m";
+  const khz = parseFrequencyKhz(freqStr);
+  return (khz != null && bandForKhz(khz)) || "";
+}
+
+/** Data i czas QSO: istniejąca data w formacie "RRRR-MM-DD GG:MM". @param {string} text */
+export function isValidQsoDateTime(text) {
+  if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(text)) return false;
+  const ms = Date.parse(`${text.replace(" ", "T")}:00Z`);
+  return !Number.isNaN(ms) && new Date(ms).toISOString().slice(0, 16).replace("T", " ") === text;
 }
 
 /** Liczba z pola tekstowego (przecinek albo kropka) albo null. @param {string | null | undefined} s */
