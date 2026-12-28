@@ -11,7 +11,6 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
@@ -113,6 +112,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import com.google.android.gms.location.LocationServices
 
 class MainActivity : ComponentActivity() {
@@ -131,7 +131,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Po obrocie ekranu Intent jest ten sam – nie otwieramy ekranu z powiadomienia drugi raz
         if (savedInstanceState == null) pendingDeepLink.value = DeepLink.from(intent)
-        enableEdgeToEdge()
+        // Treść pod paskami systemowymi. Zamiast enableEdgeToEdge(), które woła wycofane Window.setStatusBarColor
+        // i setNavigationBarColor: kolory pasków są w themes.xml, a jasne lub ciemne ikony ustawia HamRadioToolkitTheme
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {
             val appTheme by repository.appTheme.collectAsState(initial = "system")
             val systemTheme = isSystemInDarkTheme()

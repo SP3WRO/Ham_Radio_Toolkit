@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Od Androida 8 ikony obu pasków dopasowują się do motywu aplikacji (HamRadioToolkitTheme) -->
+    <style name="Theme.HamRadioToolkit" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

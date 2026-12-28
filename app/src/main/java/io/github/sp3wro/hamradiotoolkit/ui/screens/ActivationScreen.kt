@@ -110,7 +110,8 @@ fun ActivationScreen(
             if (state.active) {
                 ExtendedFloatingActionButton(
                     onClick = { showQsoDialog = true },
-                    icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                    // Rozwinięty przycisk nie podaje swojego tekstu czytnikom ekranu – nazwę niesie ikona
+                    icon = { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.log_add_qso)) },
                     text = { Text(stringResource(R.string.log_add_qso)) }
                 )
             }

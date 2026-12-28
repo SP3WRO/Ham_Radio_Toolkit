@@ -78,7 +78,7 @@ fun AprsScreen(
             if (canTransmit) {
                 ExtendedFloatingActionButton(
                     text = { Text(stringResource(if (sendingBeacon) R.string.aprs_sending else R.string.aprs_send_position)) },
-                    icon = { Icon(Icons.Filled.CellTower, contentDescription = null) },
+                    icon = { Icon(Icons.Filled.CellTower, contentDescription = stringResource(if (sendingBeacon) R.string.aprs_sending else R.string.aprs_send_position)) },
                     onClick = {
                         when {
                             position == null -> Toast.makeText(context, res.getString(R.string.aprs_no_gps), Toast.LENGTH_SHORT).show()

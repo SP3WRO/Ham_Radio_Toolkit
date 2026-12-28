@@ -75,6 +75,11 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.play.services.location)
+    constraints {
+        implementation(libs.androidx.fragment) {
+            because("play-services-location dociąga fragment 1.1.0, który Google Play zgłasza jako nieaktualny")
+        }
+    }
 
     // Navigation
     implementation(libs.androidx.navigation.compose)
