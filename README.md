@@ -19,6 +19,14 @@ The app requires Android 7.0 or newer. The interface is available in English, Po
 
 ### New in 26.12.3
 
+<p>
+  <img src="Screenshots/26.12.3_aktywacja_pota_wwff.jpg" alt="POTA/WWFF activation" width="260">
+  &nbsp;
+  <img src="Screenshots/26.12.3_alerty_dx.jpg" alt="DX alerts" width="260">
+  &nbsp;
+  <img src="Screenshots/26.12.3_ikony_aprs.jpg" alt="APRS icon picker" width="260">
+</p>
+
 - **Confirmed QSOs:** the Logger downloads confirmations from LoTW and eQSL and shows confirmed countries, also per band.
 - **POTA/WWFF activation:** your park number in every new QSO, a counter up to 10 or 44 QSOs, and a ready ADIF file.
 - **DX alerts:** new countries, bands and modes and watched callsigns, with band, mode and spotter filters and quiet hours.
@@ -221,6 +229,14 @@ Aktualna wersja stabilna to 26.12.3.
 Aplikacja wymaga Androida 7.0 lub nowszego. Interfejs jest dostępny po angielsku, polsku, niemiecku, czesku, słowacku i rosyjsku, a język i motyw (jasny, ciemny lub systemowy) zmienisz w ustawieniach. Tłumaczenia powstały z pomocą AI, więc poprawki są mile widziane.
 
 ### Nowości w 26.12.3
+
+<p>
+  <img src="Screenshots/26.12.3_aktywacja_pota_wwff.jpg" alt="Aktywacja POTA/WWFF" width="260">
+  &nbsp;
+  <img src="Screenshots/26.12.3_alerty_dx.jpg" alt="Alerty DX" width="260">
+  &nbsp;
+  <img src="Screenshots/26.12.3_ikony_aprs.jpg" alt="Wybór ikony APRS" width="260">
+</p>
 
 - **Potwierdzone łączności:** Logger pobiera potwierdzenia z LoTW i eQSL i pokazuje kraje potwierdzone, także na poszczególnych pasmach.
 - **Aktywacja POTA/WWFF:** numer Twojego obiektu w każdym nowym QSO, licznik do 10 lub 44 QSO i gotowy plik ADIF.
