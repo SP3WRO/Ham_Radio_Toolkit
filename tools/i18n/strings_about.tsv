@@ -71,3 +71,5 @@ src_ncdxf	beacon schedule	harmonogram beaconów	Bakenfahrplan	rozvrh majáků	ro
 src_coax	cable loss	tłumienność przewodów	Kabeldämpfung	útlum kabelů	útlm káblov	потери в кабеле
 src_moxon	Moxon antenna formulas	wzory anteny Moxona	Formeln der Moxon-Antenne	vzorce antény Moxon	vzorce antény Moxon	формулы антенны Moxon
 src_drm	DSSTV decoder	dekoder DSSTV	DSSTV-Decoder	dekodér DSSTV	dekodér DSSTV	декодер DSSTV
+src_upload_confirm	QSO upload and confirmations	wysyłka łączności i potwierdzenia	QSO-Upload und Bestätigungen	odesílání spojení a potvrzení	odosielanie spojení a potvrdenia	отправка QSO и подтверждения
+src_confirm	QSO confirmations	potwierdzenia łączności	QSO-Bestätigungen	potvrzení spojení	potvrdenia spojení	подтверждения QSO

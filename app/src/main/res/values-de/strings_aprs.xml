@@ -31,7 +31,6 @@
     <string name="aprs_rain_1h">Regen 1 h %1$s mm</string>
     <string name="aprs_rain_24h">Regen 24 h %1$s mm</string>
     <string name="aprs_weather">Wetter</string>
-    <string name="rep_title">Relais (%1$d km)</string>
     <string name="rep_only_working">Nur in Betrieb</string>
     <string name="rep_found">Gefunden: %1$d</string>
     <string name="rep_none">Keine Relais in deiner Reichweite entsprechen den Kriterien.</string>
@@ -46,4 +45,7 @@
     <string name="rep_search_hint">Rufzeichen oder Standort…</string>
     <string name="rep_search_note">Suche in der ganzen geladenen Liste, ohne Entfernungsgrenze</string>
     <string name="rep_no_match">Kein Relais passt zu „%1$s“.</string>
+    <string name="aprs_sending">Wird gesendet…</string>
+    <string name="aprs_send_failed">Position nicht gesendet – keine Verbindung zu APRS-IS</string>
+    <string name="rep_report">Korrektur melden (repeatermap.de)</string>
 </resources>

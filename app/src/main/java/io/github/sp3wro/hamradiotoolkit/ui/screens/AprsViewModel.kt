@@ -8,7 +8,10 @@ import io.github.sp3wro.hamradiotoolkit.data.network.AprsClient
 import io.github.sp3wro.hamradiotoolkit.utils.Callsigns
 import io.github.sp3wro.hamradiotoolkit.utils.GreatCircle
 import io.github.sp3wro.hamradiotoolkit.utils.LatLon
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -117,33 +120,64 @@ class AprsViewModel : ViewModel() {
 
     private fun roundKm(km: Double) = Math.round(km * 10.0) / 10.0
 
+    private val _beaconResult = MutableStateFlow<Boolean?>(null)
+    /** Wynik ostatniego nadania pozycji (null – brak nowego); czyszczony po pokazaniu przez [consumeBeaconResult]. */
+    val beaconResult: StateFlow<Boolean?> = _beaconResult.asStateFlow()
+
+    private val _sendingBeacon = MutableStateFlow(false)
+    val sendingBeacon: StateFlow<Boolean> = _sendingBeacon.asStateFlow()
+
+    fun consumeBeaconResult() {
+        _beaconResult.value = null
+    }
+
     /**
-     * Wysyła pozycję stacji; bez aktywnego połączenia otwiera chwilowe.
-     * Zwraca false (i nic nie wysyła), gdy nie ma poprawnego znaku krótkofalarskiego.
+     * Wysyła pozycję stacji; bez aktywnego połączenia otwiera chwilowe. Wynik trafia do [beaconResult]:
+     * true dopiero wtedy, gdy ramka naprawdę poszła do zalogowanego serwera.
      */
-    fun sendBeacon(callsign: String, ssid: String, icon: String, comment: String, position: LatLon): Boolean {
-        if (Callsigns.aprsTransmitCall(callsign) == null) return false
+    fun sendBeacon(callsign: String, ssid: String, icon: String, comment: String, position: LatLon) {
+        if (Callsigns.aprsTransmitCall(callsign) == null || _sendingBeacon.value) return
+        _sendingBeacon.value = true
         viewModelScope.launch {
-            // Bieżące połączenie mogło zostać zalogowane tylko do odczytu (np. przed wpisaniem znaku)
-            val active = client?.takeIf { it.isOpen && _isConnected.value && it.canTransmit }
-            if (active != null) {
-                active.sendBeacon(ssid, icon, comment, position.lat, position.lon)
-                return@launch
+            try {
+                // Bieżące połączenie mogło zostać zalogowane tylko do odczytu (np. przed wpisaniem znaku)
+                val active = client?.takeIf { it.isOpen && _isConnected.value && it.canTransmit }
+                val sent = active?.sendBeacon(ssid, icon, comment, position.lat, position.lon) == true ||
+                    sendOverTemporaryConnection(callsign, ssid, icon, comment, position)
+                _beaconResult.value = sent
+            } finally {
+                _sendingBeacon.value = false
             }
-            // Chwilowe połączenie tylko do wysłania pozycji
-            val temp = AprsClient(callsign, position.lat, position.lon, 10)
-            val tempJob = launch { temp.connectAndListen().collect {} }
-            delay(1500)
-            temp.sendBeacon(ssid, icon, comment, position.lat, position.lon)
-            delay(500)
-            temp.close()
-            tempJob.cancel()
         }
-        return true
+    }
+
+    // Połączenie tylko do wysłania pozycji: czekamy na potwierdzenie logowania zamiast stałej przerwy
+    private suspend fun sendOverTemporaryConnection(
+        callsign: String, ssid: String, icon: String, comment: String, position: LatLon
+    ): Boolean = coroutineScope {
+        val temp = AprsClient(callsign, position.lat, position.lon, 10)
+        val loggedIn = CompletableDeferred<Boolean>()
+        val job = launch {
+            temp.connectAndListen(onConnected = { loggedIn.complete(true) }).collect {}
+            loggedIn.complete(false) // koniec połączenia przed zalogowaniem
+        }
+        try {
+            val ok = withTimeoutOrNull(BEACON_LOGIN_TIMEOUT_MS) { loggedIn.await() } == true &&
+                temp.sendBeacon(ssid, icon, comment, position.lat, position.lon)
+            if (ok) delay(500) // serwer musi zdążyć odebrać ramkę przed zamknięciem gniazda
+            ok
+        } finally {
+            temp.close()
+            job.cancel()
+        }
     }
 
     override fun onCleared() {
         super.onCleared()
         stop()
+    }
+
+    private companion object {
+        const val BEACON_LOGIN_TIMEOUT_MS = 20_000L
     }
 }

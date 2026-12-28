@@ -49,7 +49,6 @@ settings_aprs_icon_home	Home	Dom	Haus	Dům	Dom	Дом
 settings_aprs_icon_tent	Tent / portable	Namiot / portable	Zelt / portabel	Stan / portable	Stan / portable	Палатка / портативная
 settings_aprs_icon_custom	Custom icon	Własna ikona	Eigenes Symbol	Vlastní ikona	Vlastná ikona	Свой значок
 settings_aprs_icon_custom_desc	APRS code: table and symbol, e.g. /b for a bicycle	Kod APRS: tabela i symbol, np. /b to rower	APRS-Code: Tabelle und Symbol, z. B. /b für Fahrrad	Kód APRS: tabulka a symbol, např. /b je kolo	Kód APRS: tabuľka a symbol, napr. /b je bicykel	Код APRS: таблица и символ, например /b – велосипед
-settings_aprs_icon_custom_value	Custom: %1$s	Własna: %1$s	Eigenes: %1$s	Vlastní: %1$s	Vlastná: %1$s	Свой: %1$s
 settings_aprs_icon_custom_invalid	Two characters: table (slash, backslash, digit or capital letter) and symbol	Dwa znaki: tabela (ukośnik, ukośnik wsteczny, cyfra lub wielka litera) i symbol	Zwei Zeichen: Tabelle (Schrägstrich, Backslash, Ziffer oder Großbuchstabe) und Symbol	Dva znaky: tabulka (lomítko, zpětné lomítko, číslice nebo velké písmeno) a symbol	Dva znaky: tabuľka (lomka, spätná lomka, číslica alebo veľké písmeno) a symbol	Два знака: таблица (косая черта, обратная косая черта, цифра или заглавная буква) и символ
 settings_aprs_comment	Beacon comment	Komentarz w beaconie	Bakenkommentar	Komentář v majáku	Komentár v majáku	Комментарий маяка
 settings_aprs_radius	Listening radius	Promień nasłuchu	Empfangsradius	Poloměr příjmu	Polomer príjmu	Радиус приёма
@@ -61,7 +60,6 @@ settings_storms_desc	Kp above the threshold and NOAA warnings, checked every hou
 settings_kp_threshold	Kp threshold	Próg Kp	Kp-Schwelle	Práh Kp	Prah Kp	Порог Kp
 settings_kp_4	Kp 4 (elevated activity)	Kp 4 (podwyższona aktywność)	Kp 4 (erhöhte Aktivität)	Kp 4 (zvýšená aktivita)	Kp 4 (zvýšená aktivita)	Kp 4 (повышенная активность)
 settings_kp_5	Kp 5 (G1 storm)	Kp 5 (burza G1)	Kp 5 (Sturm G1)	Kp 5 (bouře G1)	Kp 5 (búrka G1)	Kp 5 (буря G1)
-settings_new_countries	New countries in the DX Cluster	Nowe kraje w DX Clusterze	Neue Länder im DX-Cluster	Nové země v DX Clusteru	Nové krajiny v DX Clusteri	Новые страны в DX-кластере
 settings_new_countries_desc	Spots of DXCC entities not yet in your log, every 15 minutes	Spoty krajów DXCC, których nie ma jeszcze w logu, co 15 minut	Spots von DXCC-Gebieten, die noch nicht im Log sind, alle 15 Minuten	Spoty zemí DXCC, které ještě nemáš v deníku, každých 15 minut	Spoty krajín DXCC, ktoré ešte nemáš v denníku, každých 15 minút	Споты территорий DXCC, которых ещё нет в вашем журнале, каждые 15 минут
 settings_watched_sats	Watched satellites	Obserwowane satelity	Beobachtete Satelliten	Sledované družice	Sledované družice	Отслеживаемые спутники
 settings_watched_sats_empty	None – turn reminders on in a satellite card (Toolbox → Satellites)	Brak – włącz przypomnienia w karcie satelity (Przybornik → Satelity)	Keine – Erinnerungen in der Satellitenkarte einschalten (Werkzeuge → Satelliten)	Žádné – zapni připomínky v kartě družice (Nástroje → Družice)	Žiadne – zapni pripomienky v karte družice (Nástroje → Družice)	Нет – включите напоминания в карточке спутника (Инструменты → Спутники)
@@ -70,7 +68,7 @@ settings_minutes_before_aos	%1$d min before AOS	%1$d min przed AOS	%1$d min vor 
 settings_min_elevation	Only passes above	Tylko przeloty powyżej	Nur Überflüge über	Jen přelety nad	Len prelety nad	Только пролёты выше
 settings_elevation_value	%1$d° elevation	%1$d° elewacji	%1$d° Elevation	%1$d° elevace	%1$d° elevácie	%1$d° возвышения
 settings_exact_alarms	Allow exact alarms	Zezwól na dokładne alarmy	Exakte Alarme erlauben	Povolit přesné budíky	Povoliť presné budíky	Разрешить точные будильники
-settings_exact_alarms_desc	Without this permission a pass reminder may come a few minutes late	Bez tej zgody przypomnienie o przelocie może przyjść kilka minut później	Ohne diese Erlaubnis kann die Überflugerinnerung einige Minuten später kommen	Bez tohoto povolení může připomínka přeletu přijít o několik minut později	Bez tohto povolenia môže pripomienka preletu prísť o niekoľko minút neskôr	Без этого разрешения напоминание о пролёте может прийти с опозданием на несколько минут
+settings_exact_alarms_desc	Without this permission satellite and contest reminders may come a few minutes late	Bez tej zgody przypomnienia o przelotach i zawodach mogą przyjść kilka minut później	Ohne diese Erlaubnis können Erinnerungen an Überflüge und Conteste einige Minuten später kommen	Bez tohoto povolení mohou připomínky přeletů a závodů přijít o několik minut později	Bez tohto povolenia môžu pripomienky preletov a pretekov prísť o niekoľko minút neskôr	Без этого разрешения напоминания о пролётах и соревнованиях могут прийти с опозданием на несколько минут
 settings_widget	“Propagation and satellites” widget	Widżet „Propagacja i satelity”	Widget „Ausbreitung und Satelliten“	Widget „Šíření a družice“	Widget „Šírenie a družice“	Виджет «Прохождение и спутники»
 settings_widget_desc	Add it from the home screen: long-press an empty spot → Widgets	Dodasz go z ekranu głównego: przytrzymaj puste miejsce → Widżety	Über den Startbildschirm hinzufügen: auf eine freie Stelle lange drücken → Widgets	Přidáš ho z domovské obrazovky: podrž prázdné místo → Widgety	Pridáš ho z domovskej obrazovky: podrž prázdne miesto → Widgety	Добавьте его с главного экрана: долгое нажатие на пустое место → Виджеты
 settings_section_accounts	Service accounts	Konta w serwisach	Dienstkonten	Účty ve službách	Účty v službách	Учётные записи сервисов
@@ -82,3 +80,57 @@ settings_hamqth_desc	Callsign lookup in the logger (free account at hamqth.com)	
 settings_qrzcq_desc	Additional source of station locators (account at qrzcq.com)	Dodatkowe źródło lokatorów stacji (konto na qrzcq.com)	Zusätzliche Quelle für Stationslocatoren (Konto auf qrzcq.com)	Další zdroj lokátorů stanic (účet na qrzcq.com)	Ďalší zdroj lokátorov staníc (účet na qrzcq.com)	Дополнительный источник локаторов станций (учётная запись на qrzcq.com)
 settings_qrz_key	QRZ Logbook – API key	QRZ Logbook – klucz API	QRZ Logbook – API-Schlüssel	QRZ Logbook – klíč API	QRZ Logbook – kľúč API	QRZ Logbook – ключ API
 settings_qrz_key_desc	From the logbook settings at qrz.com; uploading requires a QRZ subscription	Z ustawień logbooka na qrz.com; wysyłka wymaga subskrypcji QRZ	Aus den Logbuch-Einstellungen auf qrz.com; das Hochladen erfordert ein QRZ-Abo	Z nastavení logbooku na qrz.com; odesílání vyžaduje předplatné QRZ	Z nastavení logbooku na qrz.com; odosielanie vyžaduje predplatné QRZ	В настройках журнала на qrz.com; для отправки нужна подписка QRZ
+settings_widget_tap	Tap to add it to the home screen	Dotknij, aby dodać go do ekranu głównego	Tippen, um es zum Startbildschirm hinzuzufügen	Klepnutím ho přidáš na domovskou obrazovku	Ťuknutím ho pridáš na domovskú obrazovku	Нажмите, чтобы добавить его на главный экран
+settings_notifications_open	Alerts and reminders	Alerty i przypomnienia	Alarme und Erinnerungen	Upozornění a připomínky	Upozornenia a pripomienky	Оповещения и напоминания
+settings_notifications_open_desc	DX, contests, satellites, storms, quiet hours, widget	DX, zawody, satelity, burze, cisza nocna, widżet	DX, Conteste, Satelliten, Stürme, Ruhezeit, Widget	DX, závody, satelity, bouře, noční klid, widget	DX, preteky, satelity, búrky, nočný pokoj, widget	DX, соревнования, спутники, бури, тихие часы, виджет
+settings_section_other_alerts	Space weather, satellites, widget	Pogoda kosmiczna, satelity, widżet	Weltraumwetter, Satelliten, Widget	Kosmické počasí, satelity, widget	Kozmické počasie, satelity, widget	Космическая погода, спутники, виджет
+settings_lotw_desc	To download confirmations of your QSOs	Do pobierania potwierdzeń łączności	Zum Herunterladen von QSO-Bestätigungen	Ke stahování potvrzení spojení	Na sťahovanie potvrdení spojení	Для загрузки подтверждений связей
+dxa_section	DX alerts	Alerty DX	DX-Alarme	DX upozornění	DX upozornenia	DX-оповещения
+dxa_new_country	New country	Nowy kraj	Neues Land	Nová země	Nová krajina	Новая страна
+dxa_new_band	New band	Nowe pasmo	Neues Band	Nové pásmo	Nové pásmo	Новый диапазон
+dxa_new_band_desc	A country you have worked, but not yet on this band	Kraj, który już masz, ale jeszcze nie na tym paśmie	Ein gearbeitetes Land, aber noch nicht auf diesem Band	Země, kterou už máš, ale ještě ne na tomto pásmu	Krajina, ktorú už máš, ale ešte nie na tomto pásme	Страна уже есть в журнале, но не на этом диапазоне
+dxa_new_mode	New mode	Nowa emisja	Neue Betriebsart	Nový druh provozu	Nový druh prevádzky	Новый вид излучения
+dxa_new_mode_desc	A country you have worked, but not yet on CW, phone or digital	Kraj, który już masz, ale jeszcze nie na CW, fonii lub emisjach cyfrowych	Ein gearbeitetes Land, aber noch nicht in CW, Fonie oder Digital	Země, kterou už máš, ale ještě ne CW, fonicky nebo digitálně	Krajina, ktorú už máš, ale ešte nie CW, fonicky alebo digitálne	Страна уже есть в журнале, но не в CW, телефоне или цифре
+dxa_calls	Watched callsigns	Obserwowane znaki	Beobachtete Rufzeichen	Sledované značky	Sledované značky	Отслеживаемые позывные
+dxa_calls_desc	For example an expedition: 3Y0K. An asterisk matches the beginning: HF0*	Np. wyprawa: 3Y0K. Gwiazdka oznacza początek znaku: HF0*	Zum Beispiel eine Expedition: 3Y0K. Sternchen für den Anfang: HF0*	Např. expedice: 3Y0K. Hvězdička znamená začátek značky: HF0*	Napr. expedícia: 3Y0K. Hviezdička znamená začiatok značky: HF0*	Например экспедиция: 3Y0K. Звёздочка означает начало позывного: HF0*
+dxa_calls_invalid	Separate callsigns with commas; an asterisk only at the end	Oddziel znaki przecinkami; gwiazdka tylko na końcu	Rufzeichen mit Kommas trennen; Sternchen nur am Ende	Značky odděl čárkami; hvězdička jen na konci	Značky oddeľ čiarkami; hviezdička len na konci	Разделяйте позывные запятыми; звёздочка только в конце
+dxa_bands	Bands	Pasma	Bänder	Pásma	Pásma	Диапазоны
+dxa_modes	Modes	Emisje	Betriebsarten	Druhy provozu	Druhy prevádzky	Виды излучения
+dxa_near	Only spots from my continent	Tylko spoty z mojego kontynentu	Nur Spots von meinem Kontinent	Jen spoty z mého kontinentu	Len spoty z môjho kontinentu	Только споты с моего континента
+dxa_near_desc	The station was heard near you, so you have a better chance too (based on your callsign)	Stację słychać w Twojej okolicy, więc masz większą szansę (na podstawie Twojego znaku)	Die Station wurde in deiner Region gehört, also hast du bessere Chancen (nach deinem Rufzeichen)	Stanici slyšeli ve tvém okolí, takže máš větší šanci (podle tvé značky)	Stanicu počuli v tvojom okolí, takže máš väčšiu šancu (podľa tvojej značky)	Станцию слышали в вашем регионе, поэтому шансов больше (по вашему позывному)
+dxa_repeat	Repeat the same alert after	Powtórz ten sam alert po	Gleichen Alarm wiederholen nach	Stejné upozornění opakovat po	Rovnaké upozornenie opakovať po	Повторять то же оповещение через
+dxa_check_now	Check now	Sprawdź teraz	Jetzt prüfen	Zkontrolovat teď	Skontrolovať teraz	Проверить сейчас
+dxa_check_now_desc	Compares current spots with these settings and shows the result as a notification	Porównuje bieżące spoty z tymi ustawieniami i pokazuje wynik jako powiadomienie	Vergleicht aktuelle Spots mit diesen Einstellungen und zeigt das Ergebnis als Benachrichtigung	Porovná aktuální spoty s tímto nastavením a výsledek ukáže jako oznámení	Porovná aktuálne spoty s týmto nastavením a výsledok ukáže ako oznámenie	Сравнивает текущие споты с этими настройками и показывает результат в уведомлении
+dxa_checking	Checking spots…	Sprawdzam spoty…	Spots werden geprüft…	Kontroluji spoty…	Kontrolujem spoty…	Проверка спотов…
+ctr_section	Contest reminders	Przypomnienia o zawodach	Contest-Erinnerungen	Připomínky závodů	Pripomienky pretekov	Напоминания о соревнованиях
+ctr_marked	Marked contests	Zaznaczone zawody	Markierte Conteste	Označené závody	Označené preteky	Отмеченные соревнования
+ctr_marked_empty	None – tap the bell next to a contest in the calendar	Brak – dotknij dzwonka przy zawodach w kalendarzu	Keine – tippe im Kalender auf die Glocke neben einem Contest	Žádné – klepni na zvoneček u závodu v kalendáři	Žiadne – ťukni na zvonček pri pretekoch v kalendári	Нет – нажмите на колокольчик рядом с соревнованием в календаре
+ctr_auto	Remind automatically about	Przypominaj automatycznie o	Automatisch erinnern an	Automaticky připomínat	Automaticky pripomínať	Автоматически напоминать о
+ctr_auto_empty	Off – only contests marked with the bell	Wyłączone – tylko zawody zaznaczone dzwonkiem	Aus – nur mit der Glocke markierte Conteste	Vypnuto – jen závody označené zvonečkem	Vypnuté – len preteky označené zvončekom	Выключено – только соревнования, отмеченные колокольчиком
+ctr_when	How long before the start	Ile przed startem	Wie lange vor dem Start	Jak dlouho před začátkem	Ako dlho pred začiatkom	За сколько до начала
+quiet_title	Quiet hours	Cisza nocna	Ruhezeit	Noční klid	Nočný pokoj	Тихие часы
+quiet_desc	No DX and space weather alerts. Contests, satellites and meteor showers still remind you	Bez alertów DX i pogody kosmicznej. Zawody, satelity i roje meteorów przypominają nadal	Keine DX- und Weltraumwetter-Alarme. Conteste, Satelliten und Meteorströme erinnern weiterhin	Bez upozornění na DX a kosmické počasí. Závody, satelity a meteorické roje připomínají dál	Bez upozornení na DX a kozmické počasie. Preteky, satelity a meteorické roje pripomínajú ďalej	Без оповещений о DX и космической погоде. Соревнования, спутники и метеорные потоки напоминают как обычно
+quiet_from	From	Od	Von	Od	Od	С
+quiet_to	To	Do	Bis	Do	Do	До
+quiet_mute	Mute at night	Wycisz w nocy	Nachts stummschalten	Ztlumit v noci	Stlmiť v noci	Не беспокоить ночью
+aprs_sym_popular	Popular	Popularne	Beliebt	Oblíbené	Obľúbené	Популярные
+aprs_sym_primary	Basic	Podstawowe	Standard	Základní	Základné	Основные
+aprs_sym_secondary	Additional	Dodatkowe	Weitere	Další	Ďalšie	Другие
+aprs_sym_bicycle	Bicycle	Rower	Fahrrad	Kolo	Bicykel	Велосипед
+aprs_sym_jeep	Off-road car	Terenówka	Geländewagen	Terénní vůz	Terénne auto	Внедорожник
+aprs_sym_pickup	Pickup	Pickup	Pick-up	Pick-up	Pick-up	Пикап
+aprs_sym_truck	Truck	Ciężarówka	Lkw	Nákladní vůz	Nákladné auto	Грузовик
+aprs_sym_camper	Camper	Kamper	Wohnmobil	Obytný vůz	Obytné auto	Автодом
+aprs_sym_bus	Bus	Autobus	Bus	Autobus	Autobus	Автобус
+aprs_sym_train	Train	Pociąg	Zug	Vlak	Vlak	Поезд
+aprs_sym_sailboat	Sailboat	Żaglówka	Segelboot	Plachetnice	Plachetnica	Парусник
+aprs_sym_motorboat	Motorboat	Motorówka	Motorboot	Motorový člun	Motorový čln	Катер
+aprs_sym_canoe	Canoe	Kajak	Kanu	Kánoe	Kanoe	Каноэ
+aprs_sym_plane	Small aircraft	Mały samolot	Kleinflugzeug	Malé letadlo	Malé lietadlo	Малый самолёт
+aprs_sym_helicopter	Helicopter	Śmigłowiec	Hubschrauber	Vrtulník	Vrtuľník	Вертолёт
+aprs_sym_balloon	Balloon	Balon	Ballon	Balón	Balón	Воздушный шар
+aprs_sym_yagi	House with antenna	Dom z anteną	Haus mit Antenne	Dům s anténou	Dom s anténou	Дом с антенной
+aprs_sym_tower	Antenna tower	Maszt antenowy	Antennenmast	Anténní stožár	Anténny stožiar	Антенная мачта
+aprs_sym_laptop	Laptop	Laptop	Laptop	Notebook	Notebook	Ноутбук
+aprs_sym_horse	Horse	Koń	Pferd	Kůň	Kôň	Лошадь
+aprs_sym_dog	Dog	Pies	Hund	Pes	Pes	Собака

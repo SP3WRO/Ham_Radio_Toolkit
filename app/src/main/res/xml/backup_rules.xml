@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 11 i starsze: hasła i klucze do serwisów nie trafiają do kopii zapasowej -->
+<!-- Android 11 i starsze: hasła i klucze do serwisów nie trafiają do kopii zapasowej.
+     Pobrane bazy też są pominięte: zajmują dziesiątki razy więcej niż log, a po przekroczeniu 25 MB
+     Android nie zapisałby kopii wcale (razem z logiem). Aplikacja pobierze je sama -->
 <full-backup-content>
     <exclude domain="file" path="datastore/service_credentials.preferences_pb" />
+    <exclude domain="file" path="repeaters" />
+    <exclude domain="file" path="uke" />
+    <exclude domain="file" path="contests" />
+    <exclude domain="file" path="awards" />
+    <exclude domain="file" path="horus" />
+    <exclude domain="file" path="cty.csv" />
+    <exclude domain="file" path="activations_world.json" />
+    <exclude domain="file" path="n2yo_satellites_cache.json" />
+    <exclude domain="file" path="amateur_tles.txt" />
+    <exclude domain="file" path="solar_cache.xml" />
 </full-backup-content>

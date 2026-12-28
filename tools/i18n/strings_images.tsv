@@ -56,3 +56,4 @@ sstv_level	Signal level:	Poziom sygnału:	Signalpegel:	Úroveň signálu:	Úrove
 sstv_receiving	Receiving: %1$s	Odbiór: %1$s	Empfang: %1$s	Příjem: %1$s	Príjem: %1$s	Приём: %1$s
 sstv_mode	Decoding mode	Tryb dekodowania	Dekodiermodus	Režim dekódování	Režim dekódovania	Режим декодирования
 sstv_auto	Auto (VIS detection)	Auto (wykrywanie VIS)	Auto (VIS-Erkennung)	Auto (detekce VIS)	Auto (detekcia VIS)	Авто (определение VIS)
+dec_stopped	Stopped	Zatrzymano	Angehalten	Zastaveno	Zastavené	Остановлено

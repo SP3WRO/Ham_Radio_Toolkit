@@ -3,8 +3,8 @@
 <resources>
     <string name="ch_sat">Пролёты спутников</string>
     <string name="ch_sat_desc">Напоминание перед пролётом отслеживаемого спутника</string>
-    <string name="ch_dx">DX-кластер – новые страны</string>
-    <string name="ch_dx_desc">Споты территорий DXCC, которых ещё нет в вашем журнале</string>
+    <string name="ch_dx">DX-оповещения</string>
+    <string name="ch_dx_desc">Новые страны, диапазоны и виды излучения, а также отслеживаемые позывные</string>
     <string name="ch_space">Космическая погода</string>
     <string name="ch_space_desc">Геомагнитные бури (Kp), возможные полярные сияния и авроральное прохождение</string>
     <string name="sw_storm_g">" (буря G%1$d)"</string>
@@ -21,8 +21,6 @@
     <string name="ntf_pass_details">AOS %1$s, LOS %2$s, макс. возвышение %3$s°</string>
     <string name="wdg_updated">Обновлено %1$s • hamqsl.com</string>
     <string name="wdg_offline">Нет сети – %1$s</string>
-    <string name="wdg_now">Сейчас</string>
-    <string name="wdg_sat_line">%1$s %2$s, макс. %3$s°</string>
     <string name="wdg_no_bands">Нет данных о диапазонах</string>
     <string name="wdg_band_line">%1$s: день %2$s, ночь %3$s</string>
     <string name="wdg_good">хорошо</string>
@@ -76,4 +74,18 @@
     <string name="ft8_file_decoded">Файл (%1$s): декодировано %2$s</string>
     <string name="ft8_last_slot">Последний слот %1$s: %2$s</string>
     <string name="iaru_r1">Район 1 – Европа, Африка, Ближний Восток, Северная Азия</string>
+    <string name="wdg_refresh">Обновить</string>
+    <string name="wdg_no_position">Пролёты спутников: укажите локатор в приложении</string>
+    <string name="wdg_no_passes">Нет пролётов в ближайшие 24 ч</string>
+    <string name="cb_src_aprs">APRS-IS – позиция %1$s, %2$s</string>
+    <string name="wdg_max_el">макс. %1$s°</string>
+    <string name="ch_contests">Соревнования</string>
+    <string name="ch_contests_desc">Напоминания перед началом соревнований</string>
+    <string name="dxa_title">DX-оповещения (%1$d)</string>
+    <string name="dxa_reason_call">отслеживаемый позывной</string>
+    <string name="dxa_reason_country">новая страна</string>
+    <string name="dxa_reason_band">новый диапазон</string>
+    <string name="dxa_reason_mode">новый вид излучения</string>
+    <string name="dxa_none">Среди последних спотов (%1$d) совпадений нет</string>
+    <string name="dxa_unavailable">Не удалось проверить споты. Проверьте подключение к интернету.</string>
 </resources>

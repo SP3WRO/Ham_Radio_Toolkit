@@ -29,7 +29,6 @@ aprs_gusts	gusts %1$d km/h	porywy %1$d km/h	Böen %1$d km/h	nárazy %1$d km/h	n�
 aprs_rain_1h	rain 1 h %1$s mm	opad 1 h %1$s mm	Regen 1 h %1$s mm	srážky 1 h %1$s mm	zrážky 1 h %1$s mm	дождь за 1 ч %1$s мм
 aprs_rain_24h	rain 24 h %1$s mm	opad 24 h %1$s mm	Regen 24 h %1$s mm	srážky 24 h %1$s mm	zrážky 24 h %1$s mm	дождь за 24 ч %1$s мм
 aprs_weather	Weather	Pogoda	Wetter	Počasí	Počasie	Погода
-rep_title	Repeaters (%1$d km)	Przemienniki (%1$d km)	Relais (%1$d km)	Převáděče (%1$d km)	Prevádzače (%1$d km)	Ретрансляторы (%1$d км)
 rep_only_working	Working only	Tylko sprawne	Nur in Betrieb	Jen funkční	Len funkčné	Только работающие
 rep_found	Found: %1$d	Znaleziono: %1$d	Gefunden: %1$d	Nalezeno: %1$d	Nájdené: %1$d	Найдено: %1$d
 rep_none	No repeaters within your range match the criteria.	Brak przemienników spełniających kryteria w Twoim zasięgu.	Keine Relais in deiner Reichweite entsprechen den Kriterien.	V tvém dosahu nejsou převáděče odpovídající kritériím.	V tvojom dosahu nie sú prevádzače zodpovedajúce kritériám.	В вашем радиусе нет ретрансляторов, подходящих под условия.
@@ -44,3 +43,6 @@ rep_search	Search by callsign	Szukaj po znaku	Nach Rufzeichen suchen	Hledat podl
 rep_search_hint	Callsign or location…	Znak lub miejscowość…	Rufzeichen oder Standort…	Značka nebo lokalita…	Značka alebo lokalita…	Позывной или место…
 rep_search_note	Searching the whole downloaded list, without the distance limit	Szukam w całej pobranej bazie, bez limitu odległości	Suche in der ganzen geladenen Liste, ohne Entfernungsgrenze	Hledám v celém staženém seznamu, bez omezení vzdálenosti	Hľadám v celom stiahnutom zozname, bez obmedzenia vzdialenosti	Поиск по всему загруженному списку, без ограничения расстояния
 rep_no_match	No repeater matches “%1$s”.	Brak przemiennika pasującego do „%1$s”.	Kein Relais passt zu „%1$s“.	Žádný převáděč neodpovídá „%1$s“.	Žiadny prevádzač nezodpovedá „%1$s“.	Нет ретрансляторов по запросу «%1$s».
+aprs_sending	Sending…	Wysyłanie…	Wird gesendet…	Odesílání…	Odosiela sa…	Отправка…
+aprs_send_failed	Position not sent – no connection to APRS-IS	Nie wysłano pozycji – brak połączenia z APRS-IS	Position nicht gesendet – keine Verbindung zu APRS-IS	Poloha neodeslána – žádné spojení s APRS-IS	Poloha neodoslaná – žiadne spojenie s APRS-IS	Позиция не отправлена – нет соединения с APRS-IS
+rep_report	Report a correction (repeatermap.de)	Zgłoś poprawkę (repeatermap.de)	Korrektur melden (repeatermap.de)	Nahlásit opravu (repeatermap.de)	Nahlásiť opravu (repeatermap.de)	Сообщить об ошибке (repeatermap.de)

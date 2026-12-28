@@ -3,8 +3,8 @@
 <resources>
     <string name="ch_sat">Satellite passes</string>
     <string name="ch_sat_desc">Reminder before a pass of a watched satellite</string>
-    <string name="ch_dx">DX Cluster – new countries</string>
-    <string name="ch_dx_desc">Spots of DXCC entities not yet in your log</string>
+    <string name="ch_dx">DX alerts</string>
+    <string name="ch_dx_desc">New countries, bands and modes, and watched callsigns</string>
     <string name="ch_space">Space weather</string>
     <string name="ch_space_desc">Geomagnetic storms (Kp), possible aurora and auroral propagation</string>
     <string name="sw_storm_g">" (G%1$d storm)"</string>
@@ -21,8 +21,6 @@
     <string name="ntf_pass_details">AOS %1$s, LOS %2$s, max. elevation %3$s°</string>
     <string name="wdg_updated">Updated %1$s • hamqsl.com</string>
     <string name="wdg_offline">No network – %1$s</string>
-    <string name="wdg_now">Now</string>
-    <string name="wdg_sat_line">%1$s %2$s, max. %3$s°</string>
     <string name="wdg_no_bands">No band data</string>
     <string name="wdg_band_line">%1$s: day %2$s, night %3$s</string>
     <string name="wdg_good">good</string>
@@ -74,4 +72,18 @@
     <string name="ft8_file_decoded">File (%1$s): decoded %2$s</string>
     <string name="ft8_last_slot">Last %1$s slot: %2$s</string>
     <string name="iaru_r1">Region 1 – Europe, Africa, Middle East, northern Asia</string>
+    <string name="wdg_refresh">Refresh</string>
+    <string name="wdg_no_position">Satellite passes: set your locator in the app</string>
+    <string name="wdg_no_passes">No passes in the next 24 h</string>
+    <string name="cb_src_aprs">APRS-IS – position of %1$s, %2$s</string>
+    <string name="wdg_max_el">max. %1$s°</string>
+    <string name="ch_contests">Contests</string>
+    <string name="ch_contests_desc">Reminders before a contest starts</string>
+    <string name="dxa_title">DX alerts (%1$d)</string>
+    <string name="dxa_reason_call">watched callsign</string>
+    <string name="dxa_reason_country">new country</string>
+    <string name="dxa_reason_band">new band</string>
+    <string name="dxa_reason_mode">new mode</string>
+    <string name="dxa_none">No matches among the last %1$d spots</string>
+    <string name="dxa_unavailable">Could not check the spots. Check your internet connection.</string>
 </resources>

@@ -33,3 +33,8 @@ dur_minutes	%1$d min	%1$d min	%1$d Min.	%1$d min	%1$d min	%1$d мин
 ct_mode_cw	CW	CW	CW	CW	CW	CW
 ct_mode_ssb	SSB	SSB	SSB	SSB	SSB	SSB
 ct_qrp	QRP	QRP	QRP	QRP	QRP	QRP
+ctr_add	Remind me about this contest	Przypomnij o tych zawodach	An diesen Contest erinnern	Připomenout tento závod	Pripomenúť tieto preteky	Напомнить об этом соревновании
+ctr_remove	Turn off the reminder	Wyłącz przypomnienie	Erinnerung ausschalten	Vypnout připomínku	Vypnúť pripomienku	Отключить напоминание
+ctr_added	Reminder set: %1$s before the start	Przypomnienie włączone: %1$s przed startem	Erinnerung aktiv: %1$s vor dem Start	Připomínka zapnuta: %1$s před začátkem	Pripomienka zapnutá: %1$s pred začiatkom	Напоминание включено: за %1$s до начала
+ctr_removed	Reminder turned off	Przypomnienie wyłączone	Erinnerung ausgeschaltet	Připomínka vypnuta	Pripomienka vypnutá	Напоминание отключено
+ctr_too_late	The contest starts sooner than the chosen reminder time, so no notification will come	Start jest bliżej niż wybrany czas przypomnienia, więc powiadomienie nie przyjdzie	Der Contest beginnt früher als die gewählte Erinnerungszeit, daher kommt keine Benachrichtigung	Závod začíná dříve, než je zvolený čas připomínky, oznámení tedy nepřijde	Preteky začínajú skôr, než je zvolený čas pripomienky, oznámenie teda nepríde	Соревнование начнётся раньше выбранного времени напоминания, уведомления не будет

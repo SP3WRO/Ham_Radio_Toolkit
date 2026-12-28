@@ -71,4 +71,6 @@
     <string name="src_coax">tłumienność przewodów</string>
     <string name="src_moxon">wzory anteny Moxona</string>
     <string name="src_drm">dekoder DSSTV</string>
+    <string name="src_upload_confirm">wysyłka łączności i potwierdzenia</string>
+    <string name="src_confirm">potwierdzenia łączności</string>
 </resources>

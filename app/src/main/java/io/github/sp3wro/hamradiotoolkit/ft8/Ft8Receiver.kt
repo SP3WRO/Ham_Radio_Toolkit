@@ -145,7 +145,7 @@ class Ft8Receiver {
         mic.stop()
         if (_state.value == State.LISTENING) _state.value = State.IDLE
         _level.value = 0f
-        _status.value = "Zatrzymano"
+        _status.value = AppStrings.get(R.string.dec_stopped)
     }
 
     /** Zmiana emisji; w trakcie nasłuchu obowiązuje od następnego slotu. */

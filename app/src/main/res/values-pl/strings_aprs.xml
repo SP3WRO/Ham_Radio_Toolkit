@@ -31,7 +31,6 @@
     <string name="aprs_rain_1h">opad 1 h %1$s mm</string>
     <string name="aprs_rain_24h">opad 24 h %1$s mm</string>
     <string name="aprs_weather">Pogoda</string>
-    <string name="rep_title">Przemienniki (%1$d km)</string>
     <string name="rep_only_working">Tylko sprawne</string>
     <string name="rep_found">Znaleziono: %1$d</string>
     <string name="rep_none">Brak przemienników spełniających kryteria w Twoim zasięgu.</string>
@@ -46,4 +45,7 @@
     <string name="rep_search_hint">Znak lub miejscowość…</string>
     <string name="rep_search_note">Szukam w całej pobranej bazie, bez limitu odległości</string>
     <string name="rep_no_match">Brak przemiennika pasującego do „%1$s”.</string>
+    <string name="aprs_sending">Wysyłanie…</string>
+    <string name="aprs_send_failed">Nie wysłano pozycji – brak połączenia z APRS-IS</string>
+    <string name="rep_report">Zgłoś poprawkę (repeatermap.de)</string>
 </resources>

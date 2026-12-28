@@ -8,6 +8,7 @@ sealed class DeepLink {
     object Propagation : DeepLink()
     data class MeteorShower(val showerId: String) : DeepLink()
     object DxCluster : DeepLink()
+    object Contests : DeepLink()
 
     fun writeTo(intent: Intent) {
         when (this) {
@@ -15,6 +16,7 @@ sealed class DeepLink {
             Propagation -> intent.putExtra(EXTRA_TARGET, TARGET_PROPAGATION)
             is MeteorShower -> intent.putExtra(EXTRA_TARGET, TARGET_METEORS).putExtra(EXTRA_ARG, showerId)
             DxCluster -> intent.putExtra(EXTRA_TARGET, TARGET_DX)
+            Contests -> intent.putExtra(EXTRA_TARGET, TARGET_CONTESTS)
         }
     }
 
@@ -25,6 +27,7 @@ sealed class DeepLink {
         private const val TARGET_PROPAGATION = "propagation"
         private const val TARGET_METEORS = "meteors"
         private const val TARGET_DX = "dx_cluster"
+        private const val TARGET_CONTESTS = "contests"
 
         fun from(intent: Intent?): DeepLink? {
             val extras = intent ?: return null
@@ -34,6 +37,7 @@ sealed class DeepLink {
                 TARGET_PROPAGATION -> Propagation
                 TARGET_METEORS -> MeteorShower(arg)
                 TARGET_DX -> DxCluster
+                TARGET_CONTESTS -> Contests
                 else -> null
             }
         }

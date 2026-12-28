@@ -56,10 +56,26 @@
     <string name="stats_pota_parks">POTA parks</string>
     <string name="stats_wwff_refs">WWFF references</string>
     <string name="stats_without_dxcc">%1$d QSOs without a country (the DXCC database has not downloaded yet or the prefix is unknown).</string>
-    <string name="stats_worked_note">Statistics show worked countries. The app does not download confirmations (LoTW / eQSL) yet.</string>
     <string name="stats_by_band_mode">QSOs by band and mode</string>
     <string name="stats_dxcc_count">DXCC entities (%1$d)</string>
     <string name="stats_no_data">No data</string>
     <string name="stats_band">Band</string>
     <string name="stats_phone">Phone</string>
+    <string name="qsl_download">Download confirmations</string>
+    <string name="qsl_no_credentials">Enter your LoTW or eQSL login in Settings</string>
+    <string name="qsl_downloading">%1$s: downloading confirmations… The first time may take a few minutes</string>
+    <string name="qsl_result">%1$s: newly confirmed QSOs: %2$d</string>
+    <string name="qsl_bad_login">%1$s: wrong login or password</string>
+    <string name="qsl_unexpected">Unexpected response from %1$s. Try again later.</string>
+    <string name="log_confirmed">Confirmed: %1$s</string>
+    <string name="log_from_ref">from %1$s</string>
+    <string name="qso_my_ref">My park (POTA/WWFF)</string>
+    <string name="stats_dxcc_in">DXCC in %1$s</string>
+    <string name="stats_confirm_hint">Countries worked. To see confirmed ones, choose “Download confirmations” in the Logger menu.</string>
+    <string name="stats_confirm_note">Confirmed QSOs: LoTW %1$d, eQSL %2$d. Of these two, only LoTW counts for the DXCC award.</string>
+    <string name="stats_confirmed">In LoTW</string>
+    <string name="stats_unconfirmed">Not in LoTW</string>
+    <string name="stats_phone_short">Phone</string>
+    <string name="qso_dx_ref">DX park</string>
+    <string name="log_open_qrz">Open %1$s on QRZ.com</string>
 </resources>

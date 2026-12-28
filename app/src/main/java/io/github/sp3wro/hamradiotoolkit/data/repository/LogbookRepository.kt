@@ -8,7 +8,10 @@ import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
 import io.github.sp3wro.hamradiotoolkit.data.dxcc.CtyDatabase
 import io.github.sp3wro.hamradiotoolkit.data.model.QsoEntry
+import io.github.sp3wro.hamradiotoolkit.data.model.bandForKhz
 import io.github.sp3wro.hamradiotoolkit.utils.Callsigns.baseCall
+import io.github.sp3wro.hamradiotoolkit.utils.QslMatcher
+import io.github.sp3wro.hamradiotoolkit.utils.QslRecord
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,8 +21,13 @@ import java.io.File
 
 enum class UploadService { QRZ, EQSL }
 
-private class LogbookOpenHelper(context: Context) :
-    SQLiteOpenHelper(context, "logbook.db", null, 1) {
+enum class QslService { LOTW, EQSL }
+
+/** Kraj, pasmo i emisja, które są już w dzienniku. */
+data class WorkedSlot(val dxcc: Int, val band: String, val mode: String)
+
+private class LogbookOpenHelper(context: Context, name: String) :
+    SQLiteOpenHelper(context, name, null, 2) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -41,17 +49,48 @@ private class LogbookOpenHelper(context: Context) :
                 country TEXT NOT NULL DEFAULT '',
                 hunted_ref TEXT NOT NULL DEFAULT '',
                 qrz_uploaded INTEGER NOT NULL DEFAULT 0,
-                eqsl_uploaded INTEGER NOT NULL DEFAULT 0
+                eqsl_uploaded INTEGER NOT NULL DEFAULT 0,
+                my_ref TEXT NOT NULL DEFAULT '',
+                lotw_confirmed INTEGER NOT NULL DEFAULT 0,
+                eqsl_confirmed INTEGER NOT NULL DEFAULT 0
             )
             """.trimIndent()
         )
         db.execSQL("CREATE INDEX idx_qso_callsign ON qso(callsign)")
         db.execSQL("CREATE INDEX idx_qso_datetime ON qso(datetime_utc)")
         db.execSQL("CREATE INDEX idx_qso_dxcc ON qso(dxcc)")
+        createQslTables(db)
+    }
+
+    /**
+     * Pobrane potwierdzenia zostają w bazie: serwisy zwracają potem tylko nowe, a QSO dopisane albo
+     * zaimportowane później też trzeba z nimi porównać.
+     */
+    private fun createQslTables(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE qsl (
+                service TEXT NOT NULL,
+                callsign TEXT NOT NULL,
+                datetime_utc TEXT NOT NULL,
+                band TEXT NOT NULL,
+                mode TEXT NOT NULL,
+                mode_group TEXT NOT NULL,
+                PRIMARY KEY (service, callsign, datetime_utc, band, mode)
+            )
+            """.trimIndent()
+        )
+        db.execSQL("CREATE TABLE qsl_sync (service TEXT NOT NULL, login TEXT NOT NULL, since TEXT NOT NULL, PRIMARY KEY (service, login))")
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         // Kolejne wersje schematu dodawać jako migracje, nigdy przez kasowanie tabeli z logiem
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE qso ADD COLUMN my_ref TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE qso ADD COLUMN lotw_confirmed INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE qso ADD COLUMN eqsl_confirmed INTEGER NOT NULL DEFAULT 0")
+            createQslTables(db)
+        }
     }
 }
 
@@ -59,10 +98,11 @@ private class LogbookOpenHelper(context: Context) :
  * Dziennik łączności w SQLite. Operacje są blokujące – wywoływać poza wątkiem UI.
  * Przy pierwszym użyciu przenosi stary dziennik z qso_log.json.
  */
-class LogbookRepository private constructor(context: Context) {
+class LogbookRepository internal constructor(context: Context, dbName: String = DB_NAME) {
     private val appContext = context.applicationContext
-    private val helper = LogbookOpenHelper(appContext)
-    @Volatile private var migrated = false
+    private val helper = LogbookOpenHelper(appContext, dbName)
+    // Stary plik JSON przejmuje tylko prawdziwy dziennik, nie baza testowa
+    @Volatile private var migrated = dbName != DB_NAME
 
     // Numer wersji dziennika, zwiększany po każdym zapisie. Ekrany (Logger, DX Cluster, POTA, statystyki)
     // mają osobne ViewModele – dzięki temu każdy wie, że inny dopisał QSO i trzeba odświeżyć listę
@@ -130,6 +170,74 @@ class LogbookRepository private constructor(context: Context) {
             buildSet { while (c.moveToNext()) add(c.getInt(0)) }
         }
 
+    /** Zrobione kraje z pasmami i emisjami – dla alertów o nowym paśmie lub emisji. */
+    fun workedSlots(): Set<WorkedSlot> =
+        db.rawQuery("SELECT DISTINCT dxcc, band, mode FROM qso WHERE dxcc IS NOT NULL", null).use { c ->
+            buildSet { while (c.moveToNext()) add(WorkedSlot(c.getInt(0), c.getString(1), c.getString(2))) }
+        }
+
+    /** Od kiedy pobierać potwierdzenia dla tego konta; null = jeszcze nie pobierano. */
+    fun qslSince(service: QslService, login: String): String? =
+        db.query("qsl_sync", arrayOf("since"), "service = ? AND login = ?", arrayOf(service.name, login.uppercase()), null, null, null)
+            .use { c -> if (c.moveToFirst()) c.getString(0) else null }
+
+    /** Zapisuje potwierdzenia razem z datą kolejnego pobrania – jedno bez drugiego zgubiłoby część z nich. */
+    fun saveConfirmations(service: QslService, login: String, records: List<QslRecord>, since: String?) {
+        val database = db
+        database.beginTransaction()
+        try {
+            for (r in records) {
+                database.insertWithOnConflict("qsl", null, ContentValues().apply {
+                    put("service", service.name)
+                    put("callsign", r.callsign)
+                    put("datetime_utc", r.datetimeUtc)
+                    put("band", r.band)
+                    put("mode", r.mode)
+                    put("mode_group", r.modeGroup)
+                }, SQLiteDatabase.CONFLICT_IGNORE)
+            }
+            if (since != null) {
+                database.insertWithOnConflict("qsl_sync", null, ContentValues().apply {
+                    put("service", service.name)
+                    put("login", login.uppercase())
+                    put("since", since)
+                }, SQLiteDatabase.CONFLICT_REPLACE)
+            }
+            database.setTransactionSuccessful()
+        } finally {
+            database.endTransaction()
+        }
+    }
+
+    /** Oznacza QSO potwierdzone w LoTW i eQSL na podstawie zapisanych potwierdzeń; zwraca liczbę nowych. */
+    fun applyConfirmations(): Map<QslService, Int> {
+        val database = db
+        val result = LinkedHashMap<QslService, Int>()
+        database.beginTransaction()
+        try {
+            for (service in QslService.values()) {
+                val records = database.query("qsl", null, "service = ?", arrayOf(service.name), null, null, null).use { c ->
+                    buildList {
+                        while (c.moveToNext()) add(QslRecord(c.getString(1), c.getString(2), c.getString(3), c.getString(4), c.getString(5)))
+                    }
+                }
+                if (records.isEmpty()) continue
+                val lotw = service == QslService.LOTW
+                val logs = database.query("qso", null, null, null, null, null, null).use { it.toEntries() }
+                val already = logs.filter { if (lotw) it.lotwConfirmed else it.eqslConfirmed }.map { it.id }.toSet()
+                val fresh = QslMatcher.match(logs, records, strictMode = !lotw) - already
+                val values = ContentValues().apply { put(if (lotw) "lotw_confirmed" else "eqsl_confirmed", 1) }
+                for (id in fresh) database.update("qso", values, "id = ?", arrayOf(id))
+                result[service] = fresh.size
+            }
+            database.setTransactionSuccessful()
+        } finally {
+            database.endTransaction()
+        }
+        if (result.values.any { it > 0 }) changed()
+        return result
+    }
+
     fun markUploaded(ids: Collection<String>, service: UploadService) {
         if (ids.isEmpty()) return
         val column = if (service == UploadService.QRZ) "qrz_uploaded" else "eqsl_uploaded"
@@ -172,6 +280,41 @@ class LogbookRepository private constructor(context: Context) {
         }
         if (updated > 0) changed()
         return updated
+    }
+
+    /**
+     * Do wersji 26.12.2 częstotliwość spoza znanych pasm (np. 13 cm, QO-100) dostawała pasmo "20m".
+     * Poprawiamy tylko wpisy, których częstotliwość jednoznacznie wskazuje inne pasmo.
+     */
+    fun repairBands(): Int {
+        val database = db
+        val wrong = database.query("qso", arrayOf("id", "frequency"), "band = '20m' AND frequency <> ''", null, null, null, null).use { c ->
+            buildList {
+                while (c.moveToNext()) {
+                    val band = c.getString(1).replace(',', '.').toDoubleOrNull()?.let { bandForKhz(it) }
+                    if (band != null && band != "20m") add(c.getString(0) to band)
+                }
+            }
+        }
+        if (wrong.isEmpty()) return 0
+        database.beginTransaction()
+        try {
+            // Wysłane z błędnym pasmem wracają do kolejki (użytkownik sam uruchamia wysyłkę)
+            val statement = database.compileStatement(
+                "UPDATE qso SET band = ?, eqsl_uploaded = 0, qrz_uploaded = CASE WHEN qrz_uploaded = 1 THEN 2 ELSE qrz_uploaded END WHERE id = ?"
+            )
+            for ((id, band) in wrong) {
+                statement.clearBindings()
+                statement.bindString(1, band)
+                statement.bindString(2, id)
+                statement.executeUpdateDelete()
+            }
+            database.setTransactionSuccessful()
+        } finally {
+            database.endTransaction()
+        }
+        changed()
+        return wrong.size
     }
 
     private fun isDuplicate(database: SQLiteDatabase, entry: QsoEntry): Boolean =
@@ -221,8 +364,12 @@ class LogbookRepository private constructor(context: Context) {
         if (dxcc != null) put("dxcc", dxcc) else putNull("dxcc")
         put("country", country)
         put("hunted_ref", huntedRef)
-        put("qrz_uploaded", if (qrzUploaded) 1 else 0)
+        // 0 – niewysłane, 1 – wysłane, 2 – wysłane i potem poprawione (do zastąpienia w QRZ)
+        put("qrz_uploaded", if (qrzUploaded) 1 else if (qrzModified) 2 else 0)
         put("eqsl_uploaded", if (eqslUploaded) 1 else 0)
+        put("my_ref", myRef)
+        put("lotw_confirmed", if (lotwConfirmed) 1 else 0)
+        put("eqsl_confirmed", if (eqslConfirmed) 1 else 0)
     }
 
     private fun Cursor.toEntries(): List<QsoEntry> {
@@ -247,8 +394,12 @@ class LogbookRepository private constructor(context: Context) {
                     dxcc = if (isNull(dxccIndex)) null else getInt(dxccIndex),
                     country = str("country"),
                     huntedRef = str("hunted_ref"),
-                    qrzUploaded = getInt(getColumnIndexOrThrow("qrz_uploaded")) != 0,
-                    eqslUploaded = getInt(getColumnIndexOrThrow("eqsl_uploaded")) != 0
+                    qrzUploaded = getInt(getColumnIndexOrThrow("qrz_uploaded")) == 1,
+                    qrzModified = getInt(getColumnIndexOrThrow("qrz_uploaded")) == 2,
+                    eqslUploaded = getInt(getColumnIndexOrThrow("eqsl_uploaded")) != 0,
+                    myRef = str("my_ref"),
+                    lotwConfirmed = getInt(getColumnIndexOrThrow("lotw_confirmed")) != 0,
+                    eqslConfirmed = getInt(getColumnIndexOrThrow("eqsl_confirmed")) != 0
                 )
             )
         }
@@ -257,6 +408,7 @@ class LogbookRepository private constructor(context: Context) {
 
     companion object {
         private const val TAG = "LogbookRepository"
+        private const val DB_NAME = "logbook.db"
         @Volatile private var instance: LogbookRepository? = null
 
         fun get(context: Context): LogbookRepository =

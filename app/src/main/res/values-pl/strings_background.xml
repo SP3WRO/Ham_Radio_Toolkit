@@ -3,8 +3,8 @@
 <resources>
     <string name="ch_sat">Przeloty satelitów</string>
     <string name="ch_sat_desc">Przypomnienie przed przelotem obserwowanego satelity</string>
-    <string name="ch_dx">DX Cluster – nowe kraje</string>
-    <string name="ch_dx_desc">Spoty krajów DXCC, których nie ma jeszcze w logu</string>
+    <string name="ch_dx">Alerty DX</string>
+    <string name="ch_dx_desc">Nowe kraje, pasma i emisje oraz obserwowane znaki</string>
     <string name="ch_space">Pogoda kosmiczna</string>
     <string name="ch_space_desc">Burze geomagnetyczne (Kp), możliwa zorza i propagacja aurora</string>
     <string name="sw_storm_g">" (burza G%1$d)"</string>
@@ -21,8 +21,6 @@
     <string name="ntf_pass_details">AOS %1$s, LOS %2$s, maks. elewacja %3$s°</string>
     <string name="wdg_updated">Aktualizacja %1$s • hamqsl.com</string>
     <string name="wdg_offline">Brak sieci – %1$s</string>
-    <string name="wdg_now">Teraz</string>
-    <string name="wdg_sat_line">%1$s %2$s, maks. %3$s°</string>
     <string name="wdg_no_bands">Brak danych o pasmach</string>
     <string name="wdg_band_line">%1$s: dzień %2$s, noc %3$s</string>
     <string name="wdg_good">dobre</string>
@@ -76,4 +74,18 @@
     <string name="ft8_file_decoded">Plik (%1$s): zdekodowano %2$s</string>
     <string name="ft8_last_slot">Ostatni slot %1$s: %2$s</string>
     <string name="iaru_r1">Region 1 – Europa, Afryka, Bliski Wschód, północna Azja</string>
+    <string name="wdg_refresh">Odśwież</string>
+    <string name="wdg_no_position">Przeloty satelitów: ustaw lokator w aplikacji</string>
+    <string name="wdg_no_passes">Brak przelotów w ciągu 24 h</string>
+    <string name="cb_src_aprs">APRS-IS – pozycja %1$s %2$s</string>
+    <string name="wdg_max_el">maks. %1$s°</string>
+    <string name="ch_contests">Zawody</string>
+    <string name="ch_contests_desc">Przypomnienia przed startem zawodów</string>
+    <string name="dxa_title">Alerty DX (%1$d)</string>
+    <string name="dxa_reason_call">obserwowany znak</string>
+    <string name="dxa_reason_country">nowy kraj</string>
+    <string name="dxa_reason_band">nowe pasmo</string>
+    <string name="dxa_reason_mode">nowa emisja</string>
+    <string name="dxa_none">Żaden z ostatnich spotów (%1$d) nie pasuje do ustawień</string>
+    <string name="dxa_unavailable">Nie udało się sprawdzić spotów. Sprawdź połączenie z internetem.</string>
 </resources>

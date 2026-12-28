@@ -2,7 +2,8 @@ package io.github.sp3wro.hamradiotoolkit.utils
 
 import io.github.sp3wro.hamradiotoolkit.data.model.QsoEntry
 
-data class EntityStats(val dxcc: Int, val name: String, val qsoCount: Int, val bands: Set<String>, val modes: Set<String>)
+data class EntityStats(val dxcc: Int, val name: String, val qsoCount: Int, val bands: Set<String>, val modes: Set<String>,
+    val lotwBands: Set<String> = emptySet(), val eqslBands: Set<String> = emptySet())
 
 data class LogStats(
     val totalQso: Int,
@@ -13,15 +14,18 @@ data class LogStats(
     val dxccPerBand: Map<String, Int>,
     val potaRefs: Set<String>,
     val wwffRefs: Set<String>,
-    val withoutDxcc: Int
+    val withoutDxcc: Int,
+    val lotwQso: Int = 0,
+    val eqslQso: Int = 0,
+    val dxccLotw: Int = 0,
+    val dxccEqsl: Int = 0,
+    val dxccLotwPerBand: Map<String, Int> = emptyMap()
 )
 
 object LogStatistics {
-    val BAND_ORDER = listOf("160m", "80m", "60m", "40m", "30m", "20m", "17m", "15m", "12m", "10m", "6m", "4m", "2m", "70cm", "23cm")
+    val BAND_ORDER = listOf("2190m", "630m", "160m", "80m", "60m", "40m", "30m", "20m", "17m", "15m", "12m", "10m", "6m", "4m", "2m", "1.25m", "70cm", "33cm", "23cm",
+        "13cm", "9cm", "6cm", "3cm", "1.25cm", "6mm", "4mm")
     val MODE_GROUPS = listOf("CW", "PHONE", "DIGI")
-
-    private val WWFF_REF = Regex("^[A-Z0-9]{1,4}FF-\\d{4}$")
-    private val POTA_REF = Regex("^[A-Z0-9]{1,4}-\\d{4,5}$")
 
     // Grupy emisji jak w dyplomach DXCC: CW / fonia / emisje cyfrowe
     fun modeGroup(mode: String): String = when (mode.uppercase()) {
@@ -38,7 +42,9 @@ object LogStatistics {
                 name = qsos.firstOrNull { it.country.isNotBlank() }?.country ?: "DXCC $dxcc",
                 qsoCount = qsos.size,
                 bands = qsos.map { it.band.lowercase() }.toSet(),
-                modes = qsos.map { modeGroup(it.mode) }.toSet()
+                modes = qsos.map { modeGroup(it.mode) }.toSet(),
+                lotwBands = qsos.filter { it.lotwConfirmed }.map { it.band.lowercase() }.toSet(),
+                eqslBands = qsos.filter { it.eqslConfirmed }.map { it.band.lowercase() }.toSet()
             )
         }.sortedBy { it.name }
 
@@ -55,10 +61,14 @@ object LogStatistics {
             entities = entities,
             bandModeCounts = bandMode,
             dxccPerBand = dxccPerBand,
-            // Wzorzec POTA (XX-1234) pasuje też do WWFF (XXFF-1234), więc WWFF wykluczamy jawnie
-            potaRefs = refs.filter { POTA_REF.matches(it) && !WWFF_REF.matches(it) }.toSet(),
-            wwffRefs = refs.filter { WWFF_REF.matches(it) }.toSet(),
-            withoutDxcc = logs.size - withDxcc.size
+            potaRefs = refs.filter { ParkRefs.program(it) == ParkProgram.POTA }.toSet(),
+            wwffRefs = refs.filter { ParkRefs.program(it) == ParkProgram.WWFF }.toSet(),
+            withoutDxcc = logs.size - withDxcc.size,
+            lotwQso = logs.count { it.lotwConfirmed },
+            eqslQso = logs.count { it.eqslConfirmed },
+            dxccLotw = entities.count { it.lotwBands.isNotEmpty() },
+            dxccEqsl = entities.count { it.eqslBands.isNotEmpty() },
+            dxccLotwPerBand = entities.flatMap { it.lotwBands }.groupingBy { it }.eachCount()
         )
     }
 }

@@ -44,4 +44,23 @@
     <string name="coax_loss_percent">Procentní ztráta: %1$s %%</string>
     <string name="coax_power_lost">Výkon ztracený v kabelu (teplo): %1$s W</string>
     <string name="coax_credit">Kalkulačka založená na projektu Coax Calculator\nAutor: SQ3SWF Olgierd</string>
+    <string name="actv_title">Aktivace POTA/WWFF</string>
+    <string name="actv_intro">Zadej objekt, ze kterého vysíláš. Nová QSO dostanou jeho číslo a aplikace spočítá, kolik ještě chybí.</string>
+    <string name="actv_refs">Číslo objektu</string>
+    <string name="actv_refs_hint">POTA a WWFF současně odděl čárkou</string>
+    <string name="actv_call">Značka používaná v terénu</string>
+    <string name="actv_start">Zahájit aktivaci</string>
+    <string name="actv_end">Ukončit aktivaci</string>
+    <string name="actv_find">Najít objekt v okolí</string>
+    <string name="actv_activate">Aktivovat</string>
+    <string name="actv_running">Probíhá aktivace pod značkou %1$s</string>
+    <string name="actv_banner">Aktivace: %1$s</string>
+    <string name="actv_done">Aktivace splněna!</string>
+    <string name="actv_missing">Chybí QSO: %1$d</string>
+    <string name="actv_today">QSO ten den: %1$d, park–park: %2$d</string>
+    <string name="actv_rule_pota">POTA: 10 QSO během jednoho dne UTC. Opakování na stejném pásmu a stejným provozem se nepočítají.</string>
+    <string name="actv_rule_wwff">WWFF: 44 QSO, která lze nasbírat ve více aktivacích. Národní program může mít přísnější pravidla.</string>
+    <string name="actv_history">Aktivace v deníku</string>
+    <string name="actv_history_empty">Zatím žádné aktivace</string>
+    <string name="actv_export">Uložit soubor ADIF z této aktivace</string>
 </resources>

@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.PersonSearch
 import androidx.compose.material.icons.filled.Waves
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.Hiking
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.ImageSearch
@@ -91,6 +92,7 @@ private val toolboxGroups = listOf(
             ToolboxItem(R.string.tool_locator, Icons.Filled.Explore, Screen.Locator.route),
             ToolboxItem(R.string.tool_grayline, Icons.Filled.WbSunny, Screen.GrayLineCalc.route),
             ToolboxItem(R.string.tool_bandplan, Icons.Filled.TableChart, Screen.Bandplan.route),
+            ToolboxItem(R.string.actv_title, Icons.Filled.Hiking, Screen.Activation.createRoute()),
             ToolboxItem(R.string.tool_activations, Icons.Filled.LocationOn, Screen.Activations.route)
         )
     ),

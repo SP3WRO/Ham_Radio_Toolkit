@@ -115,10 +115,16 @@ class CwReceiver {
         if (running) return true
         val minBuffer = AudioRecord.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         if (minBuffer <= 0) return false
-        val record = AudioRecord(
-            MediaRecorder.AudioSource.MIC, sampleRate, AudioFormat.CHANNEL_IN_MONO,
+        fun open(source: Int) = AudioRecord(
+            source, sampleRate, AudioFormat.CHANNEL_IN_MONO,
             AudioFormat.ENCODING_PCM_16BIT, max(minBuffer, sampleRate / 5 * 2)
         )
+        // Bez automatycznej regulacji i odszumiania, które zniekształcają kluczowanie (jak w MicInput)
+        var record = open(MediaRecorder.AudioSource.VOICE_RECOGNITION)
+        if (record.state != AudioRecord.STATE_INITIALIZED) {
+            record.release()
+            record = open(MediaRecorder.AudioSource.MIC)
+        }
         if (record.state != AudioRecord.STATE_INITIALIZED) {
             record.release()
             return false

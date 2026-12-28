@@ -1,5 +1,8 @@
 package io.github.sp3wro.hamradiotoolkit.ui.screens
 
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.Lifecycle
 import io.github.sp3wro.hamradiotoolkit.R
 import androidx.compose.ui.res.stringResource
 import android.Manifest
@@ -70,8 +73,6 @@ private fun roundedPassSite(lat: Double, lon: Double, alt: Double?) = PassSite(
     lon = Math.round(lon * 100) / 100.0,
     alt = Math.round((alt ?: 100.0) / 100.0) * 100.0
 )
-
-private const val TLE_MAX_AGE_MS = 24 * 3600_000L
 
 private class CompassUpdate(
     val key: Pair<String, Long>,
@@ -189,10 +190,14 @@ fun SatelliteScreen(
     val amsatClient = remember { AmsatFrequencyApiClient() }
 
     // Odświeżanie czasu co sekundę
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(1000L)
-            currentTimeMillis = System.currentTimeMillis()
+    // Zegar i kompas działają tylko, gdy ekran jest widoczny
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                currentTimeMillis = System.currentTimeMillis()
+                delay(1000L)
+            }
         }
     }
 
@@ -247,7 +252,7 @@ fun SatelliteScreen(
 
                 // TLE starzeją się powoli – z sieci najwyżej raz na dobę (albo na żądanie)
                 val ageMs = withContext(Dispatchers.IO) { TleStore.ageMs(context) }
-                if (forceTle || stored.isEmpty() || ageMs > TLE_MAX_AGE_MS) {
+                if (forceTle || stored.isEmpty() || ageMs > TleStore.MAX_AGE_MS) {
                     val rawTles = apiClient.fetchAmateurTles()
                     // Zapis dla przypomnień o przelotach i widżetu, które liczą przeloty w tle
                     withContext(Dispatchers.IO) { TleStore.save(context, rawTles) }
@@ -346,64 +351,66 @@ fun SatelliteScreen(
         val ground = GroundStationPosition(site.lat, site.lon, site.alt)
         var trajectoryKey: Pair<String, Long>? = null
 
-        while (true) {
-            val nowMs = System.currentTimeMillis()
-            // Szukamy wybranego satelity lub domyślnie pierwszego przelatującego / najbliższego.
-            // Wybór na podstawie stablePasses, żeby kompas nie skakał między satelitami w trakcie liczenia.
-            val targetSatName = expandedSatellite
-                ?: stablePasses.entries.find { it.value.isPassing(nowMs) }?.key
-                ?: stablePasses.entries.filter { it.value.losTimeMs > nowMs }.minByOrNull { it.value.aosTimeMs }?.key
-                ?: tles.firstOrNull()?.name
-            val satTle = targetSatName?.let { name -> tles.find { it.name == name } }
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                val nowMs = System.currentTimeMillis()
+                // Szukamy wybranego satelity lub domyślnie pierwszego przelatującego / najbliższego.
+                // Wybór na podstawie stablePasses, żeby kompas nie skakał między satelitami w trakcie liczenia.
+                val targetSatName = expandedSatellite
+                    ?: stablePasses.entries.find { it.value.isPassing(nowMs) }?.key
+                    ?: stablePasses.entries.filter { it.value.losTimeMs > nowMs }.minByOrNull { it.value.aosTimeMs }?.key
+                    ?: tles.firstOrNull()?.name
+                val satTle = targetSatName?.let { name -> tles.find { it.name == name } }
 
-            if (satTle == null) {
-                activeCompassSatName = null
-                activeCompassAzimuth = null
-                activeCompassElevation = null
-                activeCompassIsPassing = false
-                activeCompassTrajectory = emptyList()
-            } else {
-                val passInfo = passesCalculated[satTle.name]
-                val previousKey = trajectoryKey
-                val update = withContext(Dispatchers.Default) {
-                    runCatching {
-                        val tle = TLE(arrayOf(satTle.name, satTle.line1, satTle.line2))
-                        val satObj = SatelliteFactory.createSatellite(tle)
-                        val satPos = satObj.getPosition(ground, Date(nowMs))
+                if (satTle == null) {
+                    activeCompassSatName = null
+                    activeCompassAzimuth = null
+                    activeCompassElevation = null
+                    activeCompassIsPassing = false
+                    activeCompassTrajectory = emptyList()
+                } else {
+                    val passInfo = passesCalculated[satTle.name]
+                    val previousKey = trajectoryKey
+                    val update = withContext(Dispatchers.Default) {
+                        runCatching {
+                            val tle = TLE(arrayOf(satTle.name, satTle.line1, satTle.line2))
+                            val satObj = SatelliteFactory.createSatellite(tle)
+                            val satPos = satObj.getPosition(ground, Date(nowMs))
 
-                        // Dokładny czas AOS i LOS dla tego samego przelotu
-                        val (startTime, endTime) = if (passInfo != null && nowMs < passInfo.losTimeMs) {
-                            passInfo.aosTimeMs to passInfo.losTimeMs
-                        } else {
-                            val nextPass = PassPredictor(tle, ground).nextSatPass(Date(nowMs))
-                            (nextPass?.startTime?.time ?: 0L) to (nextPass?.endTime?.time ?: 0L)
-                        }
+                            // Dokładny czas AOS i LOS dla tego samego przelotu
+                            val (startTime, endTime) = if (passInfo != null && nowMs < passInfo.losTimeMs) {
+                                passInfo.aosTimeMs to passInfo.losTimeMs
+                            } else {
+                                val nextPass = PassPredictor(tle, ground).nextSatPass(Date(nowMs))
+                                (nextPass?.startTime?.time ?: 0L) to (nextPass?.endTime?.time ?: 0L)
+                            }
 
-                        val newKey = satTle.name to startTime
-                        val trajectory: List<SkyTrackPoint>? = if (newKey == previousKey) null else buildList<SkyTrackPoint> {
-                            if (startTime > 0L && endTime > startTime) {
-                                val steps = 20
-                                val stepMs = (endTime - startTime) / steps
-                                for (i in 0..steps) {
-                                    val stepPos = satObj.getPosition(ground, Date(startTime + i * stepMs))
-                                    val stepEl = Math.toDegrees(stepPos.elevation)
-                                    if (stepEl >= 0.0) add(SkyTrackPoint(Math.toDegrees(stepPos.azimuth), stepEl))
+                            val newKey = satTle.name to startTime
+                            val trajectory: List<SkyTrackPoint>? = if (newKey == previousKey) null else buildList<SkyTrackPoint> {
+                                if (startTime > 0L && endTime > startTime) {
+                                    val steps = 20
+                                    val stepMs = (endTime - startTime) / steps
+                                    for (i in 0..steps) {
+                                        val stepPos = satObj.getPosition(ground, Date(startTime + i * stepMs))
+                                        val stepEl = Math.toDegrees(stepPos.elevation)
+                                        if (stepEl >= 0.0) add(SkyTrackPoint(Math.toDegrees(stepPos.azimuth), stepEl))
+                                    }
                                 }
                             }
-                        }
-                        CompassUpdate(newKey, Math.toDegrees(satPos.azimuth), Math.toDegrees(satPos.elevation), satPos.isAboveHorizon, trajectory)
-                    }.getOrNull()
+                            CompassUpdate(newKey, Math.toDegrees(satPos.azimuth), Math.toDegrees(satPos.elevation), satPos.isAboveHorizon, trajectory)
+                        }.getOrNull()
+                    }
+                    if (update != null) {
+                        activeCompassSatName = satTle.name
+                        activeCompassAzimuth = update.azimuth
+                        activeCompassElevation = update.elevation
+                        activeCompassIsPassing = update.isPassing
+                        update.trajectory?.let { activeCompassTrajectory = it }
+                        trajectoryKey = update.key
+                    }
                 }
-                if (update != null) {
-                    activeCompassSatName = satTle.name
-                    activeCompassAzimuth = update.azimuth
-                    activeCompassElevation = update.elevation
-                    activeCompassIsPassing = update.isPassing
-                    update.trajectory?.let { activeCompassTrajectory = it }
-                    trajectoryKey = update.key
-                }
+                delay(1000L)
             }
-            delay(1000L)
         }
     }
 

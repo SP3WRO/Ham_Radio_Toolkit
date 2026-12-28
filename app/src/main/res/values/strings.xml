@@ -4,7 +4,6 @@
     <string name="app_name">Ham Radio Toolkit</string>
     <string name="widget_name">Propagation and satellites</string>
     <string name="widget_placeholder_indices">SFI – • A – • K –</string>
-    <string name="widget_loading">Loading…</string>
     <string name="widget_description">Solar indices, HF band conditions and the next pass of a watched satellite</string>
     <string name="common_refresh">Refresh</string>
     <string name="common_settings">Settings</string>

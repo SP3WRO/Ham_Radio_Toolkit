@@ -32,7 +32,8 @@ object ContestSources {
     private const val HOUR_MS = 3_600_000L
     private val mutex = Mutex()
 
-    suspend fun load(context: Context, forceRefresh: Boolean = false): ContestCalendarResult = mutex.withLock {
+    /** [background] – zadanie w tle: z QRZ.RU tylko zapisana kopia, żeby nie obciążać cudzego serwera bez potrzeby. */
+    suspend fun load(context: Context, forceRefresh: Boolean = false, background: Boolean = false): ContestCalendarResult = mutex.withLock {
         withContext(Dispatchers.IO) {
             val dir = File(context.applicationContext.filesDir, "contests").apply { mkdirs() }
             // Pozostałość po dawnym kalendarzu WA7BNM
@@ -50,7 +51,7 @@ object ContestSources {
                 val pk = async { fetch(File(dir, "pkukf.json"), PkUkfCalendar.JSON_URL, forceRefresh, PkUkfCalendar::parse) }
                 val qrz = async {
                     val months = qrzMonths.map { month ->
-                        fetch(qrzFile(dir, month), QrzRuCalendar.icsUrl(month), forceRefresh, QrzRuCalendar::parse)
+                        fetch(qrzFile(dir, month), QrzRuCalendar.icsUrl(month), forceRefresh, QrzRuCalendar::parse, copyOnly = background)
                     }
                     combine(months, previousCopy(qrzPrevious))
                 }
@@ -91,11 +92,11 @@ object ContestSources {
         )
     }
 
-    private fun fetch(file: File, url: String, force: Boolean, parse: (String) -> List<ContestEntry>): Fetched {
+    private fun fetch(file: File, url: String, force: Boolean, parse: (String) -> List<ContestEntry>, copyOnly: Boolean = false): Fetched {
         val now = System.currentTimeMillis()
         val fresh = file.exists() && now - file.lastModified() < MAX_AGE_MS
         var error: String? = null
-        if (!fresh || force) {
+        if (!copyOnly && (!fresh || force)) {
             try {
                 val text = get(url)
                 val parsed = parse(text)

@@ -215,7 +215,7 @@ object Callbook {
 
     private fun aprsGrid(heard: AprsHeardStations.Heard) = StationGrid(
         Maidenhead.fromLatLon(heard.position.lat, heard.position.lon, 6),
-        "APRS-IS – pozycja ${heard.callsign} ${agoSeconds(heard.timeMs / 1000)}"
+        AppStrings.get(R.string.cb_src_aprs, heard.callsign, agoSeconds(heard.timeMs / 1000))
     )
 
     private fun emptyResult(call: String, entity: DxccEntity?, notes: List<String>) = CallbookResult(

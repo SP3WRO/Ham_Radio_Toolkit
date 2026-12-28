@@ -54,9 +54,25 @@ stats_calls	Callsigns	Znaki	Rufzeichen	Značky	Značky	Позывные
 stats_pota_parks	POTA parks	Parki POTA	POTA-Parks	Parky POTA	Parky POTA	Парки POTA
 stats_wwff_refs	WWFF references	Obiekty WWFF	WWFF-Referenzen	Objekty WWFF	Objekty WWFF	Референсы WWFF
 stats_without_dxcc	%1$d QSOs without a country (the DXCC database has not downloaded yet or the prefix is unknown).	%1$d QSO bez przypisanego kraju (baza DXCC jeszcze się nie pobrała albo nieznany prefiks).	%1$d QSOs ohne Land (die DXCC-Datenbank ist noch nicht geladen oder das Präfix ist unbekannt).	%1$d QSO bez přiřazené země (databáze DXCC se ještě nestáhla nebo je prefix neznámý).	%1$d QSO bez priradenej krajiny (databáza DXCC sa ešte nestiahla alebo je prefix neznámy).	QSO без страны: %1$d (база DXCC ещё не загружена или префикс неизвестен).
-stats_worked_note	Statistics show worked countries. The app does not download confirmations (LoTW / eQSL) yet.	Statystyki pokazują kraje zrobione (worked). Potwierdzeń (LoTW / eQSL) aplikacja jeszcze nie pobiera.	Die Statistik zeigt gearbeitete Länder (worked). Bestätigungen (LoTW / eQSL) lädt die App noch nicht.	Statistiky ukazují pracované země (worked). Potvrzení (LoTW / eQSL) aplikace zatím nestahuje.	Štatistiky ukazujú pracované krajiny (worked). Potvrdenia (LoTW / eQSL) aplikácia zatiaľ nesťahuje.	Статистика показывает страны, с которыми проведены связи. Приложение пока не загружает подтверждения (LoTW / eQSL).
 stats_by_band_mode	QSOs by band and mode	QSO według pasm i emisji	QSOs nach Band und Betriebsart	QSO podle pásem a provozů	QSO podľa pásiem a prevádzok	QSO по диапазонам и видам работы
 stats_dxcc_count	DXCC entities (%1$d)	Kraje DXCC (%1$d)	DXCC-Gebiete (%1$d)	Země DXCC (%1$d)	Krajiny DXCC (%1$d)	Территории DXCC (%1$d)
 stats_no_data	No data	Brak danych	Keine Daten	Žádná data	Žiadne údaje	Нет данных
-stats_band	Band	Pasmo	Band	Pásmo	Pásmo	Диапазон
+stats_band	Band	Pasmo	Band	Pásmo	Pásmo	Диап.
 stats_phone	Phone	Fonia	Fonie	Fonie	Fónia	Телефон
+qsl_download	Download confirmations	Pobierz potwierdzenia	Bestätigungen laden	Stáhnout potvrzení	Stiahnuť potvrdenia	Загрузить подтверждения
+qsl_no_credentials	Enter your LoTW or eQSL login in Settings	Uzupełnij login LoTW lub eQSL w Ustawieniach	Trage deinen LoTW- oder eQSL-Login in den Einstellungen ein	Doplň přihlášení LoTW nebo eQSL v Nastavení	Doplň prihlásenie LoTW alebo eQSL v Nastaveniach	Укажите логин LoTW или eQSL в настройках
+qsl_downloading	%1$s: downloading confirmations… The first time may take a few minutes	%1$s: pobieranie potwierdzeń… Za pierwszym razem może to potrwać kilka minut	%1$s: Bestätigungen werden geladen… Beim ersten Mal kann es einige Minuten dauern	%1$s: stahování potvrzení… Poprvé to může trvat několik minut	%1$s: sťahovanie potvrdení… Prvýkrát to môže trvať niekoľko minút	%1$s: загрузка подтверждений… В первый раз это может занять несколько минут
+qsl_result	%1$s: newly confirmed QSOs: %2$d	%1$s: nowo potwierdzone QSO: %2$d	%1$s: neu bestätigte QSOs: %2$d	%1$s: nově potvrzená QSO: %2$d	%1$s: novo potvrdené QSO: %2$d	%1$s: новых подтверждённых QSO: %2$d
+qsl_bad_login	%1$s: wrong login or password	%1$s: zły login lub hasło	%1$s: falscher Login oder falsches Passwort	%1$s: špatné jméno nebo heslo	%1$s: nesprávne meno alebo heslo	%1$s: неверный логин или пароль
+qsl_unexpected	Unexpected response from %1$s. Try again later.	Nieoczekiwana odpowiedź z %1$s. Spróbuj później.	Unerwartete Antwort von %1$s. Versuche es später erneut.	Neočekávaná odpověď od %1$s. Zkus to později.	Neočakávaná odpoveď od %1$s. Skús to neskôr.	Неожиданный ответ от %1$s. Попробуйте позже.
+log_confirmed	Confirmed: %1$s	Potwierdzone: %1$s	Bestätigt: %1$s	Potvrzeno: %1$s	Potvrdené: %1$s	Подтверждено: %1$s
+log_from_ref	from %1$s	z %1$s	aus %1$s	z %1$s	z %1$s	из %1$s
+qso_my_ref	My park (POTA/WWFF)	Mój obiekt (POTA/WWFF)	Mein Park (POTA/WWFF)	Můj objekt (POTA/WWFF)	Môj objekt (POTA/WWFF)	Мой парк (POTA/WWFF)
+stats_dxcc_in	DXCC in %1$s	DXCC w %1$s	DXCC in %1$s	DXCC v %1$s	DXCC v %1$s	DXCC в %1$s
+stats_confirm_hint	Countries worked. To see confirmed ones, choose “Download confirmations” in the Logger menu.	Kraje zrobione. Aby zobaczyć potwierdzone, wybierz „Pobierz potwierdzenia” w menu Loggera.	Gearbeitete Länder. Für bestätigte wähle im Logger-Menü „Bestätigungen laden“.	Pracované země. Potvrzené uvidíš po volbě „Stáhnout potvrzení“ v menu Loggeru.	Pracované krajiny. Potvrdené uvidíš po voľbe „Stiahnuť potvrdenia“ v menu Loggera.	Проведённые страны. Чтобы увидеть подтверждённые, выберите «Загрузить подтверждения» в меню журнала.
+stats_confirm_note	Confirmed QSOs: LoTW %1$d, eQSL %2$d. Of these two, only LoTW counts for the DXCC award.	Potwierdzone QSO: LoTW %1$d, eQSL %2$d. Z tych dwóch do dyplomu DXCC liczy się tylko LoTW.	Bestätigte QSOs: LoTW %1$d, eQSL %2$d. Von beiden zählt nur LoTW für das DXCC-Diplom.	Potvrzená QSO: LoTW %1$d, eQSL %2$d. Z těchto dvou se do diplomu DXCC počítá jen LoTW.	Potvrdené QSO: LoTW %1$d, eQSL %2$d. Z týchto dvoch sa do diplomu DXCC počíta len LoTW.	Подтверждённые QSO: LoTW %1$d, eQSL %2$d. Из них для диплома DXCC учитывается только LoTW.
+stats_confirmed	In LoTW	W LoTW	In LoTW	V LoTW	V LoTW	В LoTW
+stats_unconfirmed	Not in LoTW	Bez LoTW	Nicht in LoTW	Bez LoTW	Bez LoTW	Без LoTW
+stats_phone_short	Phone	Fonia	Fonie	Fonie	Fónia	Тлф
+qso_dx_ref	DX park	Park DX	DX-Park	Park DX	Park DX	Парк DX
+log_open_qrz	Open %1$s on QRZ.com	Otwórz stronę %1$s na QRZ.com	%1$s auf QRZ.com öffnen	Otevřít %1$s na QRZ.com	Otvoriť %1$s na QRZ.com	Открыть %1$s на QRZ.com

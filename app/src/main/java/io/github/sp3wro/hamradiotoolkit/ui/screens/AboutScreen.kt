@@ -110,7 +110,8 @@ private val dataSources = listOf(
     CreditGroup(
         R.string.src_g_log, listOf(
             Credit("QRZ.com Logbook", R.string.src_upload, "https://logbook.qrz.com"),
-            Credit("eQSL.cc", R.string.src_upload, "https://www.eqsl.cc")
+            Credit("eQSL.cc", R.string.src_upload_confirm, "https://www.eqsl.cc"),
+            Credit("ARRL Logbook of The World", R.string.src_confirm, "https://lotw.arrl.org")
         )
     ),
     CreditGroup(

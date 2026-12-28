@@ -36,6 +36,8 @@ class SpaceWeatherWorker(context: Context, params: WorkerParameters) : Coroutine
     override suspend fun doWork(): Result {
         val prefs = UserPreferencesRepository(applicationContext.dataStore)
         if (!prefs.notifySpaceWeather.first()) return Result.success()
+        // W ciszy nocnej nic nie zgłaszamy; ostrzeżenia z ostatnich 12 h przyjdą po jej zakończeniu
+        if (prefs.quietHours.first()?.isNow() == true) return Result.success()
         val threshold = prefs.kpThreshold.first()
         val state = notificationState(applicationContext)
         return try {
@@ -73,47 +75,96 @@ class SpaceWeatherWorker(context: Context, params: WorkerParameters) : Coroutine
     }
 }
 
-/** Co 15 minut: spoty DX Summit z krajów DXCC, których nie ma w logu. */
+/** Co 15 minut: spoty DX Summit pasujące do ustawień alertów (nowy kraj, pasmo, emisja, obserwowane znaki). */
 class DxAlertWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    private class Hit(val reason: DxAlertReason, val dxcc: Int?, val text: String)
+
     override suspend fun doWork(): Result {
         val prefs = UserPreferencesRepository(applicationContext.dataStore)
-        if (!prefs.notifyDxNewCountry.first()) return Result.success()
-        val cty = CtyRepository.get(applicationContext) ?: return Result.retry()
+        val settings = prefs.dxAlerts.first()
+        // "Sprawdź teraz" w ustawieniach: pomija ciszę nocną i pamięć zgłoszonych, zawsze kończy się powiadomieniem
+        val manual = inputData.getBoolean(KEY_MANUAL, false)
+        if (!settings.enabled) return Result.success()
+        if (!manual && prefs.quietHours.first()?.isNow() == true) return Result.success()
+        val cty = CtyRepository.get(applicationContext) ?: return if (manual) unavailable() else Result.retry()
         val logbook = LogbookRepository.get(applicationContext)
-        val worked = withContext(Dispatchers.IO) { logbook.workedDxcc() }
-        // Przy pustym logu każdy kraj byłby "nowy" – to nie ma sensu, czekamy na pierwsze QSO
-        if (worked.isEmpty()) return Result.success()
+        val worked = withContext(Dispatchers.IO) { logbook.workedSlots() }
+        val myContinent = if (settings.nearSpottersOnly) cty.resolve(prefs.userCallsign.first())?.continent else null
 
         return try {
-            val spots = DxClusterApi.create().getSpots(limit = 100)
+            // Przy dużym ruchu (zawody) 100 spotów to mniej niż 15 minut między sprawdzeniami
+            val spots = DxClusterApi.create().getSpots(limit = 300)
             val state = notificationState(applicationContext)
             val now = System.currentTimeMillis()
-            val fresh = mutableListOf<String>()
             val editor = state.edit()
+            // Pamięć zgłoszonych alertów nie rośnie bez końca
+            state.all.filter { (k, v) -> k.startsWith("dx_") && v is Long && now - v > 48 * 3600_000L }.keys.forEach { editor.remove(it) }
+            val hits = mutableListOf<Hit>()
+            val seen = HashSet<String>()
             for (spot in spots) {
-                val entity = cty.resolve(spot.dxCall) ?: continue
-                if (entity.dxcc in worked) continue
+                val entity = cty.resolve(spot.dxCall)
                 val khz = if (spot.frequency < 1000.0) spot.frequency * 1000.0 else spot.frequency
                 val band = bandForKhz(khz) ?: continue
-                // Ten sam kraj na tym samym paśmie zgłaszamy najwyżej raz na 3 godziny
-                val key = "dx_${entity.dxcc}_$band"
-                if (now - state.getLong(key, 0L) < 3 * 3600_000L) continue
+                val mode = DxAlertRules.modeGroup(khz, spot.info)
+                val reason = DxAlertRules.reason(spot.dxCall, entity?.dxcc, band, mode, worked, settings) ?: continue
+                // Spot z innego kontynentu niewiele mówi o tym, czy stację słychać u nas
+                if (myContinent != null && cty.resolve(spot.deCall.substringBefore('-'))?.continent != myContinent) continue
+                val key = DxAlertRules.key(reason, spot.dxCall, entity?.dxcc, band, mode)
+                if (!seen.add(key)) continue
+                if (!manual && now - state.getLong(key, 0L) < settings.repeatHours * 3600_000L) continue
                 editor.putLong(key, now)
-                fresh += "${entity.name}: ${spot.dxCall} ${String.format(java.util.Locale.US, "%.1f", khz)} kHz ($band)"
+                val what = AppStrings.get(
+                    when (reason) {
+                        DxAlertReason.WATCHED_CALL -> R.string.dxa_reason_call
+                        DxAlertReason.NEW_COUNTRY -> R.string.dxa_reason_country
+                        DxAlertReason.NEW_BAND -> R.string.dxa_reason_band
+                        DxAlertReason.NEW_MODE -> R.string.dxa_reason_mode
+                    }
+                )
+                val modeLabel = if (mode == "PHONE") AppStrings.get(R.string.stats_phone) else mode
+                hits += Hit(
+                    reason,
+                    entity?.dxcc,
+                    "${spot.dxCall} ${String.format(java.util.Locale.US, "%.1f", khz)} kHz ($band, $modeLabel) – $what" +
+                        entity?.let { ": ${it.name}" }.orEmpty()
+                )
             }
             editor.apply()
-            if (fresh.isNotEmpty()) {
+            if (hits.isNotEmpty()) {
+                val sorted = hits.sortedBy { it.reason }
+                // Ten sam kraj na kilku pasmach to kilka wierszy, ale jeden nowy kraj
+                val countries = hits.distinctBy { it.dxcc }.size
                 AppNotifications.show(
                     applicationContext, AppNotifications.CHANNEL_DX, 3101,
-                    if (fresh.size == 1) AppStrings.get(R.string.ntf_new_country) else AppStrings.get(R.string.ntf_new_countries, fresh.size),
-                    fresh.take(6).joinToString("\n"),
+                    when {
+                        hits.any { it.reason != DxAlertReason.NEW_COUNTRY } -> AppStrings.get(R.string.dxa_title, hits.size)
+                        countries == 1 -> AppStrings.get(R.string.ntf_new_country)
+                        else -> AppStrings.get(R.string.ntf_new_countries, countries)
+                    },
+                    sorted.take(MAX_LINES).joinToString("\n") { it.text } + if (hits.size > MAX_LINES) "\n…" else "",
                     target = DeepLink.DxCluster
                 )
+            } else if (manual) {
+                notify(AppStrings.get(R.string.dxa_none, spots.size))
             }
             Result.success()
         } catch (e: Exception) {
             Log.w("DxAlertWorker", "DX Summit niedostępny", e)
-            Result.retry()
+            if (manual) unavailable() else Result.retry()
         }
+    }
+
+    private fun unavailable(): Result {
+        notify(AppStrings.get(R.string.dxa_unavailable))
+        return Result.success()
+    }
+
+    private fun notify(text: String) = AppNotifications.show(
+        applicationContext, AppNotifications.CHANNEL_DX, 3101, AppStrings.get(R.string.dxa_section), text, target = DeepLink.DxCluster
+    )
+
+    companion object {
+        const val KEY_MANUAL = "manual"
+        private const val MAX_LINES = 8
     }
 }

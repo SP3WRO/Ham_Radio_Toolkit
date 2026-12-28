@@ -128,12 +128,48 @@ class InternationalTest {
     @Test
     fun geoBoxTilesCoverArea() {
         val box = GeoBox.around(52.4, 16.9, 210.0)
-        val tiles = box.tiles(2.0)
+        val tiles = box.gridTiles(2.0)
         assertTrue(tiles.all { it.north - it.south <= 2.0 + 1e-9 && it.east - it.west <= 2.0 + 1e-9 })
         // Każdy punkt prostokąta leży w jakimś kafelku
         for (lat in listOf(box.south, 52.4, box.north - 1e-6)) for (lon in listOf(box.west, 16.9, box.east - 1e-6)) {
             assertTrue(tiles.any { it.contains(lat, lon) })
         }
+        // Siatka jest stała: po przejechaniu kilku kilometrów to wciąż te same kafelki
+        assertEquals(tiles, GeoBox.around(52.45, 17.0, 210.0).gridTiles(2.0))
+        assertEquals(listOf(GeoBox(0.0, -2.0, 0.0, -2.0)), GeoBox(-0.5, -1.5, -0.5, -1.5).gridTiles(2.0))
+    }
+
+    @Test
+    fun repeatermapUsesDiskCopyForThreeDays() {
+        val dir = java.nio.file.Files.createTempDirectory("rm").toFile()
+        val box = GeoBox.around(52.4, 13.4, 50.0)
+        val hour = 3600_000L
+        val start = System.currentTimeMillis()
+        val calls = mutableListOf<GeoBox>()
+        fun load(now: Long, answer: () -> String) = InternationalRepeaters.repeatermapTiles(dir, box, now) { calls += it; answer() }
+        try {
+            assertEquals(2, load(start) { repeatermapJson }.size)
+            val tiles = calls.size
+            assertEquals(box.gridTiles(2.0).size, tiles)
+            // Przez 3 dni bez sieci, potem jedno nowe pobranie każdego kafelka
+            assertEquals(2, load(start + 71 * hour) { throw AssertionError("niepotrzebne zapytanie") }.size)
+            assertEquals(tiles, calls.size)
+            load(start + 73 * hour) { repeatermapJson }
+            assertEquals(2 * tiles, calls.size)
+            // Brak sieci albo odpowiedź bez listy: zostaje stara kopia
+            assertEquals(2, load(start + 200 * hour) { throw java.io.IOException("brak sieci") }.size)
+            assertEquals(2, load(start + 200 * hour) { "{}" }.size)
+            // Przemienniki spoza obszaru (kafelek jest większy) nie trafiają na listę
+            assertTrue(InternationalRepeaters.repeatermapTiles(dir, GeoBox(53.9, 53.0, 13.9, 13.0), start) { repeatermapJson }.isEmpty())
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun repeatermapReportLink() {
+        assertEquals("https://www.repeatermap.de/new_repeater.php?callsign=DB0LDS&lang=de", InternationalRepeaters.repeatermapReportUrl(" db0lds ", "de"))
+        assertTrue(InternationalRepeaters.repeatermapReportUrl("OE1XUU/P", "pl").endsWith("lang=en"))
     }
 
     @Test

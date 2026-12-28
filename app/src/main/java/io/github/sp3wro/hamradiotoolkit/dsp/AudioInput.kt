@@ -29,7 +29,9 @@ class MicInput(private val chunkMs: Int = 100) {
     @SuppressLint("MissingPermission")
     fun start(onChunk: (samples: FloatArray, count: Int, endTimeMs: Long) -> Unit, onStopped: () -> Unit = {}): Boolean {
         if (running) return true
-        val (record, rate) = open(TARGET_RATE) ?: open(48000) ?: return false
+        // VOICE_RECOGNITION: Android wymaga tu wyłączonej automatycznej regulacji poziomu i odszumiania,
+        // które psują sygnały cyfrowe; zwykły mikrofon tylko, gdy telefon go nie udostępnia
+        val (record, rate) = SOURCES.firstNotNullOfOrNull { open(it, TARGET_RATE) ?: open(it, 48000) } ?: return false
         val decimator = if (rate == TARGET_RATE) null else Decimator(rate / TARGET_RATE, rate)
         record.startRecording()
         running = true
@@ -66,12 +68,12 @@ class MicInput(private val chunkMs: Int = 100) {
     }
 
     @SuppressLint("MissingPermission")
-    private fun open(rate: Int): Pair<AudioRecord, Int>? {
+    private fun open(source: Int, rate: Int): Pair<AudioRecord, Int>? {
         val minBuffer = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         if (minBuffer <= 0) return null
         return try {
             val record = AudioRecord(
-                MediaRecorder.AudioSource.MIC, rate, AudioFormat.CHANNEL_IN_MONO,
+                source, rate, AudioFormat.CHANNEL_IN_MONO,
                 AudioFormat.ENCODING_PCM_16BIT, max(minBuffer, rate / 2 * 2)
             )
             if (record.state == AudioRecord.STATE_INITIALIZED) record to rate else {
@@ -85,6 +87,7 @@ class MicInput(private val chunkMs: Int = 100) {
 
     companion object {
         const val TARGET_RATE = 12000
+        private val SOURCES = listOf(MediaRecorder.AudioSource.VOICE_RECOGNITION, MediaRecorder.AudioSource.MIC)
     }
 }
 

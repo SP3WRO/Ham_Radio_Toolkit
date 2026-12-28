@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.sp3wro.hamradiotoolkit.data.model.SolarData
+import io.github.sp3wro.hamradiotoolkit.background.BackgroundJobs
 import io.github.sp3wro.hamradiotoolkit.background.NoaaStormAlert
 import io.github.sp3wro.hamradiotoolkit.background.SpaceWeather
 import io.github.sp3wro.hamradiotoolkit.data.network.HttpClients
@@ -14,6 +15,7 @@ import okhttp3.Request
 import java.io.IOException
 import io.github.sp3wro.hamradiotoolkit.data.model.TropocastFrame
 import io.github.sp3wro.hamradiotoolkit.data.network.SolarApi
+import io.github.sp3wro.hamradiotoolkit.data.network.SolarStore
 import io.github.sp3wro.hamradiotoolkit.data.network.SolarXmlParser
 import io.github.sp3wro.hamradiotoolkit.data.network.TropocastApi
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +25,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -32,9 +33,6 @@ import java.util.TimeZone
 class PropagationViewModel(application: Application) : AndroidViewModel(application) {
     private val solarApi = SolarApi.create()
     private val tropocastApi = TropocastApi.create()
-
-    // Ostatnie dane z hamqsl.com – bez sieci ekran pokazuje je zamiast pustej strony
-    private val solarCache = File(application.filesDir, "solar_cache.xml")
 
     private val _solarData = MutableStateFlow<SolarData?>(null)
     val solarData: StateFlow<SolarData?> = _solarData.asStateFlow()
@@ -76,8 +74,9 @@ class PropagationViewModel(application: Application) : AndroidViewModel(applicat
     init {
         viewModelScope.launch {
             val cached = withContext(Dispatchers.IO) {
-                runCatching { if (solarCache.exists()) SolarXmlParser.parse(solarCache.readText()) else null }.getOrNull()
+                SolarStore.load(application)?.data
             }
+            // Bez sieci ekran pokazuje ostatnie dane zamiast pustej strony
             if (cached != null && _solarData.value == null) _solarData.value = cached
         }
         fetchSolarData()
@@ -91,8 +90,10 @@ class PropagationViewModel(application: Application) : AndroidViewModel(applicat
             try {
                 val rawXml = solarApi.getSolarDataRaw()
                 val parsedData = SolarXmlParser.parse(rawXml)
+                if (!SolarStore.isUsable(parsedData)) throw IOException("hamqsl.com")
                 _solarData.value = parsedData
-                withContext(Dispatchers.IO) { runCatching { solarCache.writeText(rawXml) } }
+                withContext(Dispatchers.IO) { SolarStore.save(getApplication(), rawXml, parsedData) }
+                BackgroundJobs.refreshWidget(getApplication())
             } catch (e: Exception) {
                 _error.value = if (_solarData.value != null) {
                     getApplication<Application>().localizedString(R.string.prop_offline_cached)

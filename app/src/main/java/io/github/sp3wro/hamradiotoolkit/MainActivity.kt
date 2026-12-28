@@ -18,6 +18,9 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
@@ -37,7 +40,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.github.sp3wro.hamradiotoolkit.ui.navigation.Screen
+import io.github.sp3wro.hamradiotoolkit.ui.screens.ActivationScreen
 import io.github.sp3wro.hamradiotoolkit.ui.screens.ActivationsScreen
+import io.github.sp3wro.hamradiotoolkit.ui.screens.NotificationSettingsScreen
 import io.github.sp3wro.hamradiotoolkit.ui.screens.AprsScreen
 import io.github.sp3wro.hamradiotoolkit.ui.screens.DxClusterScreen
 import io.github.sp3wro.hamradiotoolkit.ui.screens.HomeScreen
@@ -222,7 +227,7 @@ private val toolboxSubRoutes = setOf(
 private val preciseLocationRoutes = setOf(Screen.Home.route, Screen.Aprs.route, Screen.Satellites.route, Screen.Locator.route)
 
 // Ekrany otwierane z Loggera
-private val loggerSubRoutes = setOf(Screen.LogStats.route)
+private val loggerSubRoutes = setOf(Screen.LogStats.route, Screen.Activation.route)
 
 private fun isSubRouteOf(tab: BottomTab, route: String?): Boolean = route != null && when (tab.route) {
     Screen.Toolbox.route -> route in toolboxSubRoutes || route.startsWith("vademecum")
@@ -240,7 +245,7 @@ private fun NavHostController.openTab(tab: BottomTab, currentRoute: String?) {
         popBackStack(Screen.Home.route, inclusive = false)
         return
     }
-    if (currentRoute == Screen.Settings.route) {
+    if (currentRoute == Screen.Settings.route || currentRoute == Screen.NotificationSettings.route) {
         popBackStack(Screen.Home.route, inclusive = false)
     }
     // Jesteśmy w pod-okienku zakładki -> wracamy do jej głównego widoku. Jeśli pod-okienko otwarto
@@ -298,6 +303,8 @@ fun HamRadioToolkitApp(
     var showLocationRationale by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         BackgroundJobs.sync(context.applicationContext, repository)
+        // Także po zmianie języka aplikacji (aktywność startuje wtedy od nowa)
+        BackgroundJobs.refreshWidget(context.applicationContext)
         if (!locationGranted && !repository.locationRationaleShown.first()) showLocationRationale = true
     }
     if (showLocationRationale) {
@@ -407,6 +414,9 @@ fun HamRadioToolkitApp(
                 showHfPropagation = true
                 bottomTabs.first { it.route == Screen.Propagation.route }.let { navController.openTab(it, currentRoute) }
             }
+            DeepLink.Contests -> navController.navigate(Screen.ContestCalendar.route) {
+                popUpTo(Screen.Home.route)
+            }
             DeepLink.DxCluster ->
                 bottomTabs.first { it.route == Screen.DxCluster.route }.let { navController.openTab(it, currentRoute) }
         }
@@ -439,7 +449,10 @@ fun HamRadioToolkitApp(
         NavHost(
             navController = navController,
             startDestination = Screen.Home.route,
-            modifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding())
+            // Pasek zakładek zajął już miejsce paska systemowego – ekrany nie mogą go odliczać drugi raz
+            modifier = Modifier
+                .padding(bottom = innerPadding.calculateBottomPadding())
+                .consumeWindowInsets(WindowInsets.navigationBars)
         ) {
             composable(Screen.Home.route) {
                 HomeScreen(
@@ -471,6 +484,12 @@ fun HamRadioToolkitApp(
                 ActivationsScreen(
                     activePrograms = activePrograms,
                     position = livePosition ?: stationPosition,
+                    onActivate = { ref ->
+                        navController.navigate(Screen.Activation.createRoute(ref)) {
+                            // Lista miejsc i ekran aktywacji prowadzą do siebie nawzajem – bez mnożenia ich na stosie
+                            popUpTo(Screen.Activation.route) { inclusive = true }
+                        }
+                    },
                     onSettingsClick = openSettings
                 )
             }
@@ -487,7 +506,21 @@ fun HamRadioToolkitApp(
                     stationCallsign = callsign,
                     stationPosition = stationPosition,
                     onSettingsClick = openSettings,
-                    onStatsClick = { navController.navigate(Screen.LogStats.route) }
+                    onStatsClick = { navController.navigate(Screen.LogStats.route) },
+                    onActivationClick = { navController.navigate(Screen.Activation.createRoute()) }
+                )
+            }
+            composable(
+                Screen.Activation.route,
+                arguments = listOf(navArgument("ref") { type = NavType.StringType; defaultValue = "" })
+            ) { backStackEntry ->
+                ActivationScreen(
+                    repository = repository,
+                    stationCallsign = callsign,
+                    stationPosition = livePosition ?: stationPosition,
+                    initialRef = backStackEntry.arguments?.getString("ref").orEmpty(),
+                    onFindPlaces = { navController.navigate(Screen.Activations.route) },
+                    onSettingsClick = openSettings
                 )
             }
             composable(Screen.LogStats.route) {
@@ -636,9 +669,17 @@ fun HamRadioToolkitApp(
                     onSettingsClick = openSettings
                 )
             }
+            composable(Screen.NotificationSettings.route) {
+                NotificationSettingsScreen(
+                    repository = repository,
+                    onOpenContests = { navController.navigate(Screen.ContestCalendar.route) },
+                    onBack = { navController.popBackStack() }
+                )
+            }
             composable(Screen.Settings.route) {
                 SettingsScreen(
                     repository = repository,
+                    onOpenNotifications = { navController.navigate(Screen.NotificationSettings.route) },
                     onBack = { navController.popBackStack() }
                 )
             }

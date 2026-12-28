@@ -1,5 +1,6 @@
 package io.github.sp3wro.hamradiotoolkit.ui.screens
 
+import io.github.sp3wro.hamradiotoolkit.ui.KeepScreenOn
 import io.github.sp3wro.hamradiotoolkit.R
 import androidx.compose.ui.res.stringResource
 import android.Manifest
@@ -151,6 +152,7 @@ fun Ft8DecoderScreen(
     val status by receiver.status.collectAsState()
     val busy by receiver.busy.collectAsState()
     val listening = state == Ft8Receiver.State.LISTENING
+    KeepScreenOn(listening)
 
     var onlyCq by remember { mutableStateOf(false) }
     var showFrequencies by remember { mutableStateOf(false) }
@@ -353,6 +355,7 @@ fun RttyDecoderScreen(onSettingsClick: () -> Unit = {}) {
 
     val text by receiver.text.collectAsState()
     val listening by receiver.listening.collectAsState()
+    KeepScreenOn(listening)
     val level by receiver.level.collectAsState()
     val quality by receiver.quality.collectAsState()
     val spectrum by receiver.spectrum.collectAsState()

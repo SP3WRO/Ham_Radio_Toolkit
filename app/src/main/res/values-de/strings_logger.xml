@@ -56,10 +56,26 @@
     <string name="stats_pota_parks">POTA-Parks</string>
     <string name="stats_wwff_refs">WWFF-Referenzen</string>
     <string name="stats_without_dxcc">%1$d QSOs ohne Land (die DXCC-Datenbank ist noch nicht geladen oder das Präfix ist unbekannt).</string>
-    <string name="stats_worked_note">Die Statistik zeigt gearbeitete Länder (worked). Bestätigungen (LoTW / eQSL) lädt die App noch nicht.</string>
     <string name="stats_by_band_mode">QSOs nach Band und Betriebsart</string>
     <string name="stats_dxcc_count">DXCC-Gebiete (%1$d)</string>
     <string name="stats_no_data">Keine Daten</string>
     <string name="stats_band">Band</string>
     <string name="stats_phone">Fonie</string>
+    <string name="qsl_download">Bestätigungen laden</string>
+    <string name="qsl_no_credentials">Trage deinen LoTW- oder eQSL-Login in den Einstellungen ein</string>
+    <string name="qsl_downloading">%1$s: Bestätigungen werden geladen… Beim ersten Mal kann es einige Minuten dauern</string>
+    <string name="qsl_result">%1$s: neu bestätigte QSOs: %2$d</string>
+    <string name="qsl_bad_login">%1$s: falscher Login oder falsches Passwort</string>
+    <string name="qsl_unexpected">Unerwartete Antwort von %1$s. Versuche es später erneut.</string>
+    <string name="log_confirmed">Bestätigt: %1$s</string>
+    <string name="log_from_ref">aus %1$s</string>
+    <string name="qso_my_ref">Mein Park (POTA/WWFF)</string>
+    <string name="stats_dxcc_in">DXCC in %1$s</string>
+    <string name="stats_confirm_hint">Gearbeitete Länder. Für bestätigte wähle im Logger-Menü „Bestätigungen laden“.</string>
+    <string name="stats_confirm_note">Bestätigte QSOs: LoTW %1$d, eQSL %2$d. Von beiden zählt nur LoTW für das DXCC-Diplom.</string>
+    <string name="stats_confirmed">In LoTW</string>
+    <string name="stats_unconfirmed">Nicht in LoTW</string>
+    <string name="stats_phone_short">Fonie</string>
+    <string name="qso_dx_ref">DX-Park</string>
+    <string name="log_open_qrz">%1$s auf QRZ.com öffnen</string>
 </resources>

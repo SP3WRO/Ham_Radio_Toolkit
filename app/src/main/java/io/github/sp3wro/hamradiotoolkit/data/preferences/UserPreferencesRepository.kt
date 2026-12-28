@@ -10,11 +10,15 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import io.github.sp3wro.hamradiotoolkit.background.QuietHours
 import io.github.sp3wro.hamradiotoolkit.data.network.RepeaterSources
 import io.github.sp3wro.hamradiotoolkit.utils.LatLon
 import io.github.sp3wro.hamradiotoolkit.utils.Maidenhead
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 // Utworzenie pojedynczej instancji DataStore dla całej aplikacji (właściwość rozszerzająca Context)
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_settings")
@@ -22,6 +26,29 @@ val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "us
 // Domyślne ustawienia APRS: -5 to SSID telefonu, "/[" to piechur
 const val DEFAULT_APRS_SSID = "-5"
 const val DEFAULT_APRS_ICON = "/["
+
+/** Alerty z DX Clustera; puste [bands] / [modes] = bez ograniczeń. Emisje jako grupy: CW, PHONE, DIGI. */
+data class DxAlertSettings(
+    val newCountry: Boolean = false,
+    val newBand: Boolean = false,
+    val newMode: Boolean = false,
+    val calls: Set<String> = emptySet(),
+    val bands: Set<String> = emptySet(),
+    val modes: Set<String> = emptySet(),
+    val nearSpottersOnly: Boolean = false,
+    val repeatHours: Int = 3
+) {
+    val enabled: Boolean get() = newCountry || newBand || newMode || calls.isNotEmpty()
+}
+
+/** Zawody, o których użytkownik chce dostać przypomnienie (zapisane w całości, żeby działało bez sieci). */
+@Serializable
+data class ContestReminder(val key: String, val name: String, val startMs: Long, val endMs: Long)
+
+/** Trwająca aktywacja: [refs] po przecinku, [callsign] – znak używany w terenie, np. SP3WRO/P. */
+data class ActivationState(val refs: String = "", val callsign: String = "") {
+    val active: Boolean get() = refs.isNotEmpty()
+}
 
 class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
     
@@ -50,6 +77,21 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
     private val lastLonKey = doublePreferencesKey("last_known_lon")
 
     private val notifyDxNewCountryKey = booleanPreferencesKey("notify_dx_new_country")
+    private val dxAlertBandKey = booleanPreferencesKey("dx_alert_new_band")
+    private val dxAlertModeKey = booleanPreferencesKey("dx_alert_new_mode")
+    private val dxAlertCallsKey = stringSetPreferencesKey("dx_alert_calls")
+    private val dxAlertBandsKey = stringSetPreferencesKey("dx_alert_bands")
+    private val dxAlertModesKey = stringSetPreferencesKey("dx_alert_modes")
+    private val dxAlertNearKey = booleanPreferencesKey("dx_alert_near_spotters")
+    private val dxAlertRepeatKey = intPreferencesKey("dx_alert_repeat_hours")
+    private val quietEnabledKey = booleanPreferencesKey("quiet_hours_enabled")
+    private val quietFromKey = intPreferencesKey("quiet_hours_from")
+    private val quietToKey = intPreferencesKey("quiet_hours_to")
+    private val contestRemindersKey = stringPreferencesKey("contest_reminders")
+    private val contestLeadsKey = stringSetPreferencesKey("contest_reminder_leads")
+    private val contestGroupsKey = stringSetPreferencesKey("contest_reminder_groups")
+    private val activationRefsKey = stringPreferencesKey("activation_refs")
+    private val activationCallKey = stringPreferencesKey("activation_callsign")
     private val notifySpaceWeatherKey = booleanPreferencesKey("notify_space_weather")
     private val locationRationaleShownKey = booleanPreferencesKey("location_rationale_shown")
     private val kpThresholdKey = intPreferencesKey("kp_threshold")
@@ -78,7 +120,90 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
         }
     }
 
-    val notifyDxNewCountry: Flow<Boolean> = dataStore.data.map { it[notifyDxNewCountryKey] ?: false }
+    val dxAlerts: Flow<DxAlertSettings> = dataStore.data.map { it.toDxAlerts() }
+
+    private fun Preferences.toDxAlerts() = DxAlertSettings(
+        newCountry = this[notifyDxNewCountryKey] ?: false,
+        newBand = this[dxAlertBandKey] ?: false,
+        newMode = this[dxAlertModeKey] ?: false,
+        calls = this[dxAlertCallsKey] ?: emptySet(),
+        bands = this[dxAlertBandsKey] ?: emptySet(),
+        modes = this[dxAlertModesKey] ?: emptySet(),
+        nearSpottersOnly = this[dxAlertNearKey] ?: false,
+        repeatHours = this[dxAlertRepeatKey] ?: 3
+    )
+
+    suspend fun updateDxAlerts(change: (DxAlertSettings) -> DxAlertSettings) {
+        dataStore.edit {
+            val new = change(it.toDxAlerts())
+            it[notifyDxNewCountryKey] = new.newCountry
+            it[dxAlertBandKey] = new.newBand
+            it[dxAlertModeKey] = new.newMode
+            it[dxAlertCallsKey] = new.calls
+            it[dxAlertBandsKey] = new.bands
+            it[dxAlertModesKey] = new.modes
+            it[dxAlertNearKey] = new.nearSpottersOnly
+            it[dxAlertRepeatKey] = new.repeatHours
+        }
+    }
+
+    /** Cisza nocna dla alertów DX i pogody kosmicznej; null = wyłączona. */
+    val quietHours: Flow<QuietHours?> = dataStore.data.map { p ->
+        if (p[quietEnabledKey] == true) QuietHours(p[quietFromKey] ?: 22, p[quietToKey] ?: 7) else null
+    }
+
+    suspend fun saveQuietHours(hours: QuietHours?) {
+        dataStore.edit {
+            it[quietEnabledKey] = hours != null
+            if (hours != null) {
+                it[quietFromKey] = hours.fromHour
+                it[quietToKey] = hours.toHour
+            }
+        }
+    }
+
+    val contestReminders: Flow<List<ContestReminder>> = dataStore.data.map { it.toContestReminders() }
+
+    private fun Preferences.toContestReminders(): List<ContestReminder> = this[contestRemindersKey]?.let { text ->
+        runCatching { Json { ignoreUnknownKeys = true }.decodeFromString<List<ContestReminder>>(text) }.getOrNull()
+    }.orEmpty()
+
+    suspend fun setContestReminder(reminder: ContestReminder, enabled: Boolean) {
+        dataStore.edit {
+            val now = System.currentTimeMillis()
+            // Przy okazji znikają zawody, które już się skończyły
+            val others = it.toContestReminders().filter { r -> r.key != reminder.key && r.endMs > now }
+            it[contestRemindersKey] = Json.encodeToString(if (enabled) others + reminder else others)
+        }
+    }
+
+    /** Ile minut przed startem przypominać o zawodach (można wybrać kilka). */
+    val contestLeadMinutes: Flow<Set<Int>> = dataStore.data.map { p ->
+        p[contestLeadsKey]?.mapNotNull { it.toIntOrNull() }?.toSet()?.takeIf { it.isNotEmpty() } ?: setOf(60)
+    }
+
+    suspend fun saveContestLeadMinutes(minutes: Set<Int>) {
+        dataStore.edit { it[contestLeadsKey] = minutes.map { m -> m.toString() }.toSet() }
+    }
+
+    /** Rodzaje zawodów z automatycznym przypomnieniem (nazwy ContestGroup). */
+    val contestAutoGroups: Flow<Set<String>> = dataStore.data.map { it[contestGroupsKey] ?: emptySet() }
+
+    suspend fun saveContestAutoGroups(groups: Set<String>) {
+        dataStore.edit { it[contestGroupsKey] = groups }
+    }
+
+    val activation: Flow<ActivationState> = dataStore.data.map {
+        ActivationState(it[activationRefsKey].orEmpty(), it[activationCallKey].orEmpty())
+    }
+
+    suspend fun saveActivation(state: ActivationState) {
+        dataStore.edit {
+            it[activationRefsKey] = state.refs
+            it[activationCallKey] = state.callsign
+        }
+    }
+
     val notifySpaceWeather: Flow<Boolean> = dataStore.data.map { it[notifySpaceWeatherKey] ?: false }
     val kpThreshold: Flow<Int> = dataStore.data.map { it[kpThresholdKey] ?: 5 }
     val satReminderMinutes: Flow<Int> = dataStore.data.map { it[satReminderMinutesKey] ?: 5 }
@@ -133,10 +258,6 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
             it[lastLatKey] = lat
             it[lastLonKey] = lon
         }
-    }
-
-    suspend fun saveNotifyDxNewCountry(enabled: Boolean) {
-        dataStore.edit { it[notifyDxNewCountryKey] = enabled }
     }
 
     suspend fun saveNotifySpaceWeather(enabled: Boolean) {

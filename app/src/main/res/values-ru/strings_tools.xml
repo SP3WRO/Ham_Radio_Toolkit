@@ -44,4 +44,23 @@
     <string name="coax_loss_percent">Потери в процентах: %1$s %%</string>
     <string name="coax_power_lost">Мощность, потерянная в кабеле (тепло): %1$s Вт</string>
     <string name="coax_credit">Калькулятор на основе проекта Coax Calculator\nАвтор: SQ3SWF Olgierd</string>
+    <string name="actv_title">Активация POTA/WWFF</string>
+    <string name="actv_intro">Введите парк, из которого работаете. Новые QSO получат его номер, а приложение посчитает, сколько ещё нужно.</string>
+    <string name="actv_refs">Номер парка</string>
+    <string name="actv_refs_hint">POTA и WWFF одновременно – через запятую</string>
+    <string name="actv_call">Позывной в поле</string>
+    <string name="actv_start">Начать активацию</string>
+    <string name="actv_end">Завершить активацию</string>
+    <string name="actv_find">Найти парк поблизости</string>
+    <string name="actv_activate">Активировать</string>
+    <string name="actv_running">Идёт активация под позывным %1$s</string>
+    <string name="actv_banner">Активация: %1$s</string>
+    <string name="actv_done">Активация засчитана!</string>
+    <string name="actv_missing">Осталось QSO: %1$d</string>
+    <string name="actv_today">QSO за этот день: %1$d, парк–парк: %2$d</string>
+    <string name="actv_rule_pota">POTA: 10 QSO за одни сутки UTC. Повторы на том же диапазоне и тем же видом не считаются.</string>
+    <string name="actv_rule_wwff">WWFF: 44 QSO, которые можно набрать за несколько активаций. В национальной программе правила могут быть строже.</string>
+    <string name="actv_history">Активации в журнале</string>
+    <string name="actv_history_empty">Активаций пока нет</string>
+    <string name="actv_export">Сохранить файл ADIF этой активации</string>
 </resources>

@@ -3,8 +3,8 @@
 <resources>
     <string name="ch_sat">Přelety družic</string>
     <string name="ch_sat_desc">Připomínka před přeletem sledované družice</string>
-    <string name="ch_dx">DX Cluster – nové země</string>
-    <string name="ch_dx_desc">Spoty zemí DXCC, které ještě nemáš v deníku</string>
+    <string name="ch_dx">DX upozornění</string>
+    <string name="ch_dx_desc">Nové země, pásma a druhy provozu a sledované značky</string>
     <string name="ch_space">Kosmické počasí</string>
     <string name="ch_space_desc">Geomagnetické bouře (Kp), možná polární záře a šíření aurora</string>
     <string name="sw_storm_g">" (bouře G%1$d)"</string>
@@ -21,8 +21,6 @@
     <string name="ntf_pass_details">AOS %1$s, LOS %2$s, max. elevace %3$s°</string>
     <string name="wdg_updated">Aktualizace %1$s • hamqsl.com</string>
     <string name="wdg_offline">Bez sítě – %1$s</string>
-    <string name="wdg_now">Teď</string>
-    <string name="wdg_sat_line">%1$s %2$s, max. %3$s°</string>
     <string name="wdg_no_bands">Žádná data o pásmech</string>
     <string name="wdg_band_line">%1$s: den %2$s, noc %3$s</string>
     <string name="wdg_good">dobré</string>
@@ -76,4 +74,18 @@
     <string name="ft8_file_decoded">Soubor (%1$s): dekódováno %2$s</string>
     <string name="ft8_last_slot">Poslední slot %1$s: %2$s</string>
     <string name="iaru_r1">Region 1 – Evropa, Afrika, Blízký východ, severní Asie</string>
+    <string name="wdg_refresh">Obnovit</string>
+    <string name="wdg_no_position">Přelety družic: nastav lokátor v aplikaci</string>
+    <string name="wdg_no_passes">Žádné přelety v příštích 24 h</string>
+    <string name="cb_src_aprs">APRS-IS – poloha %1$s, %2$s</string>
+    <string name="wdg_max_el">max. %1$s°</string>
+    <string name="ch_contests">Závody</string>
+    <string name="ch_contests_desc">Připomínky před začátkem závodu</string>
+    <string name="dxa_title">DX upozornění (%1$d)</string>
+    <string name="dxa_reason_call">sledovaná značka</string>
+    <string name="dxa_reason_country">nová země</string>
+    <string name="dxa_reason_band">nové pásmo</string>
+    <string name="dxa_reason_mode">nový druh provozu</string>
+    <string name="dxa_none">Mezi posledními spoty (%1$d) nic neodpovídá</string>
+    <string name="dxa_unavailable">Spoty se nepodařilo zkontrolovat. Zkontroluj připojení k internetu.</string>
 </resources>

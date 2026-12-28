@@ -4,7 +4,6 @@
     <string name="app_name">Ham Radio Toolkit</string>
     <string name="widget_name">Šíření a družice</string>
     <string name="widget_placeholder_indices">SFI – • A – • K –</string>
-    <string name="widget_loading">Načítání…</string>
     <string name="widget_description">Sluneční indexy, podmínky na KV pásmech a nejbližší přelet sledované družice</string>
     <string name="common_refresh">Obnovit</string>
     <string name="common_settings">Nastavení</string>

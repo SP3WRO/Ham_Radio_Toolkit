@@ -31,7 +31,6 @@
     <string name="aprs_rain_1h">zrážky 1 h %1$s mm</string>
     <string name="aprs_rain_24h">zrážky 24 h %1$s mm</string>
     <string name="aprs_weather">Počasie</string>
-    <string name="rep_title">Prevádzače (%1$d km)</string>
     <string name="rep_only_working">Len funkčné</string>
     <string name="rep_found">Nájdené: %1$d</string>
     <string name="rep_none">V tvojom dosahu nie sú prevádzače zodpovedajúce kritériám.</string>
@@ -46,4 +45,7 @@
     <string name="rep_search_hint">Značka alebo lokalita…</string>
     <string name="rep_search_note">Hľadám v celom stiahnutom zozname, bez obmedzenia vzdialenosti</string>
     <string name="rep_no_match">Žiadny prevádzač nezodpovedá „%1$s“.</string>
+    <string name="aprs_sending">Odosiela sa…</string>
+    <string name="aprs_send_failed">Poloha neodoslaná – žiadne spojenie s APRS-IS</string>
+    <string name="rep_report">Nahlásiť opravu (repeatermap.de)</string>
 </resources>

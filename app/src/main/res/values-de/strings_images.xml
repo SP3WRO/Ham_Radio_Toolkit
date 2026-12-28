@@ -58,4 +58,5 @@
     <string name="sstv_receiving">Empfang: %1$s</string>
     <string name="sstv_mode">Dekodiermodus</string>
     <string name="sstv_auto">Auto (VIS-Erkennung)</string>
+    <string name="dec_stopped">Angehalten</string>
 </resources>

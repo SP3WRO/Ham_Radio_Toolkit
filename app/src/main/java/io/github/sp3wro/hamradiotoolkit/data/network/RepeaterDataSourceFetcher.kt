@@ -129,7 +129,7 @@ class RepeaterDataSourceFetcher(private val client: OkHttpClient = HttpClients.d
                 val box = GeoBox.around(pos.lat, pos.lon, InternationalRepeaters.FETCH_RADIUS_KM)
                 when (source) {
                     RepeaterSources.HEARHAM -> InternationalRepeaters.hearHam(context, box)
-                    RepeaterSources.REPEATERMAP -> InternationalRepeaters.repeatermap(box)
+                    RepeaterSources.REPEATERMAP -> InternationalRepeaters.repeatermap(context, box)
                     else -> fetchWorld(context, box)
                 }
             }
@@ -139,7 +139,7 @@ class RepeaterDataSourceFetcher(private val client: OkHttpClient = HttpClients.d
     // HearHam + repeatermap.de: każde źródło jest mocne w innych krajach; błąd jednego nie blokuje drugiego
     private suspend fun fetchWorld(context: Context, box: GeoBox): List<Repeater> = coroutineScope {
         val hearHam = async { runCatching { InternationalRepeaters.hearHam(context, box) } }
-        val repeatermap = async { runCatching { InternationalRepeaters.repeatermap(box) } }
+        val repeatermap = async { runCatching { InternationalRepeaters.repeatermap(context, box) } }
         val a = hearHam.await()
         val b = repeatermap.await()
         if (a.isFailure && b.isFailure) throw a.exceptionOrNull() ?: Exception(AppStrings.get(R.string.common_no_data))

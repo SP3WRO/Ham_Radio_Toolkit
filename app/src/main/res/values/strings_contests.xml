@@ -38,4 +38,9 @@
     <string name="ct_mode_cw">CW</string>
     <string name="ct_mode_ssb">SSB</string>
     <string name="ct_qrp">QRP</string>
+    <string name="ctr_add">Remind me about this contest</string>
+    <string name="ctr_remove">Turn off the reminder</string>
+    <string name="ctr_added">Reminder set: %1$s before the start</string>
+    <string name="ctr_removed">Reminder turned off</string>
+    <string name="ctr_too_late">The contest starts sooner than the chosen reminder time, so no notification will come</string>
 </resources>

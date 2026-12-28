@@ -1,5 +1,6 @@
 package io.github.sp3wro.hamradiotoolkit.ui.screens
 
+import io.github.sp3wro.hamradiotoolkit.ui.KeepScreenOn
 import io.github.sp3wro.hamradiotoolkit.R
 import androidx.compose.ui.res.stringResource
 import android.Manifest
@@ -200,6 +201,7 @@ fun CwDecoderScreen(onSettingsClick: () -> Unit = {}) {
     val wpm by receiver.wpm.collectAsState()
     val toneHz by receiver.toneHz.collectAsState()
     val listening by receiver.listening.collectAsState()
+    KeepScreenOn(listening)
     var autoTone by remember { mutableStateOf(true) }
 
     fun start() {

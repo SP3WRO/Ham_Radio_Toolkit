@@ -3,6 +3,7 @@ package io.github.sp3wro.hamradiotoolkit.ui.screens
 import io.github.sp3wro.hamradiotoolkit.R
 import androidx.compose.ui.res.stringResource
 import androidx.annotation.StringRes
+import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.provider.CalendarContract
@@ -15,13 +16,21 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.filled.Refresh
+import io.github.sp3wro.hamradiotoolkit.background.AppNotifications
+import io.github.sp3wro.hamradiotoolkit.background.BackgroundJobs
+import io.github.sp3wro.hamradiotoolkit.background.ContestReminders
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -75,6 +84,7 @@ private const val DAY_MS = 86_400_000L
 fun ContestCalendarScreen(countryIso: String? = null, onSettingsClick: () -> Unit = {}) {
     val localKeywords = countryIso?.takeIf { it != "PL" }?.let { COUNTRY_CONTEST_KEYWORDS[it] }
     val context = LocalContext.current
+    val res = LocalResources.current
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -87,6 +97,41 @@ fun ContestCalendarScreen(countryIso: String? = null, onSettingsClick: () -> Uni
     val prefs = remember { UserPreferencesRepository(context.applicationContext.dataStore) }
     val scope = rememberCoroutineScope()
     val showRussianRegional by prefs.contestsShowRussianRegional.collectAsState(initial = false)
+    val reminders by prefs.contestReminders.collectAsState(initial = emptyList())
+    val leads by prefs.contestLeadMinutes.collectAsState(initial = setOf(60))
+    var pendingReminder by remember { mutableStateOf<ContestEntry?>(null) }
+
+    fun isMarked(c: ContestEntry) = reminders.any { it.name == c.name && it.startMs == c.startMs }
+
+    fun setReminder(c: ContestEntry, on: Boolean) {
+        scope.launch {
+            // Ten sam wpis mógł zostać zaznaczony, gdy pochodził z innego źródła (inny klucz)
+            val reminder = reminders.firstOrNull { it.name == c.name && it.startMs == c.startMs } ?: ContestReminders.reminderFor(c)
+            prefs.setContestReminder(reminder, on)
+            BackgroundJobs.sync(context.applicationContext, prefs)
+            BackgroundJobs.refreshContestReminders(context.applicationContext)
+            val text = when {
+                !on -> res.getString(R.string.ctr_removed)
+                leads.none { c.startMs - it * 60_000L > System.currentTimeMillis() } -> res.getString(R.string.ctr_too_late)
+                else -> res.getString(R.string.ctr_added, leads.sorted().joinToString(", ") { ContestReminders.untilText(it * 60_000L) })
+            }
+            Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+        }
+    }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        pendingReminder?.let { if (granted) setReminder(it, true) }
+        pendingReminder = null
+    }
+
+    fun toggleReminder(c: ContestEntry) {
+        val on = !isMarked(c)
+        if (on && !AppNotifications.canNotify(context)) {
+            pendingReminder = c
+            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            setReminder(c, on)
+        }
+    }
     var refreshTick by remember { mutableIntStateOf(0) }
     var loading by remember { mutableStateOf(true) }
     var entries by remember { mutableStateOf<List<ContestEntry>>(emptyList()) }
@@ -184,7 +229,7 @@ fun ContestCalendarScreen(countryIso: String? = null, onSettingsClick: () -> Uni
             if (running.isNotEmpty()) {
                 item(key = "running_header") { SectionHeader(stringResource(R.string.ct_running_now)) }
                 running.forEach { c ->
-                    item(key = "r_${c.key}") { ContestCard(c, now, expanded == c.key, context) { expanded = if (expanded == c.key) null else c.key } }
+                    item(key = "r_${c.key}") { ContestCard(c, now, expanded == c.key, context, isMarked(c), null) { expanded = if (expanded == c.key) null else c.key } }
                 }
             }
 
@@ -195,7 +240,7 @@ fun ContestCalendarScreen(countryIso: String? = null, onSettingsClick: () -> Uni
                     lastMonth = month
                     item(key = "m_$month") { SectionHeader(month) }
                 }
-                item(key = "u_${c.key}") { ContestCard(c, now, expanded == c.key, context) { expanded = if (expanded == c.key) null else c.key } }
+                item(key = "u_${c.key}") { ContestCard(c, now, expanded == c.key, context, isMarked(c), { toggleReminder(c) }) { expanded = if (expanded == c.key) null else c.key } }
             }
 
             if (!loading && visible.isEmpty()) {
@@ -264,7 +309,7 @@ private fun SectionHeader(text: String) {
 }
 
 @Composable
-private fun ContestCard(c: ContestEntry, now: Long, expanded: Boolean, context: Context, onToggle: () -> Unit) {
+private fun ContestCard(c: ContestEntry, now: Long, expanded: Boolean, context: Context, reminded: Boolean, onRemind: (() -> Unit)?, onToggle: () -> Unit) {
     val runningNow = c.isRunning(now)
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -280,6 +325,15 @@ private fun ContestCard(c: ContestEntry, now: Long, expanded: Boolean, context: 
                 if (c.vhf) {
                     Text(stringResource(R.string.ct_vhf), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.tertiary)
                     Spacer(Modifier.width(4.dp))
+                }
+                if (onRemind != null) {
+                    IconButton(onClick = onRemind) {
+                        Icon(
+                            if (reminded) Icons.Filled.NotificationsActive else Icons.Outlined.NotificationsNone,
+                            contentDescription = stringResource(if (reminded) R.string.ctr_remove else R.string.ctr_add),
+                            tint = if (reminded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
                 Icon(if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = stringResource(R.string.common_details))
             }
@@ -298,7 +352,9 @@ else stringResource(R.string.ct_starts_in, durationText(context, c.startMs - now
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             val modes = modesText(c)
             if (modes.isNotBlank() || c.bands.isNotBlank()) {
-                Text(listOf(modes, c.bands).filter { it.isNotBlank() }.joinToString("  •  "), style = MaterialTheme.typography.bodySmall)
+                // Twarda spacja: "6 m" i "144 MHz" nie rozrywają się na końcu wiersza
+                val bands = c.bands.replace(Regex("(?<=\\d) (?=[a-zA-Z])"), "\u00A0")
+                Text(listOf(modes, bands).filter { it.isNotBlank() }.joinToString("  •  "), style = MaterialTheme.typography.bodySmall)
             }
             c.notes.forEach { Text("⚠ $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
 
@@ -359,7 +415,7 @@ else stringResource(R.string.ct_starts_in, durationText(context, c.startMs - now
 private fun modesText(c: ContestEntry): String =
     listOf(ContestMode.CW, ContestMode.SSB, ContestMode.RTTY, ContestMode.DIGI).filter { it in c.modes }.joinToString(" • ") { it.label }
 
-private fun rangeText(startMs: Long, endMs: Long, utc: Boolean): String {
+internal fun rangeText(startMs: Long, endMs: Long, utc: Boolean): String {
     val fmt = SimpleDateFormat("EEE dd.MM HH:mm", UiLocale).apply {
         timeZone = if (utc) TimeZone.getTimeZone("UTC") else TimeZone.getDefault()
     }
