@@ -27,12 +27,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sp3wro.hamradiotoolkit.data.model.ActivationSpot
 import io.github.sp3wro.hamradiotoolkit.utils.LatLon
+import io.github.sp3wro.hamradiotoolkit.utils.ParkRefs
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ActivationsScreen(
     activePrograms: Set<String>,
     position: LatLon? = null,
+    onActivate: (String) -> Unit = {},
     onSettingsClick: () -> Unit = {},
     viewModel: ActivationsViewModel = viewModel()
 ) {
@@ -92,6 +94,7 @@ fun ActivationsScreen(
                     items(spots, key = { it.id }) { spot ->
                         ActivationItem(
                             spot = spot,
+                            onActivate = if (ParkRefs.program(spot.reference) != null) ({ onActivate(spot.reference) }) else null,
                             onClick = {
                                 val uri = Uri.parse("geo:${spot.latitude},${spot.longitude}?q=${spot.latitude},${spot.longitude}(${Uri.encode(spot.name)})")
                                 val mapIntent = Intent(Intent.ACTION_VIEW, uri)
@@ -115,6 +118,7 @@ fun ActivationsScreen(
 @Composable
 fun ActivationItem(
     spot: ActivationSpot,
+    onActivate: (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
     Card(
@@ -147,12 +151,15 @@ fun ActivationItem(
                 )
             }
             
-            Text(
-                text = "${spot.distanceKm} km",
-                fontWeight = FontWeight.SemiBold,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.secondary
-            )
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = "${spot.distanceKm} km",
+                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+                if (onActivate != null) TextButton(onClick = onActivate) { Text(stringResource(R.string.actv_activate)) }
+            }
         }
     }
 }

@@ -4,7 +4,6 @@
     <string name="app_name">Ham Radio Toolkit</string>
     <string name="widget_name">Propagacja i satelity</string>
     <string name="widget_placeholder_indices">SFI – • A – • K –</string>
-    <string name="widget_loading">Ładowanie…</string>
     <string name="widget_description">Wskaźniki słoneczne, warunki na pasmach KF i najbliższy przelot obserwowanego satelity</string>
     <string name="common_refresh">Odśwież</string>
     <string name="common_settings">Ustawienia</string>

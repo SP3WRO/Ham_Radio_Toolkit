@@ -1,5 +1,6 @@
 package io.github.sp3wro.hamradiotoolkit
 
+import io.github.sp3wro.hamradiotoolkit.utils.AprsSymbols
 import io.github.sp3wro.hamradiotoolkit.data.network.AprsClient
 import io.github.sp3wro.hamradiotoolkit.data.network.AprsParser
 import org.junit.Assert.assertEquals
@@ -162,6 +163,17 @@ class AprsParserTest {
         val passcode = AprsParser.passcode("SP3ABC")
         assertEquals(passcode, AprsParser.passcode("sp3abc-7"))
         assert(passcode in 0..0x7fff)
+    }
+
+    @Test
+    fun symbolPicker_offersOnlyValidDistinctCodes() {
+        val all = AprsSymbols.primary + AprsSymbols.secondary
+        assert(all.all(AprsParser::isValidSymbolCode))
+        assert(all.distinct().size == all.size)
+        assert(AprsSymbols.popular.all { it.first in AprsSymbols.primary })
+        // Miejsca bez rysunku, zarezerwowane i wymagające dodatkowych danych
+        listOf("/\"", "/|", "/_", "/\\", "\\1", "\\~").forEach { assert(it !in all) { it } }
+        listOf("/!", "/z", "\\0", "\\9", "\\>", "\\{").forEach { assert(it in all) { it } }
     }
 
     @Test

@@ -71,4 +71,6 @@
     <string name="src_coax">cable loss</string>
     <string name="src_moxon">Moxon antenna formulas</string>
     <string name="src_drm">DSSTV decoder</string>
+    <string name="src_upload_confirm">QSO upload and confirmations</string>
+    <string name="src_confirm">QSO confirmations</string>
 </resources>

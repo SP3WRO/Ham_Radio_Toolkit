@@ -1,8 +1,8 @@
 # key	en	pl	de	cs	sk	ru
 ch_sat	Satellite passes	Przeloty satelitów	Satellitenüberflüge	Přelety družic	Prelety družíc	Пролёты спутников
 ch_sat_desc	Reminder before a pass of a watched satellite	Przypomnienie przed przelotem obserwowanego satelity	Erinnerung vor dem Überflug eines beobachteten Satelliten	Připomínka před přeletem sledované družice	Pripomienka pred preletom sledovanej družice	Напоминание перед пролётом отслеживаемого спутника
-ch_dx	DX Cluster – new countries	DX Cluster – nowe kraje	DX-Cluster – neue Länder	DX Cluster – nové země	DX Cluster – nové krajiny	DX-кластер – новые страны
-ch_dx_desc	Spots of DXCC entities not yet in your log	Spoty krajów DXCC, których nie ma jeszcze w logu	Spots von DXCC-Gebieten, die noch nicht im Log sind	Spoty zemí DXCC, které ještě nemáš v deníku	Spoty krajín DXCC, ktoré ešte nemáš v denníku	Споты территорий DXCC, которых ещё нет в вашем журнале
+ch_dx	DX alerts	Alerty DX	DX-Alarme	DX upozornění	DX upozornenia	DX-оповещения
+ch_dx_desc	New countries, bands and modes, and watched callsigns	Nowe kraje, pasma i emisje oraz obserwowane znaki	Neue Länder, Bänder und Betriebsarten sowie beobachtete Rufzeichen	Nové země, pásma a druhy provozu a sledované značky	Nové krajiny, pásma a druhy prevádzky a sledované značky	Новые страны, диапазоны и виды излучения, а также отслеживаемые позывные
 ch_space	Space weather	Pogoda kosmiczna	Weltraumwetter	Kosmické počasí	Kozmické počasie	Космическая погода
 ch_space_desc	Geomagnetic storms (Kp), possible aurora and auroral propagation	Burze geomagnetyczne (Kp), możliwa zorza i propagacja aurora	Geomagnetische Stürme (Kp), mögliche Polarlichter und Aurora-Ausbreitung	Geomagnetické bouře (Kp), možná polární záře a šíření aurora	Geomagnetické búrky (Kp), možná polárna žiara a šírenie aurora	Геомагнитные бури (Kp), возможные полярные сияния и авроральное прохождение
 sw_storm_g	 (G%1$d storm)	 (burza G%1$d)	 (Sturm G%1$d)	 (bouře G%1$d)	 (búrka G%1$d)	 (буря G%1$d)
@@ -19,8 +19,6 @@ ntf_pass_in	%1$s – pass in %2$d min	%1$s – przelot za %2$d min	%1$s – Übe
 ntf_pass_details	AOS %1$s, LOS %2$s, max. elevation %3$s°	AOS %1$s, LOS %2$s, maks. elewacja %3$s°	AOS %1$s, LOS %2$s, max. Elevation %3$s°	AOS %1$s, LOS %2$s, max. elevace %3$s°	AOS %1$s, LOS %2$s, max. elevácia %3$s°	AOS %1$s, LOS %2$s, макс. возвышение %3$s°
 wdg_updated	Updated %1$s • hamqsl.com	Aktualizacja %1$s • hamqsl.com	Aktualisiert %1$s • hamqsl.com	Aktualizace %1$s • hamqsl.com	Aktualizácia %1$s • hamqsl.com	Обновлено %1$s • hamqsl.com
 wdg_offline	No network – %1$s	Brak sieci – %1$s	Kein Netz – %1$s	Bez sítě – %1$s	Bez siete – %1$s	Нет сети – %1$s
-wdg_now	Now	Teraz	Jetzt	Teď	Teraz	Сейчас
-wdg_sat_line	%1$s %2$s, max. %3$s°	%1$s %2$s, maks. %3$s°	%1$s %2$s, max. %3$s°	%1$s %2$s, max. %3$s°	%1$s %2$s, max. %3$s°	%1$s %2$s, макс. %3$s°
 wdg_no_bands	No band data	Brak danych o pasmach	Keine Banddaten	Žádná data o pásmech	Žiadne údaje o pásmach	Нет данных о диапазонах
 wdg_band_line	%1$s: day %2$s, night %3$s	%1$s: dzień %2$s, noc %3$s	%1$s: Tag %2$s, Nacht %3$s	%1$s: den %2$s, noc %3$s	%1$s: deň %2$s, noc %3$s	%1$s: день %2$s, ночь %3$s
 wdg_good	good	dobre	gut	dobré	dobré	хорошо
@@ -69,3 +67,17 @@ iaru_r3	Region 3 – Asia and the Pacific	Region 3 – Azja i Pacyfik	Region 3 �
 ft8_file_decoded	File (%1$s): decoded %2$s	Plik (%1$s): zdekodowano %2$s	Datei (%1$s): %2$s dekodiert	Soubor (%1$s): dekódováno %2$s	Súbor (%1$s): dekódovaných %2$s	Файл (%1$s): декодировано %2$s
 ft8_last_slot	Last %1$s slot: %2$s	Ostatni slot %1$s: %2$s	Letzter %1$s-Slot: %2$s	Poslední slot %1$s: %2$s	Posledný slot %1$s: %2$s	Последний слот %1$s: %2$s
 iaru_r1	Region 1 – Europe, Africa, Middle East, northern Asia	Region 1 – Europa, Afryka, Bliski Wschód, północna Azja	Region 1 – Europa, Afrika, Naher Osten, Nordasien	Region 1 – Evropa, Afrika, Blízký východ, severní Asie	Región 1 – Európa, Afrika, Blízky východ, severná Ázia	Район 1 – Европа, Африка, Ближний Восток, Северная Азия
+wdg_refresh	Refresh	Odśwież	Aktualisieren	Obnovit	Obnoviť	Обновить
+wdg_no_position	Satellite passes: set your locator in the app	Przeloty satelitów: ustaw lokator w aplikacji	Überflüge: Locator in der App einstellen	Přelety družic: nastav lokátor v aplikaci	Prelety družíc: nastav lokátor v aplikácii	Пролёты спутников: укажите локатор в приложении
+wdg_no_passes	No passes in the next 24 h	Brak przelotów w ciągu 24 h	Keine Überflüge in den nächsten 24 Std.	Žádné přelety v příštích 24 h	Žiadne prelety v najbližších 24 h	Нет пролётов в ближайшие 24 ч
+cb_src_aprs	APRS-IS – position of %1$s, %2$s	APRS-IS – pozycja %1$s %2$s	APRS-IS – Position von %1$s, %2$s	APRS-IS – poloha %1$s, %2$s	APRS-IS – poloha %1$s, %2$s	APRS-IS – позиция %1$s, %2$s
+wdg_max_el	max. %1$s°	maks. %1$s°	max. %1$s°	max. %1$s°	max. %1$s°	макс. %1$s°
+ch_contests	Contests	Zawody	Conteste	Závody	Preteky	Соревнования
+ch_contests_desc	Reminders before a contest starts	Przypomnienia przed startem zawodów	Erinnerungen vor Contestbeginn	Připomínky před začátkem závodu	Pripomienky pred začiatkom pretekov	Напоминания перед началом соревнований
+dxa_title	DX alerts (%1$d)	Alerty DX (%1$d)	DX-Alarme (%1$d)	DX upozornění (%1$d)	DX upozornenia (%1$d)	DX-оповещения (%1$d)
+dxa_reason_call	watched callsign	obserwowany znak	beobachtetes Rufzeichen	sledovaná značka	sledovaná značka	отслеживаемый позывной
+dxa_reason_country	new country	nowy kraj	neues Land	nová země	nová krajina	новая страна
+dxa_reason_band	new band	nowe pasmo	neues Band	nové pásmo	nové pásmo	новый диапазон
+dxa_reason_mode	new mode	nowa emisja	neue Betriebsart	nový druh provozu	nový druh prevádzky	новый вид излучения
+dxa_none	No matches among the last %1$d spots	Żaden z ostatnich spotów (%1$d) nie pasuje do ustawień	Kein Treffer unter den letzten %1$d Spots	Mezi posledními spoty (%1$d) nic neodpovídá	Medzi poslednými spotmi (%1$d) nič nezodpovedá	Среди последних спотов (%1$d) совпадений нет
+dxa_unavailable	Could not check the spots. Check your internet connection.	Nie udało się sprawdzić spotów. Sprawdź połączenie z internetem.	Spots konnten nicht geprüft werden. Prüfe die Internetverbindung.	Spoty se nepodařilo zkontrolovat. Zkontroluj připojení k internetu.	Spoty sa nepodarilo skontrolovať. Skontroluj pripojenie na internet.	Не удалось проверить споты. Проверьте подключение к интернету.

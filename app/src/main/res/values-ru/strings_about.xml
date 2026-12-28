@@ -71,4 +71,6 @@
     <string name="src_coax">потери в кабеле</string>
     <string name="src_moxon">формулы антенны Moxon</string>
     <string name="src_drm">декодер DSSTV</string>
+    <string name="src_upload_confirm">отправка QSO и подтверждения</string>
+    <string name="src_confirm">подтверждения QSO</string>
 </resources>

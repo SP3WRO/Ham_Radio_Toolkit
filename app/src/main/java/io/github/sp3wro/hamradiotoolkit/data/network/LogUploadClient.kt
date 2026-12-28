@@ -26,6 +26,8 @@ class LogUploadClient(private val client: OkHttpClient = HttpClients.default) {
         val body = FormBody.Builder()
             .add("KEY", apiKey)
             .add("ACTION", "INSERT")
+            // QSO poprawione po wysłaniu: bez REPLACE serwis odrzuciłby je jako dubel i została stara wersja
+            .apply { if (qso.qrzModified) add("OPTION", "REPLACE") }
             .add("ADIF", AdifGenerator.record(qso, stationCallsign))
             .build()
         val request = Request.Builder().url("https://logbook.qrz.com/api").post(body).build()

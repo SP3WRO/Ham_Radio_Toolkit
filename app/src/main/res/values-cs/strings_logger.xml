@@ -56,10 +56,26 @@
     <string name="stats_pota_parks">Parky POTA</string>
     <string name="stats_wwff_refs">Objekty WWFF</string>
     <string name="stats_without_dxcc">%1$d QSO bez přiřazené země (databáze DXCC se ještě nestáhla nebo je prefix neznámý).</string>
-    <string name="stats_worked_note">Statistiky ukazují pracované země (worked). Potvrzení (LoTW / eQSL) aplikace zatím nestahuje.</string>
     <string name="stats_by_band_mode">QSO podle pásem a provozů</string>
     <string name="stats_dxcc_count">Země DXCC (%1$d)</string>
     <string name="stats_no_data">Žádná data</string>
     <string name="stats_band">Pásmo</string>
     <string name="stats_phone">Fonie</string>
+    <string name="qsl_download">Stáhnout potvrzení</string>
+    <string name="qsl_no_credentials">Doplň přihlášení LoTW nebo eQSL v Nastavení</string>
+    <string name="qsl_downloading">%1$s: stahování potvrzení… Poprvé to může trvat několik minut</string>
+    <string name="qsl_result">%1$s: nově potvrzená QSO: %2$d</string>
+    <string name="qsl_bad_login">%1$s: špatné jméno nebo heslo</string>
+    <string name="qsl_unexpected">Neočekávaná odpověď od %1$s. Zkus to později.</string>
+    <string name="log_confirmed">Potvrzeno: %1$s</string>
+    <string name="log_from_ref">z %1$s</string>
+    <string name="qso_my_ref">Můj objekt (POTA/WWFF)</string>
+    <string name="stats_dxcc_in">DXCC v %1$s</string>
+    <string name="stats_confirm_hint">Pracované země. Potvrzené uvidíš po volbě „Stáhnout potvrzení“ v menu Loggeru.</string>
+    <string name="stats_confirm_note">Potvrzená QSO: LoTW %1$d, eQSL %2$d. Z těchto dvou se do diplomu DXCC počítá jen LoTW.</string>
+    <string name="stats_confirmed">V LoTW</string>
+    <string name="stats_unconfirmed">Bez LoTW</string>
+    <string name="stats_phone_short">Fonie</string>
+    <string name="qso_dx_ref">Park DX</string>
+    <string name="log_open_qrz">Otevřít %1$s na QRZ.com</string>
 </resources>

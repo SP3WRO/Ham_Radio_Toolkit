@@ -36,11 +36,14 @@ data class ServiceCredentials(
     val qrzcqPassword: String = "",
     val qrzLogbookKey: String = "",
     val eqslUser: String = "",
-    val eqslPassword: String = ""
+    val eqslPassword: String = "",
+    val lotwUser: String = "",
+    val lotwPassword: String = ""
 ) {
     val hasHamQth: Boolean get() = hamQthUser.isNotBlank() && hamQthPassword.isNotBlank()
     val hasQrzcq: Boolean get() = qrzcqUser.isNotBlank() && qrzcqPassword.isNotBlank()
     val hasQrz: Boolean get() = qrzLogbookKey.isNotBlank()
+    val hasLotw: Boolean get() = lotwUser.isNotBlank() && lotwPassword.isNotBlank()
     val hasEqsl: Boolean get() = eqslUser.isNotBlank() && eqslPassword.isNotBlank()
 }
 
@@ -54,6 +57,8 @@ class CredentialsRepository(context: Context) {
     private val qrzLogbookKeyKey = stringPreferencesKey("qrz_logbook_key")
     private val eqslUserKey = stringPreferencesKey("eqsl_user")
     private val eqslPasswordKey = stringPreferencesKey("eqsl_password")
+    private val lotwUserKey = stringPreferencesKey("lotw_user")
+    private val lotwPasswordKey = stringPreferencesKey("lotw_password")
 
     val credentials: Flow<ServiceCredentials> = store.data.map {
         ServiceCredentials(
@@ -63,7 +68,9 @@ class CredentialsRepository(context: Context) {
             qrzcqPassword = it[qrzcqPasswordKey].orEmpty(),
             qrzLogbookKey = it[qrzLogbookKeyKey].orEmpty(),
             eqslUser = it[eqslUserKey].orEmpty(),
-            eqslPassword = it[eqslPasswordKey].orEmpty()
+            eqslPassword = it[eqslPasswordKey].orEmpty(),
+            lotwUser = it[lotwUserKey].orEmpty(),
+            lotwPassword = it[lotwPasswordKey].orEmpty()
         )
     }
 
@@ -78,6 +85,8 @@ class CredentialsRepository(context: Context) {
             it[qrzLogbookKeyKey] = credentials.qrzLogbookKey.trim()
             it[eqslUserKey] = credentials.eqslUser.trim()
             it[eqslPasswordKey] = credentials.eqslPassword
+            it[lotwUserKey] = credentials.lotwUser.trim()
+            it[lotwPasswordKey] = credentials.lotwPassword
         }
     }
 }

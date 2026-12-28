@@ -71,4 +71,6 @@
     <string name="src_coax">útlum kabelů</string>
     <string name="src_moxon">vzorce antény Moxon</string>
     <string name="src_drm">dekodér DSSTV</string>
+    <string name="src_upload_confirm">odesílání spojení a potvrzení</string>
+    <string name="src_confirm">potvrzení spojení</string>
 </resources>

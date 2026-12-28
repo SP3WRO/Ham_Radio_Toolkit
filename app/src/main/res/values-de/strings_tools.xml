@@ -44,4 +44,23 @@
     <string name="coax_loss_percent">Prozentualer Verlust: %1$s %%</string>
     <string name="coax_power_lost">Im Kabel verlorene Leistung (Wärme): %1$s W</string>
     <string name="coax_credit">Rechner basierend auf dem Projekt Coax Calculator\nAutor: SQ3SWF Olgierd</string>
+    <string name="actv_title">POTA/WWFF-Aktivierung</string>
+    <string name="actv_intro">Gib den Park ein, aus dem du funkst. Neue QSOs erhalten seine Nummer, und die App zählt, wie viele noch fehlen.</string>
+    <string name="actv_refs">Parknummer</string>
+    <string name="actv_refs_hint">POTA und WWFF gleichzeitig mit Komma trennen</string>
+    <string name="actv_call">Rufzeichen im Gelände</string>
+    <string name="actv_start">Aktivierung starten</string>
+    <string name="actv_end">Aktivierung beenden</string>
+    <string name="actv_find">Park in der Nähe finden</string>
+    <string name="actv_activate">Aktivieren</string>
+    <string name="actv_running">Aktivierung läuft als %1$s</string>
+    <string name="actv_banner">Aktivierung: %1$s</string>
+    <string name="actv_done">Aktivierung geschafft!</string>
+    <string name="actv_missing">Noch benötigte QSOs: %1$d</string>
+    <string name="actv_today">QSOs an diesem Tag: %1$d, Park-zu-Park: %2$d</string>
+    <string name="actv_rule_pota">POTA: 10 QSOs an einem UTC-Tag. Wiederholungen auf gleichem Band und gleicher Betriebsart zählen nicht.</string>
+    <string name="actv_rule_wwff">WWFF: 44 QSOs, auch über mehrere Aktivierungen. Nationale Programme können strengere Regeln haben.</string>
+    <string name="actv_history">Aktivierungen im Log</string>
+    <string name="actv_history_empty">Noch keine Aktivierungen</string>
+    <string name="actv_export">ADIF-Datei dieser Aktivierung speichern</string>
 </resources>

@@ -1,5 +1,8 @@
 package io.github.sp3wro.hamradiotoolkit.ui.screens
 
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.Lifecycle
 import io.github.sp3wro.hamradiotoolkit.R
 import androidx.compose.ui.res.stringResource
 import android.widget.Toast
@@ -132,11 +135,15 @@ fun DxClusterScreen(
     val modesList = listOf("ALL", "CW", "SSB", "FT8", "DIGI")
 
     // Pętla odświeżania na podstawie ustawień
-    LaunchedEffect(refreshInterval) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(refreshInterval, lifecycleOwner) {
         if (refreshInterval > 0) {
-            while (true) {
-                delay(refreshInterval.minutes)
-                viewModel.fetchSpots()
+            // Tylko gdy aplikacja jest na ekranie – w tle nie zużywamy baterii i transferu
+            lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    delay(refreshInterval.minutes)
+                    viewModel.fetchSpots()
+                }
             }
         }
     }

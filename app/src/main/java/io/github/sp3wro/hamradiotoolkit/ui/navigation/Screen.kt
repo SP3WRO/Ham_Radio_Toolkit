@@ -22,6 +22,10 @@ sealed class Screen(val route: String) {
     }
     object About : Screen("about")
     object Settings : Screen("settings")
+    object NotificationSettings : Screen("settings_notifications")
+    object Activation : Screen("activation?ref={ref}") {
+        fun createRoute(ref: String = "") = "activation?ref=${android.net.Uri.encode(ref)}"
+    }
     object Locator : Screen("locator")
     object LogStats : Screen("log_stats")
     object LiveSpots : Screen("live_spots")

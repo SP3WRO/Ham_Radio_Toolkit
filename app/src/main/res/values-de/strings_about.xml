@@ -71,4 +71,6 @@
     <string name="src_coax">Kabeldämpfung</string>
     <string name="src_moxon">Formeln der Moxon-Antenne</string>
     <string name="src_drm">DSSTV-Decoder</string>
+    <string name="src_upload_confirm">QSO-Upload und Bestätigungen</string>
+    <string name="src_confirm">QSO-Bestätigungen</string>
 </resources>

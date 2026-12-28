@@ -89,10 +89,13 @@ class AprsClient(
                 val table = if (icon.isNotEmpty()) icon[0] else '/'
                 val symbol = if (icon.length > 1) icon[1] else '>'
                 
-                val beacon = "$call>APRS,TCPIP*:=$latStr$table$lonStr$symbol$comment"
-                writer?.print("$beacon\r\n")
-                writer?.flush()
-                true
+                // Znak nowej linii w komentarzu zacząłby następną ramkę
+                val text = comment.replace(Regex("[\\r\\n]+"), " ")
+                val beacon = "$call>APRS,TCPIP*:=$latStr$table$lonStr$symbol$text"
+                val out = writer
+                out?.print("$beacon\r\n")
+                // PrintWriter nie rzuca wyjątków – zerwane połączenie widać tylko w checkError() (robi też flush)
+                out != null && !out.checkError()
             } else {
                 false
             }

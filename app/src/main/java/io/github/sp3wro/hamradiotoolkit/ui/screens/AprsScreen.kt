@@ -54,6 +54,15 @@ fun AprsScreen(
         else -> "$transmitCall-$ssid"
     }
 
+    val beaconResult by viewModel.beaconResult.collectAsState()
+    val sendingBeacon by viewModel.sendingBeacon.collectAsState()
+    LaunchedEffect(beaconResult) {
+        val sent = beaconResult ?: return@LaunchedEffect
+        val text = if (sent) res.getString(R.string.aprs_position_sent, fullCallsign) else res.getString(R.string.aprs_send_failed)
+        Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+        viewModel.consumeBeaconResult()
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -68,13 +77,12 @@ fun AprsScreen(
         floatingActionButton = {
             if (canTransmit) {
                 ExtendedFloatingActionButton(
-                    text = { Text(stringResource(R.string.aprs_send_position)) },
+                    text = { Text(stringResource(if (sendingBeacon) R.string.aprs_sending else R.string.aprs_send_position)) },
                     icon = { Icon(Icons.Filled.CellTower, contentDescription = null) },
                     onClick = {
                         when {
                             position == null -> Toast.makeText(context, res.getString(R.string.aprs_no_gps), Toast.LENGTH_SHORT).show()
-                            viewModel.sendBeacon(callsign, ssid, icon, comment, position) ->
-                                Toast.makeText(context, res.getString(R.string.aprs_position_sent, fullCallsign), Toast.LENGTH_LONG).show()
+                            else -> viewModel.sendBeacon(callsign, ssid, icon, comment, position)
                         }
                     }
                 )

@@ -31,7 +31,6 @@
     <string name="aprs_rain_1h">дождь за 1 ч %1$s мм</string>
     <string name="aprs_rain_24h">дождь за 24 ч %1$s мм</string>
     <string name="aprs_weather">Погода</string>
-    <string name="rep_title">Ретрансляторы (%1$d км)</string>
     <string name="rep_only_working">Только работающие</string>
     <string name="rep_found">Найдено: %1$d</string>
     <string name="rep_none">В вашем радиусе нет ретрансляторов, подходящих под условия.</string>
@@ -46,4 +45,7 @@
     <string name="rep_search_hint">Позывной или место…</string>
     <string name="rep_search_note">Поиск по всему загруженному списку, без ограничения расстояния</string>
     <string name="rep_no_match">Нет ретрансляторов по запросу «%1$s».</string>
+    <string name="aprs_sending">Отправка…</string>
+    <string name="aprs_send_failed">Позиция не отправлена – нет соединения с APRS-IS</string>
+    <string name="rep_report">Сообщить об ошибке (repeatermap.de)</string>
 </resources>

@@ -5,7 +5,9 @@ import io.github.sp3wro.hamradiotoolkit.AppStrings
 import android.content.Context
 import android.util.Log
 import io.github.sp3wro.hamradiotoolkit.data.model.Repeater
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -24,6 +26,8 @@ import okhttp3.Request
 import java.io.File
 import java.io.IOException
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.cos
 import kotlin.math.roundToLong
 
@@ -52,21 +56,14 @@ object RepeaterSources {
 data class GeoBox(val north: Double, val south: Double, val east: Double, val west: Double) {
     fun contains(lat: Double, lon: Double) = lat in south..north && lon in west..east
 
-    /** Podział na kafelki o boku [step] stopni (repeatermap.de zwraca szczegóły tylko dla małych obszarów). */
-    fun tiles(step: Double): List<GeoBox> {
-        val result = ArrayList<GeoBox>()
-        var s = south
-        while (s < north) {
-            val n = minOf(s + step, north)
-            var w = west
-            while (w < east) {
-                val e = minOf(w + step, east)
-                result += GeoBox(n, s, e, w)
-                w = e
-            }
-            s = n
-        }
-        return result
+    /**
+     * Kafelki stałej siatki o boku [step] stopni, które pokrywają obszar (repeatermap.de zwraca szczegóły tylko
+     * dla małych obszarów). Siatka nie zależy od pozycji, więc po przejechaniu kilku kilometrów kopie dalej pasują.
+     */
+    fun gridTiles(step: Double): List<GeoBox> {
+        val rows = floor(south / step).toInt() until ceil(north / step).toInt()
+        val columns = floor(west / step).toInt() until ceil(east / step).toInt()
+        return rows.flatMap { r -> columns.map { c -> GeoBox((r + 1) * step, r * step, (c + 1) * step, c * step) } }
     }
 
     companion object {
@@ -83,11 +80,16 @@ object InternationalRepeaters {
     private const val HEARHAM_URL = "https://hearham.com/api/repeaters/v1"
     private const val HEARHAM_MAX_AGE_MS = 7L * 24 * 3600 * 1000
     private const val REPEATERMAP_URL = "https://www.repeatermap.de/api/v1/map.php"
+    private const val REPEATERMAP_MAX_AGE_MS = 3L * 24 * 3600 * 1000
+    private const val TILE_DELETE_AFTER_MS = 30L * 24 * 3600 * 1000
+    private const val TILE_DEGREES = 2.0
+    private const val TILE_PREFIX = "repeatermap_"
     /** Promień pobierania – maksymalny promień z ustawień, żeby zmiana suwaka nie wymagała nowego pobrania. */
     const val FETCH_RADIUS_KM = 210.0
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
     private val hearHamMutex = Mutex()
+    private val repeatermapMutex = Mutex()
     @Volatile private var hearHamCache: List<Repeater>? = null
 
     // ---------------------------------------------------------------- HearHam
@@ -149,25 +151,59 @@ object InternationalRepeaters {
 
     // ---------------------------------------------------------------- repeatermap.de
 
-    suspend fun repeatermap(box: GeoBox): List<Repeater> = withContext(Dispatchers.IO) {
+    /**
+     * Przemienniki z obszaru [box]. Właściciel prosi o oszczędne korzystanie z serwisu, więc każdy kafelek
+     * ma kopię na dysku ważną 3 dni – także przy ręcznym odświeżaniu. Starsza służy tylko, gdy nie ma sieci.
+     */
+    suspend fun repeatermap(context: Context, box: GeoBox): List<Repeater> = repeatermapMutex.withLock {
+        withContext(Dispatchers.IO) {
+            val dir = cacheDir(context)
+            val now = System.currentTimeMillis()
+            // Kafelki z dawnych podróży nie zostają na zawsze
+            dir.listFiles { f -> f.name.startsWith(TILE_PREFIX) && now - f.lastModified() > TILE_DELETE_AFTER_MS }?.forEach { it.delete() }
+            repeatermapTiles(dir, box, now) { tile ->
+                ensureActive()
+                get(
+                    REPEATERMAP_URL.toHttpUrl().newBuilder()
+                        .addQueryParameter("bounds", "${tile.north},${tile.east},${tile.south},${tile.west}")
+                        .build().toString()
+                )
+            }
+        }
+    }
+
+    internal fun repeatermapTiles(dir: File, box: GeoBox, nowMs: Long, download: (GeoBox) -> String): List<Repeater> {
         val result = ArrayList<Repeater>()
         var failures = 0
-        val tiles = box.tiles(2.0)
+        val tiles = box.gridTiles(TILE_DEGREES)
         for (tile in tiles) {
-            val url = REPEATERMAP_URL.toHttpUrl().newBuilder()
-                .addQueryParameter("bounds", "${tile.north},${tile.east},${tile.south},${tile.west}")
-                .build().toString()
+            val file = File(dir, "$TILE_PREFIX${tile.south.toInt()}_${tile.west.toInt()}.json")
             try {
-                result += parseRepeatermap(get(url))
+                result += readThroughCopy(file, REPEATERMAP_MAX_AGE_MS, nowMs, { download(tile) }, { text ->
+                    // Odpowiedź bez listy (np. po zmianie API) to błąd, a nie pusty obszar – nie zapisujemy jej na 3 dni
+                    if ("locations" !in json.parseToJsonElement(text).jsonObject) {
+                        throw IOException(AppStrings.get(R.string.err_empty_response_from, "repeatermap.de"))
+                    }
+                    parseRepeatermap(text)
+                })
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 failures++
                 Log.w(TAG, "repeatermap.de: kafelek $tile", e)
             }
         }
         if (failures == tiles.size && tiles.isNotEmpty()) throw IOException(AppStrings.get(R.string.err_repeatermap))
-        // Ten sam przemiennik bywa osobnym wpisem dla FM i DMR (i wraca z dwóch kafelków, gdy leży na granicy)
-        merge(result)
+        // Kafelki sięgają poza obszar; ten sam przemiennik bywa też osobnym wpisem dla FM i DMR
+        return merge(result.filter { it.latitude in box.south..box.north && it.longitude in box.west..box.east })
     }
+
+    /** Formularz repeatermap.de do poprawiania danych przemiennika (strona jest po niemiecku i angielsku). */
+    fun repeatermapReportUrl(callsign: String, language: String): String =
+        "https://www.repeatermap.de/new_repeater.php".toHttpUrl().newBuilder()
+            .addQueryParameter("callsign", callsign.trim().uppercase())
+            .addQueryParameter("lang", if (language == "de") "de" else "en")
+            .build().toString()
 
     fun parseRepeatermap(text: String): List<Repeater> {
         val root = json.parseToJsonElement(text).jsonObject

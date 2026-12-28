@@ -14,7 +14,9 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.Hiking
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FileOpen
@@ -33,7 +35,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.sp3wro.hamradiotoolkit.data.model.QsoEntry
+import io.github.sp3wro.hamradiotoolkit.data.preferences.ActivationState
+import io.github.sp3wro.hamradiotoolkit.data.preferences.UserPreferencesRepository
+import io.github.sp3wro.hamradiotoolkit.data.preferences.dataStore
 import io.github.sp3wro.hamradiotoolkit.ui.components.QsoDialog
+import io.github.sp3wro.hamradiotoolkit.utils.Activations
+import io.github.sp3wro.hamradiotoolkit.utils.Callsigns
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import android.net.Uri
 import io.github.sp3wro.hamradiotoolkit.utils.LatLon
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,6 +53,7 @@ fun LoggerScreen(
     stationPosition: LatLon? = null,
     onSettingsClick: () -> Unit = {},
     onStatsClick: () -> Unit = {},
+    onActivationClick: () -> Unit = {},
     viewModel: LoggerViewModel = viewModel()
 ) {
     val logs by viewModel.logs.collectAsState()
@@ -58,6 +69,10 @@ fun LoggerScreen(
 
     val context = LocalContext.current
     val res = LocalResources.current
+    val prefs = remember { UserPreferencesRepository(context.applicationContext.dataStore) }
+    val activation by prefs.activation.collectAsState(initial = ActivationState())
+    val today = rememberUtcDate()
+    val current = remember(logs, activation.refs, today) { Activations.current(logs, activation.refs, today) }
 
     LaunchedEffect(message) {
         message?.let {
@@ -118,6 +133,23 @@ fun LoggerScreen(
                         }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             DropdownMenuItem(
+                                text = { Text(stringResource(R.string.qsl_download)) },
+                                leadingIcon = { Icon(Icons.Filled.CloudDownload, contentDescription = null) },
+                                enabled = busyMessage == null,
+                                onClick = {
+                                    menuOpen = false
+                                    viewModel.downloadConfirmations()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.actv_title)) },
+                                leadingIcon = { Icon(Icons.Filled.Hiking, contentDescription = null) },
+                                onClick = {
+                                    menuOpen = false
+                                    onActivationClick()
+                                }
+                            )
+                            DropdownMenuItem(
                                 text = { Text(stringResource(R.string.log_import_adif)) },
                                 leadingIcon = { Icon(Icons.Filled.FileOpen, contentDescription = null) },
                                 enabled = busyMessage == null,
@@ -166,6 +198,16 @@ fun LoggerScreen(
             busyMessage?.let {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+            }
+            // Trwająca aktywacja: licznik zawsze pod ręką i przypomnienie, żeby ją zakończyć
+            if (current.isNotEmpty()) {
+                Surface(color = MaterialTheme.colorScheme.secondaryContainer, onClick = onActivationClick, modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        stringResource(R.string.actv_banner, current.joinToString("  •  ") { "${it.ref} ${it.progress}/${it.program.requiredQso}" }),
+                        style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                    )
+                }
             }
             if (searchOpen) {
                 OutlinedTextField(
@@ -271,6 +313,7 @@ fun QsoItem(
     onClick: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val context = LocalContext.current
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -285,9 +328,10 @@ fun QsoItem(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Row(
+                // Przy długim znaku plakietki przechodzą do nowego wiersza, zamiast łamać się w środku
+                FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    itemVerticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = qso.callsign,
@@ -296,14 +340,20 @@ fun QsoItem(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Badge { Text(qso.mode) }
-                    Badge { Text("${qso.frequency} kHz (${qso.band})") }
+                    val where = listOfNotNull(
+                        qso.frequency.takeIf { it.isNotBlank() }?.let { "$it kHz" }, qso.band.takeIf { it.isNotBlank() }
+                    )
+                    if (where.isNotEmpty()) Badge { Text(where.joinToString(" • "), maxLines = 1) }
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(text = qso.datetimeUtc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(text = "RST: ${qso.rstSent}/${qso.rstRcvd}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                val details = listOf(qso.name, qso.country, qso.gridSquare, qso.huntedRef).filter { it.isNotBlank() }
+                val details = listOf(
+                    qso.name, qso.country, qso.gridSquare, qso.huntedRef,
+                    if (qso.myRef.isBlank()) "" else stringResource(R.string.log_from_ref, qso.myRef.replace(",", ", "))
+                ).filter { it.isNotBlank() }
                 if (details.isNotEmpty()) {
                     Text(text = details.joinToString(" • "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -319,14 +369,37 @@ fun QsoItem(
                         color = MaterialTheme.colorScheme.tertiary
                     )
                 }
+                if (qso.lotwConfirmed || qso.eqslConfirmed) {
+                    Text(
+                        text = stringResource(
+                            R.string.log_confirmed,
+                            listOfNotNull("LoTW".takeIf { qso.lotwConfirmed }, "eQSL".takeIf { qso.eqslConfirmed }).joinToString(", ")
+                        ),
+                        style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
 
-            IconButton(onClick = onDelete) {
-                Icon(
-                    Icons.Filled.Delete,
-                    contentDescription = stringResource(R.string.common_delete),
-                    tint = MaterialTheme.colorScheme.error
-                )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                // Strona korespondenta na QRZ.com; /P, DL/ itp. pomijamy, bo konto jest pod znakiem podstawowym
+                val base = Callsigns.baseCall(qso.callsign)
+                if (base.isNotEmpty()) {
+                    val description = stringResource(R.string.log_open_qrz, base)
+                    TextButton(
+                        onClick = { openUrl(context, "https://www.qrz.com/db/${Uri.encode(base)}") },
+                        // Szerokość kosza: szerszy przycisk zabierał miejsce plakietkom z częstotliwością
+                        contentPadding = PaddingValues(0.dp),
+                        modifier = Modifier.width(48.dp).semantics { contentDescription = description }
+                    ) { Text("QRZ", maxLines = 1, softWrap = false) }
+                }
+                IconButton(onClick = onDelete) {
+                    Icon(
+                        Icons.Filled.Delete,
+                        contentDescription = stringResource(R.string.common_delete),
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                }
             }
         }
     }

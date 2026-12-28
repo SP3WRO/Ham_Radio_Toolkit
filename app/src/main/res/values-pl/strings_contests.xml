@@ -40,4 +40,9 @@
     <string name="ct_mode_cw">CW</string>
     <string name="ct_mode_ssb">SSB</string>
     <string name="ct_qrp">QRP</string>
+    <string name="ctr_add">Przypomnij o tych zawodach</string>
+    <string name="ctr_remove">Wyłącz przypomnienie</string>
+    <string name="ctr_added">Przypomnienie włączone: %1$s przed startem</string>
+    <string name="ctr_removed">Przypomnienie wyłączone</string>
+    <string name="ctr_too_late">Start jest bliżej niż wybrany czas przypomnienia, więc powiadomienie nie przyjdzie</string>
 </resources>

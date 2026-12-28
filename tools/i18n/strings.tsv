@@ -3,7 +3,6 @@ app_name	Ham Radio Toolkit	Ham Radio Toolkit	Ham Radio Toolkit	Ham Radio Toolkit
 # --- widżet
 widget_name	Propagation and satellites	Propagacja i satelity	Ausbreitung und Satelliten	Šíření a družice	Šírenie a družice	Прохождение и спутники
 widget_placeholder_indices	SFI – • A – • K –	SFI – • A – • K –	SFI – • A – • K –	SFI – • A – • K –	SFI – • A – • K –	SFI – • A – • K –
-widget_loading	Loading…	Ładowanie…	Wird geladen…	Načítání…	Načítava sa…	Загрузка…
 widget_description	Solar indices, HF band conditions and the next pass of a watched satellite	Wskaźniki słoneczne, warunki na pasmach KF i najbliższy przelot obserwowanego satelity	Sonnenindizes, KW-Bandbedingungen und der nächste Überflug eines beobachteten Satelliten	Sluneční indexy, podmínky na KV pásmech a nejbližší přelet sledované družice	Slnečné indexy, podmienky na KV pásmach a najbližší prelet sledovanej družice	Солнечные индексы, состояние КВ-диапазонов и следующий пролёт отслеживаемого спутника
 # --- wspólne akcje
 common_refresh	Refresh	Odśwież	Aktualisieren	Obnovit	Obnoviť	Обновить

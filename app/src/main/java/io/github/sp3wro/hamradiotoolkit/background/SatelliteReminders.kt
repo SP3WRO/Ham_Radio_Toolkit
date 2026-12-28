@@ -12,6 +12,7 @@ import android.os.Build
 import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import io.github.sp3wro.hamradiotoolkit.data.network.SatelliteApiClient
 import io.github.sp3wro.hamradiotoolkit.data.network.SatelliteTle
 import io.github.sp3wro.hamradiotoolkit.data.network.parseTleData
 import io.github.sp3wro.hamradiotoolkit.data.preferences.UserPreferencesRepository
@@ -20,10 +21,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import uk.me.g4dpz.satellite.GroundStationPosition
 import uk.me.g4dpz.satellite.PassPredictor
 import uk.me.g4dpz.satellite.TLE
 import java.io.File
+import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -41,6 +44,22 @@ object TleStore {
 
     fun load(context: Context): List<SatelliteTle> =
         file(context).takeIf { it.exists() }?.let { parseTleData(it.readText()) } ?: emptyList()
+
+    /**
+     * Pobiera nowe TLE, gdy zapisane mają ponad dobę. Bez tego przypomnienia i widżet liczyły przeloty
+     * z danych sprzed ostatniego otwarcia ekranu Satelity. Bez sieci zostają dotychczasowe.
+     */
+    suspend fun refreshIfStale(context: Context) {
+        if (ageMs(context) < MAX_AGE_MS) return
+        try {
+            val raw = SatelliteApiClient().fetchAmateurTles()
+            withContext(Dispatchers.IO) { save(context, raw) }
+        } catch (e: IOException) {
+            Log.w("TleStore", "Nie udało się odświeżyć TLE – używam zapisanych", e)
+        }
+    }
+
+    const val MAX_AGE_MS = 24 * 3600_000L
 
     /** Wiek zapisanych TLE w ms (Long.MAX_VALUE, gdy ich brak). */
     fun ageMs(context: Context): Long =
@@ -81,6 +100,7 @@ class SatellitePassWorker(context: Context, params: WorkerParameters) : Coroutin
 
         val site = GroundStationPosition(station.lat, station.lon, 100.0)
         val now = System.currentTimeMillis()
+        TleStore.refreshIfStale(applicationContext)
         val tles = TleStore.load(applicationContext).filter { it.name in watched }
         for (sat in tles) {
             for (pass in SatellitePasses.upcoming(sat, site, now, now + 6 * 3600_000L, minElevation)) {
@@ -89,6 +109,25 @@ class SatellitePassWorker(context: Context, params: WorkerParameters) : Coroutin
             }
         }
         return Result.success()
+    }
+}
+
+internal fun setReminderAlarm(context: Context, triggerAtMs: Long, pending: PendingIntent) {
+    val alarms = context.getSystemService(AlarmManager::class.java)
+    // Dokładny alarm tylko za zgodą użytkownika (Android 12+); bez niej system może go opóźnić o kilka minut
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()) {
+        alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMs, pending)
+    } else {
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMs, pending)
+    }
+}
+
+/** Restart telefonu i aktualizacja aplikacji kasują zaplanowane alarmy – liczymy je od razu na nowo. */
+class RescheduleReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+        BackgroundJobs.refreshSatelliteReminders(context)
+        BackgroundJobs.refreshContestReminders(context)
     }
 }
 
@@ -138,14 +177,7 @@ class SatellitePassReceiver : BroadcastReceiver() {
                 context, requestCode(pass.satellite, pass.aosMs), intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            val alarms = context.getSystemService(AlarmManager::class.java)
-            // Dokładny alarm tylko za zgodą użytkownika (Android 12+); bez niej system może go opóźnić o kilka minut
-            val exactAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
-            if (exactAllowed) {
-                alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMs, pending)
-            } else {
-                alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMs, pending)
-            }
+            setReminderAlarm(context, triggerAtMs, pending)
         }
     }
 }

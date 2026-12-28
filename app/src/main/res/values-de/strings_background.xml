@@ -3,8 +3,8 @@
 <resources>
     <string name="ch_sat">Satellitenüberflüge</string>
     <string name="ch_sat_desc">Erinnerung vor dem Überflug eines beobachteten Satelliten</string>
-    <string name="ch_dx">DX-Cluster – neue Länder</string>
-    <string name="ch_dx_desc">Spots von DXCC-Gebieten, die noch nicht im Log sind</string>
+    <string name="ch_dx">DX-Alarme</string>
+    <string name="ch_dx_desc">Neue Länder, Bänder und Betriebsarten sowie beobachtete Rufzeichen</string>
     <string name="ch_space">Weltraumwetter</string>
     <string name="ch_space_desc">Geomagnetische Stürme (Kp), mögliche Polarlichter und Aurora-Ausbreitung</string>
     <string name="sw_storm_g">" (Sturm G%1$d)"</string>
@@ -21,8 +21,6 @@
     <string name="ntf_pass_details">AOS %1$s, LOS %2$s, max. Elevation %3$s°</string>
     <string name="wdg_updated">Aktualisiert %1$s • hamqsl.com</string>
     <string name="wdg_offline">Kein Netz – %1$s</string>
-    <string name="wdg_now">Jetzt</string>
-    <string name="wdg_sat_line">%1$s %2$s, max. %3$s°</string>
     <string name="wdg_no_bands">Keine Banddaten</string>
     <string name="wdg_band_line">%1$s: Tag %2$s, Nacht %3$s</string>
     <string name="wdg_good">gut</string>
@@ -74,4 +72,18 @@
     <string name="ft8_file_decoded">Datei (%1$s): %2$s dekodiert</string>
     <string name="ft8_last_slot">Letzter %1$s-Slot: %2$s</string>
     <string name="iaru_r1">Region 1 – Europa, Afrika, Naher Osten, Nordasien</string>
+    <string name="wdg_refresh">Aktualisieren</string>
+    <string name="wdg_no_position">Überflüge: Locator in der App einstellen</string>
+    <string name="wdg_no_passes">Keine Überflüge in den nächsten 24 Std.</string>
+    <string name="cb_src_aprs">APRS-IS – Position von %1$s, %2$s</string>
+    <string name="wdg_max_el">max. %1$s°</string>
+    <string name="ch_contests">Conteste</string>
+    <string name="ch_contests_desc">Erinnerungen vor Contestbeginn</string>
+    <string name="dxa_title">DX-Alarme (%1$d)</string>
+    <string name="dxa_reason_call">beobachtetes Rufzeichen</string>
+    <string name="dxa_reason_country">neues Land</string>
+    <string name="dxa_reason_band">neues Band</string>
+    <string name="dxa_reason_mode">neue Betriebsart</string>
+    <string name="dxa_none">Kein Treffer unter den letzten %1$d Spots</string>
+    <string name="dxa_unavailable">Spots konnten nicht geprüft werden. Prüfe die Internetverbindung.</string>
 </resources>

@@ -40,4 +40,9 @@
     <string name="ct_mode_cw">CW</string>
     <string name="ct_mode_ssb">SSB</string>
     <string name="ct_qrp">QRP</string>
+    <string name="ctr_add">Připomenout tento závod</string>
+    <string name="ctr_remove">Vypnout připomínku</string>
+    <string name="ctr_added">Připomínka zapnuta: %1$s před začátkem</string>
+    <string name="ctr_removed">Připomínka vypnuta</string>
+    <string name="ctr_too_late">Závod začíná dříve, než je zvolený čas připomínky, oznámení tedy nepřijde</string>
 </resources>

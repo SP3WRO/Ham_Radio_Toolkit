@@ -8,6 +8,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import androidx.work.workDataOf
 import io.github.sp3wro.hamradiotoolkit.data.preferences.UserPreferencesRepository
 import io.github.sp3wro.hamradiotoolkit.widget.WidgetUpdateWorker
 import kotlinx.coroutines.flow.first
@@ -19,6 +20,7 @@ object BackgroundJobs {
     private const val DX_ALERTS = "dx_alerts"
     private const val SAT_PASSES = "satellite_passes"
     private const val SAT_PASSES_NOW = "satellite_passes_now"
+    private const val CONTESTS = "contest_reminders"
     private const val METEOR_SHOWERS = "meteor_showers"
     const val WIDGET = "widget_update"
 
@@ -37,7 +39,7 @@ object BackgroundJobs {
             wm.cancelUniqueWork(SPACE_WEATHER)
         }
 
-        if (prefs.notifyDxNewCountry.first()) {
+        if (prefs.dxAlerts.first().enabled) {
             wm.enqueueUniquePeriodicWork(
                 DX_ALERTS, ExistingPeriodicWorkPolicy.KEEP,
                 PeriodicWorkRequestBuilder<DxAlertWorker>(15, TimeUnit.MINUTES).setConstraints(online).build()
@@ -55,6 +57,15 @@ object BackgroundJobs {
             wm.cancelUniqueWork(SAT_PASSES)
         }
 
+        if (prefs.contestReminders.first().isNotEmpty() || prefs.contestAutoGroups.first().isNotEmpty()) {
+            wm.enqueueUniquePeriodicWork(
+                CONTESTS, ExistingPeriodicWorkPolicy.KEEP,
+                PeriodicWorkRequestBuilder<ContestReminderWorker>(12, TimeUnit.HOURS).build()
+            )
+        } else {
+            wm.cancelUniqueWork(CONTESTS)
+        }
+
         // Roje meteorów liczone lokalnie (bez sieci) – co 3 godziny wystarczy z zapasem
         if (prefs.followedMeteorShowers.first().isNotEmpty()) {
             wm.enqueueUniquePeriodicWork(
@@ -68,8 +79,24 @@ object BackgroundJobs {
 
     /** Natychmiastowe przeliczenie przypomnień – po zmianie listy obserwowanych satelitów. */
     fun refreshSatelliteReminders(context: Context) {
+        refreshWidget(context)
         WorkManager.getInstance(context).enqueueUniqueWork(
             SAT_PASSES_NOW, ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<SatellitePassWorker>().build()
+        )
+    }
+
+    /** Natychmiastowe zaplanowanie przypomnień o zawodach – po zaznaczeniu dzwonka albo zmianie ustawień. */
+    fun refreshContestReminders(context: Context) {
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            "${CONTESTS}_now", ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<ContestReminderWorker>().build()
+        )
+    }
+
+    /** "Sprawdź teraz": jednorazowe sprawdzenie spotów z obecnymi ustawieniami alertów. */
+    fun checkDxAlertsNow(context: Context) {
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            "${DX_ALERTS}_now", ExistingWorkPolicy.REPLACE,
+            OneTimeWorkRequestBuilder<DxAlertWorker>().setInputData(workDataOf(DxAlertWorker.KEY_MANUAL to true)).build()
         )
     }
 
@@ -80,10 +107,21 @@ object BackgroundJobs {
         )
     }
 
+    // Bez wymogu sieci: przeloty satelitów liczą się lokalnie, a dane słoneczne są wtedy z ostatniej kopii.
+    // UPDATE zmienia też zadanie zaplanowane przez starszą wersję aplikacji
     fun scheduleWidget(context: Context) {
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-            WIDGET, ExistingPeriodicWorkPolicy.KEEP,
-            PeriodicWorkRequestBuilder<WidgetUpdateWorker>(30, TimeUnit.MINUTES).setConstraints(online).build()
+            WIDGET, ExistingPeriodicWorkPolicy.UPDATE,
+            PeriodicWorkRequestBuilder<WidgetUpdateWorker>(30, TimeUnit.MINUTES).build()
+        )
+    }
+
+    /** Natychmiastowe przerysowanie widżetu; [force] – pobierz też nowe dane (przycisk odświeżania). */
+    fun refreshWidget(context: Context, force: Boolean = false) {
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            "widget_update_now", ExistingWorkPolicy.REPLACE,
+            OneTimeWorkRequestBuilder<WidgetUpdateWorker>()
+                .setInputData(workDataOf(WidgetUpdateWorker.KEY_FORCE to force)).build()
         )
     }
 

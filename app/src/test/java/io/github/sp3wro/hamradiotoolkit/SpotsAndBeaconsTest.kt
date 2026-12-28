@@ -39,7 +39,10 @@ class SpotsAndBeaconsTest {
         assertEquals("20m", bandForKhz(14074.0))
         assertEquals("60m", bandForKhz(5357.0))
         assertNull(bandForKhz(11000.0))
-        assertEquals("20m", calculateBandFromFreq("abc")) // dotychczasowe zachowanie loggera
+        assertEquals("", calculateBandFromFreq("abc")) // bez pasma, nigdy domyślne "20m"
+        assertEquals("3cm", calculateBandFromFreq("10489550")) // QO-100
+        assertEquals("13cm", calculateBandFromFreq("2400100"))
+        assertEquals("630m", bandForKhz(475.0))
     }
 
     @Test

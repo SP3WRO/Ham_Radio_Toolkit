@@ -8,11 +8,34 @@
 
 A toolkit for radio amateurs on Android. One app brings together propagation, DX Cluster, a station log, APRS, repeaters, satellites, a contest and award calendar, calculators, and FT8/FT4, RTTY, CW, SSTV, DSSTV and Horus Binary decoders.
 
-**Download:** get the APK from [Releases](https://github.com/SP3WRO/Ham_Radio_Toolkit/releases). The current stable version is 26.12.2.
+**Download:**
+- **Google Play:** [Ham Radio Toolkit](https://play.google.com/store/apps/details?id=io.github.sp3wro.hamradiotoolkit)
+- **Web version** (iPhone, iPad and other devices, in the browser): [toolkit.czysty.eu](https://toolkit.czysty.eu)
+- **APK file:** [Releases](https://github.com/SP3WRO/Ham_Radio_Toolkit/releases)
+
+The current stable version is 26.12.3.
 
 **iPhone / browser:** the web version (PWA) is in the [`web/`](web/README.md) folder, with server installation steps and the list of ported screens.
 
 The app requires Android 7.0 or newer. The interface is available in English, Polish, German, Czech, Slovak and Russian. You can change the language and the theme (light, dark or system) in Settings. Translations were made with the help of AI, so corrections are welcome.
+
+### New in 26.12.3
+
+- **Confirmed QSOs:** the Logger downloads confirmations from LoTW and eQSL and shows confirmed countries, also per band.
+- **POTA/WWFF activation:** your park number in every new QSO, a counter up to 10 or 44 QSOs, and a ready ADIF file.
+- **DX alerts:** new countries, bands and modes and watched callsigns, with band, mode and spotter filters and quiet hours.
+- **Contest reminders:** tap the bell next to a contest, or get reminders automatically for chosen types.
+- **APRS icon picker** with a preview, a QRZ.com button next to each QSO, and a redesigned home screen widget.
+
+### Earlier in 26.12
+
+<p>
+  <img src="Screenshots/Screenshot_2026-12-19-10-55-26-25_2f23bdcaa2485cabf10149bda49a2391.jpg" alt="Meteor showers" width="260">
+  &nbsp;
+  <img src="Screenshots/Screenshot_2026-12-19-10-55-40-81_2f23bdcaa2485cabf10149bda49a2391.jpg" alt="NOAA storm warnings" width="260">
+</p>
+
+**Meteor showers** – an IMO calendar for meteor scatter with ZHR, speed, radiant and activity progress. **NOAA SWPC warnings** – geomagnetic storm alerts with a forecast for the next days on the Propagation screen. More screenshots are in the [Screenshots](Screenshots) folder.
 
 ### Main screens
 
@@ -41,8 +64,8 @@ UTC and local time, QTH locator from GPS, coordinates and altitude, nearby APRS 
 - ADIF import and export
 - QSO upload to QRZ Logbook (requires a QRZ subscription) and eQSL
 - Statistics: QSOs by band and mode, DXCC entities, POTA parks and WWFF references
-
-Statistics show worked countries. The app does not download LoTW or eQSL confirmations yet.
+- **Confirmations:** downloads QSO confirmations from LoTW and eQSL and shows confirmed countries, also per band. Uploading to LoTW is not supported.
+- **POTA/WWFF activation:** your park number in every new QSO, a counter up to 10 (POTA) or 44 (WWFF) QSOs, park-to-park contacts and a ready ADIF file for each activation.
 
 #### Toolbox
 All the other tools, described below.
@@ -53,7 +76,7 @@ All the other tools, described below.
 - **Callsign lookup:** DXCC entity, CQ/ITU zones and local time work offline. Station data comes from the Polish UKE register, RadioID, HamQTH, QRZCQ and HamDB, and the locator from PSK Reporter, APRS-IS, your log, QRZCQ, HamQTH or HamDB. The result also shows distance, short-path and long-path bearing, and your QSOs with that station.
 - **Live activations:** POTA and WWFF spots sorted by distance, with QSO logging. SOTA spots are not shown because the SOTA API terms require prior approval.
 - **APRS:** receiving APRS-IS stations within a chosen radius, including their movement, altitude, PHG and weather data, and sending your own position manually. The default SSID is -5 and the default map icon is a walker; you can pick another icon or enter your own APRS symbol code, with a preview. Without a callsign the app only listens.
-- **Repeaters:** search within a chosen radius or by callsign and location, and a filter for working repeaters. Sources are przemienniki.eu, przemienniki.net, HearHam and repeatermap.de, and DMR details come from RadioID. Outside Poland the source switches automatically unless you choose one manually.
+- **Repeaters:** search within a chosen radius or by callsign and location, and a filter for working repeaters. Sources are przemienniki.eu, przemienniki.net, HearHam and repeatermap.de, and DMR details come from RadioID. Outside Poland the source switches automatically unless you choose one manually. Data from repeatermap.de is kept on the phone for 3 days, and its repeaters have a link for reporting corrections.
 - **Satellites:** TLE updates, a pass list with AOS and LOS, a sky plot, a compass with azimuth and elevation, frequencies from AMSAT and SatNOGS, and pass reminders.
 - **NCDXF beacons:** a schedule showing which station is on the air now and when the others transmit.
 - **Meteor showers:** an IMO calendar for meteor scatter with the start, maximum and end of activity for 21 showers, including daytime showers, and optional notifications.
@@ -94,7 +117,9 @@ DXCC entities, Q codes, RST reports, SP call areas, ham slang, Morse code and th
 ### Notifications and widget
 
 - **Satellite passes:** a reminder before a pass of a watched satellite, with a choice of lead time and minimum elevation
-- **New countries in the DX Cluster:** checks every 15 minutes for spots of countries not in your log
+- **DX alerts:** checks spots every 15 minutes for new countries, new bands or modes and watched callsigns, with band, mode and spotter filters
+- **Contests:** a reminder for contests marked with the bell or automatically for chosen types, with a choice of lead times
+- **Quiet hours:** no DX and space weather alerts at night
 - **Geomagnetic storms:** checks the Kp threshold and NOAA warnings every hour
 - **Meteor showers:** a reminder before the start of activity and before the maximum of selected showers
 
@@ -104,6 +129,10 @@ Tapping a notification opens the matching screen, for example the satellite from
 You can turn notifications on in the app's settings.
 
 ### Installation
+
+The easiest way is to install the app from [Google Play](https://play.google.com/store/apps/details?id=io.github.sp3wro.hamradiotoolkit), which also keeps it up to date. On iPhone and iPad, open the web version at [toolkit.czysty.eu](https://toolkit.czysty.eu).
+
+To install the APK manually:
 
 1. Download the APK from [Releases](https://github.com/SP3WRO/Ham_Radio_Toolkit/releases) to your phone.
 2. Open it and allow installation from this source if Android asks.
@@ -129,12 +158,13 @@ Basic features work without accounts. Login details are only needed for these se
 | --- | --- |
 | QRZ Logbook | API key and a QRZ subscription |
 | eQSL | login and password |
+| LoTW (confirmations) | login and password |
 | HamQTH | free account |
 | QRZCQ | account |
 
 #### Privacy
 
-Passwords and keys are stored only on the phone and are not included in cloud backups. GPS works only while the app is open. External services receive only the search area, and your position appears on the APRS network only after you press "Send position".
+Passwords and keys are stored only on the phone and are not included in cloud backups. GPS works only while the app is open. While the app is open, the APRS-IS server receives your callsign and position to select nearby stations; other services receive only the search area. Your position appears on the APRS network only after you press "Send position".
 
 ### Building from source
 
@@ -183,11 +213,34 @@ Created with the help of AI by Mateusz SP3WRO.
 
 Zestaw narzędzi dla krótkofalowców na Androida. W jednej aplikacji łączy propagację, DX Cluster, log łączności, APRS, przemienniki, satelity, kalendarz zawodów i dyplomów, kalkulatory oraz dekodery FT8/FT4, RTTY, CW, SSTV, DSSTV i Horus Binary.
 
-**Pobieranie:** plik APK znajdziesz w zakładce [Releases](https://github.com/SP3WRO/Ham_Radio_Toolkit/releases). Aktualna wersja stabilna to 26.12.2.
+**Pobieranie:**
+- **Google Play:** [Ham Radio Toolkit](https://play.google.com/store/apps/details?id=io.github.sp3wro.hamradiotoolkit)
+- **Wersja web** (iPhone, iPad i inne urządzenia, w przeglądarce): [toolkit.czysty.eu](https://toolkit.czysty.eu)
+- **Plik APK:** zakładka [Releases](https://github.com/SP3WRO/Ham_Radio_Toolkit/releases)
+
+Aktualna wersja stabilna to 26.12.3.
 
 **iPhone / przeglądarka:** wersja WWW (PWA) jest w katalogu [`web/`](web/README.md) – instalacja na serwerze i lista przeniesionych ekranów.
 
 Aplikacja wymaga Androida 7.0 lub nowszego. Interfejs jest dostępny po angielsku, polsku, niemiecku, czesku, słowacku i rosyjsku, a język i motyw (jasny, ciemny lub systemowy) zmienisz w ustawieniach. Tłumaczenia powstały z pomocą AI, więc poprawki są mile widziane.
+
+### Nowości w 26.12.3
+
+- **Potwierdzone łączności:** Logger pobiera potwierdzenia z LoTW i eQSL i pokazuje kraje potwierdzone, także na poszczególnych pasmach.
+- **Aktywacja POTA/WWFF:** numer Twojego obiektu w każdym nowym QSO, licznik do 10 lub 44 QSO i gotowy plik ADIF.
+- **Alerty DX:** nowe kraje, pasma i emisje oraz obserwowane znaki, z filtrem pasm, emisji i spotterów oraz ciszą nocną.
+- **Przypomnienia o zawodach:** dzwonek przy zawodach albo automatycznie dla wybranych rodzajów.
+- **Okno wyboru ikony APRS** z podglądem, przycisk QRZ.com przy każdej łączności i odświeżony widżet na ekranie głównym.
+
+### Wcześniej w 26.12
+
+<p>
+  <img src="Screenshots/Screenshot_2026-12-19-10-55-26-25_2f23bdcaa2485cabf10149bda49a2391.jpg" alt="Roje meteorów" width="260">
+  &nbsp;
+  <img src="Screenshots/Screenshot_2026-12-19-10-55-40-81_2f23bdcaa2485cabf10149bda49a2391.jpg" alt="Ostrzeżenia NOAA o burzach" width="260">
+</p>
+
+**Roje meteorów** – kalendarz IMO dla meteor scatter z ZHR, prędkością, radiantem i postępem aktywności. **Ostrzeżenia NOAA SWPC** – alerty o burzach geomagnetycznych z prognozą na kolejne dni na ekranie Propagacji. Więcej zrzutów jest w folderze [Screenshots](Screenshots).
 
 ### Główne ekrany
 
@@ -216,8 +269,8 @@ Czas UTC i lokalny, lokator QTH z GPS, współrzędne i wysokość, stacje APRS 
 - Import i eksport ADIF
 - Wysyłanie QSO do QRZ Logbook (wymaga subskrypcji QRZ) i eQSL
 - Statystyki: QSO według pasm i emisji, kraje DXCC, parki POTA i obiekty WWFF
-
-Statystyki pokazują kraje zrobione (worked). Aplikacja nie pobiera jeszcze potwierdzeń z LoTW ani eQSL.
+- **Potwierdzenia:** pobieranie potwierdzeń łączności z LoTW i eQSL oraz kraje potwierdzone, także na poszczególnych pasmach. Wysyłki do LoTW nie ma.
+- **Aktywacja POTA/WWFF:** numer Twojego obiektu w każdym nowym QSO, licznik do 10 (POTA) lub 44 (WWFF) QSO, łączności park–park i gotowy plik ADIF z każdej aktywacji.
 
 #### Przybornik
 Pozostałe narzędzia, opisane poniżej.
@@ -228,7 +281,7 @@ Pozostałe narzędzia, opisane poniżej.
 - **Wyszukiwarka znaków:** kraj DXCC, strefy CQ/ITU i czas lokalny działają bez internetu. Dane stacji pochodzą z rejestru UKE, RadioID, HamQTH, QRZCQ i HamDB, a lokator z PSK Reporter, APRS-IS, Twojego logu, QRZCQ, HamQTH lub HamDB. Wynik obejmuje też odległość, azymut krótką i długą drogą oraz Twoje łączności z tą stacją.
 - **Aktywacje na żywo:** spoty POTA i WWFF z sortowaniem według odległości i logowaniem QSO. Spoty SOTA nie są wyświetlane, ponieważ regulamin API SOTA wymaga wcześniejszej zgody.
 - **APRS:** odbiór stacji z APRS-IS w wybranym promieniu, w tym ich ruchu, wysokości, danych PHG i pogody, oraz ręczne nadawanie własnej pozycji. Domyślny SSID to -5, a domyślna ikona na mapie to pieszy; możesz wybrać inną ikonę albo wpisać własny kod symbolu APRS, z podglądem. Bez znaku wywoławczego aplikacja działa tylko w trybie nasłuchu.
-- **Przemienniki:** wyszukiwanie w wybranym promieniu albo po znaku i miejscowości oraz filtr sprawnych przemienników. Źródła to przemienniki.eu, przemienniki.net, HearHam i repeatermap.de, a szczegóły DMR pochodzą z RadioID. Poza Polską źródło przełącza się samo, chyba że wybierzesz je ręcznie.
+- **Przemienniki:** wyszukiwanie w wybranym promieniu albo po znaku i miejscowości oraz filtr sprawnych przemienników. Źródła to przemienniki.eu, przemienniki.net, HearHam i repeatermap.de, a szczegóły DMR pochodzą z RadioID. Poza Polską źródło przełącza się samo, chyba że wybierzesz je ręcznie. Dane z repeatermap.de są trzymane w telefonie przez 3 dni, a jego przemienniki mają link do zgłaszania poprawek.
 - **Satelity:** aktualizacja danych TLE, lista przelotów z AOS i LOS, skyplot, kompas z azymutem i elewacją, częstotliwości z AMSAT i SatNOGS oraz przypomnienia o przelotach.
 - **Beacony NCDXF:** harmonogram z informacją, która stacja nadaje teraz i kiedy nadają pozostałe.
 - **Roje meteorów:** kalendarz IMO dla meteor scatter z początkiem, maksimum i końcem aktywności 21 rojów, także dziennych, oraz opcjonalnymi powiadomieniami.
@@ -269,7 +322,9 @@ Kraje DXCC, kody Q, raporty RST, okręgi SP, slang, alfabet Morse'a i literowani
 ### Powiadomienia i widżet
 
 - **Przeloty satelitów:** przypomnienie przed przelotem obserwowanego satelity, z wyborem wyprzedzenia i minimalnej elewacji
-- **Nowe kraje w DX Clusterze:** sprawdzanie co 15 minut spotów krajów, których nie masz w logu
+- **Alerty DX:** sprawdzanie spotów co 15 minut pod kątem nowych krajów, pasm i emisji oraz obserwowanych znaków, z filtrem pasm, emisji i spotterów
+- **Zawody:** przypomnienie o zawodach zaznaczonych dzwonkiem albo automatycznie o wybranych rodzajach, z wyborem wyprzedzenia
+- **Cisza nocna:** bez alertów DX i pogody kosmicznej w nocy
 - **Burze geomagnetyczne:** sprawdzanie co godzinę progu Kp i ostrzeżeń NOAA
 - **Roje meteorów:** przypomnienie przed początkiem aktywności i przed maksimum wybranych rojów
 
@@ -279,6 +334,10 @@ Dotknięcie powiadomienia otwiera właściwy ekran, np. satelitę z przypomnieni
 Powiadomienia włączysz w ustawieniach aplikacji.
 
 ### Instalacja
+
+Najprościej zainstalować aplikację z [Google Play](https://play.google.com/store/apps/details?id=io.github.sp3wro.hamradiotoolkit), który dba też o aktualizacje. Na iPhonie i iPadzie otwórz wersję web pod adresem [toolkit.czysty.eu](https://toolkit.czysty.eu).
+
+Ręczna instalacja z pliku APK:
 
 1. Pobierz plik APK z zakładki [Releases](https://github.com/SP3WRO/Ham_Radio_Toolkit/releases) na telefon.
 2. Otwórz go i zezwól na instalację z tego źródła, jeśli Android o to zapyta.
@@ -304,12 +363,13 @@ Podstawowe funkcje działają bez kont. Dane logowania są potrzebne tylko do ty
 | --- | --- |
 | QRZ Logbook | klucz API i subskrypcja QRZ |
 | eQSL | login i hasło |
+| LoTW (potwierdzenia) | login i hasło |
 | HamQTH | bezpłatne konto |
 | QRZCQ | konto |
 
 #### Prywatność
 
-Hasła i klucze są zapisane tylko w telefonie i nie trafiają do kopii zapasowej w chmurze. GPS działa tylko wtedy, gdy aplikacja jest otwarta. Serwisy zewnętrzne dostają tylko obszar wyszukiwania, a Twoja pozycja pojawia się w sieci APRS dopiero po naciśnięciu „Nadaj pozycję”.
+Hasła i klucze są zapisane tylko w telefonie i nie trafiają do kopii zapasowej w chmurze. GPS działa tylko wtedy, gdy aplikacja jest otwarta. Gdy aplikacja jest otwarta, serwer APRS-IS dostaje Twój znak i pozycję, żeby wybrać stacje z okolicy; pozostałe serwisy dostają tylko obszar wyszukiwania. Twoja pozycja pojawia się w sieci APRS dopiero po naciśnięciu „Nadaj pozycję”.
 
 ### Budowanie ze źródeł
 

@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -32,6 +33,7 @@ import io.github.sp3wro.hamradiotoolkit.data.model.RepeaterGroup
 import io.github.sp3wro.hamradiotoolkit.data.network.InternationalRepeaters
 import io.github.sp3wro.hamradiotoolkit.data.network.RepeaterSources
 import io.github.sp3wro.hamradiotoolkit.utils.LatLon
+import io.github.sp3wro.hamradiotoolkit.utils.UiLocale
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -74,8 +76,15 @@ fun RepeatersScreen(
             TopAppBar(
                 title = { 
                     Column {
-                        Text(stringResource(R.string.rep_title, repeaterRadiusKm), style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(R.string.common_source_value, sourceLabel), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            stringResource(R.string.tool_repeaters), style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            stringResource(R.string.common_km, repeaterRadiusKm.toString()) + " • " + sourceLabel,
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis
+                        )
                     }
                 },
                 actions = {
@@ -247,6 +256,7 @@ fun RepeaterCard(
     group: RepeaterGroup,
     loadDmr: (suspend (Repeater) -> InternationalRepeaters.DmrDetails?)? = null
 ) {
+    val context = LocalContext.current
     var expanded by remember { mutableStateOf(false) }
     // Szczegóły DMR (RadioID) dla częstotliwości z emisją DMR
     val dmrChannel = group.channels.firstOrNull { ch -> ch.modes.any { it.contains("DMR", ignoreCase = true) } }
@@ -393,6 +403,13 @@ fun RepeaterCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 6.dp)
                         )
+                    }
+                    // Bazę repeatermap.de utrzymują zgłoszenia użytkowników
+                    if ("repeatermap.de" in sources) {
+                        TextButton(
+                            onClick = { openUrl(context, InternationalRepeaters.repeatermapReportUrl(group.callsign, UiLocale.language)) },
+                            contentPadding = PaddingValues(0.dp)
+                        ) { Text(stringResource(R.string.rep_report)) }
                     }
                 }
             }

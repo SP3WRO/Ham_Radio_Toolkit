@@ -40,4 +40,9 @@
     <string name="ct_mode_cw">CW</string>
     <string name="ct_mode_ssb">SSB</string>
     <string name="ct_qrp">QRP</string>
+    <string name="ctr_add">Pripomenúť tieto preteky</string>
+    <string name="ctr_remove">Vypnúť pripomienku</string>
+    <string name="ctr_added">Pripomienka zapnutá: %1$s pred začiatkom</string>
+    <string name="ctr_removed">Pripomienka vypnutá</string>
+    <string name="ctr_too_late">Preteky začínajú skôr, než je zvolený čas pripomienky, oznámenie teda nepríde</string>
 </resources>

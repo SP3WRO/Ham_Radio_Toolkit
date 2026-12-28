@@ -21,6 +21,7 @@ object AppNotifications {
     const val CHANNEL_DX = "dx_new_country"
     const val CHANNEL_SPACE_WEATHER = "space_weather"
     const val CHANNEL_METEORS = "meteor_showers"
+    const val CHANNEL_CONTESTS = "contest_reminders"
 
     fun createChannels(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -38,6 +39,9 @@ object AppNotifications {
                 },
                 NotificationChannel(CHANNEL_METEORS, AppStrings.get(R.string.ch_meteors), NotificationManager.IMPORTANCE_DEFAULT).apply {
                     description = AppStrings.get(R.string.ch_meteors_desc)
+                },
+                NotificationChannel(CHANNEL_CONTESTS, AppStrings.get(R.string.ch_contests), NotificationManager.IMPORTANCE_HIGH).apply {
+                    description = AppStrings.get(R.string.ch_contests_desc)
                 }
             )
         )

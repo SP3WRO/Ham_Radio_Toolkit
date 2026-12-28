@@ -1,5 +1,6 @@
 package io.github.sp3wro.hamradiotoolkit.ui.screens
 
+import io.github.sp3wro.hamradiotoolkit.ui.KeepScreenOn
 import io.github.sp3wro.hamradiotoolkit.R
 import androidx.compose.ui.res.stringResource
 import android.content.ActivityNotFoundException
@@ -72,6 +73,7 @@ fun HorusDecoderScreen(
     LaunchedEffect(Unit) { receiver.lists = HorusPayloadLists.get(context.applicationContext) }
 
     val listening by receiver.listening.collectAsState()
+    KeepScreenOn(listening)
     val busy by receiver.busy.collectAsState()
     val level by receiver.level.collectAsState()
     val snr by receiver.snrDb.collectAsState()

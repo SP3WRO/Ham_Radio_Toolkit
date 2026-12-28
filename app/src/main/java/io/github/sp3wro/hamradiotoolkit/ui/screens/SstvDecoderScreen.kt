@@ -1,5 +1,6 @@
 package io.github.sp3wro.hamradiotoolkit.ui.screens
 
+import io.github.sp3wro.hamradiotoolkit.ui.KeepScreenOn
 import io.github.sp3wro.hamradiotoolkit.R
 import androidx.compose.ui.res.stringResource
 import android.Manifest
@@ -101,6 +102,7 @@ fun SstvDecoderScreen(
     val receiverState by receiver.state.collectAsState()
 
     val isListening = receiverState == Robot36Receiver.State.LISTENING
+    KeepScreenOn(isListening)
     var selectedMode by remember { mutableStateOf(Robot36Session.AUTO_MODE) }
 
     val wavPickerLauncher = rememberLauncherForActivityResult(

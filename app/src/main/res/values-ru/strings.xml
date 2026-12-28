@@ -4,7 +4,6 @@
     <string name="app_name">Ham Radio Toolkit</string>
     <string name="widget_name">Прохождение и спутники</string>
     <string name="widget_placeholder_indices">SFI – • A – • K –</string>
-    <string name="widget_loading">Загрузка…</string>
     <string name="widget_description">Солнечные индексы, состояние КВ-диапазонов и следующий пролёт отслеживаемого спутника</string>
     <string name="common_refresh">Обновить</string>
     <string name="common_settings">Настройки</string>

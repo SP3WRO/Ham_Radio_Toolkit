@@ -31,7 +31,6 @@
     <string name="aprs_rain_1h">srážky 1 h %1$s mm</string>
     <string name="aprs_rain_24h">srážky 24 h %1$s mm</string>
     <string name="aprs_weather">Počasí</string>
-    <string name="rep_title">Převáděče (%1$d km)</string>
     <string name="rep_only_working">Jen funkční</string>
     <string name="rep_found">Nalezeno: %1$d</string>
     <string name="rep_none">V tvém dosahu nejsou převáděče odpovídající kritériím.</string>
@@ -46,4 +45,7 @@
     <string name="rep_search_hint">Značka nebo lokalita…</string>
     <string name="rep_search_note">Hledám v celém staženém seznamu, bez omezení vzdálenosti</string>
     <string name="rep_no_match">Žádný převáděč neodpovídá „%1$s“.</string>
+    <string name="aprs_sending">Odesílání…</string>
+    <string name="aprs_send_failed">Poloha neodeslána – žádné spojení s APRS-IS</string>
+    <string name="rep_report">Nahlásit opravu (repeatermap.de)</string>
 </resources>

@@ -44,4 +44,23 @@
     <string name="coax_loss_percent">Strata procentowa: %1$s %%</string>
     <string name="coax_power_lost">Moc utracona w kablu (ciepło): %1$s W</string>
     <string name="coax_credit">Kalkulator oparty na projekcie Coax Calculator\nAutor: SQ3SWF Olgierd</string>
+    <string name="actv_title">Aktywacja POTA/WWFF</string>
+    <string name="actv_intro">Wpisz obiekt, z którego pracujesz. Nowe QSO dostaną jego numer, a aplikacja policzy, ile jeszcze brakuje.</string>
+    <string name="actv_refs">Numer obiektu</string>
+    <string name="actv_refs_hint">POTA i WWFF naraz oddziel przecinkiem</string>
+    <string name="actv_call">Znak używany w terenie</string>
+    <string name="actv_start">Zacznij aktywację</string>
+    <string name="actv_end">Zakończ aktywację</string>
+    <string name="actv_find">Znajdź obiekt w pobliżu</string>
+    <string name="actv_activate">Aktywuj</string>
+    <string name="actv_running">Trwa aktywacja pod znakiem %1$s</string>
+    <string name="actv_banner">Aktywacja: %1$s</string>
+    <string name="actv_done">Aktywacja zaliczona!</string>
+    <string name="actv_missing">Brakuje QSO: %1$d</string>
+    <string name="actv_today">QSO tego dnia: %1$d, park–park: %2$d</string>
+    <string name="actv_rule_pota">POTA: 10 QSO w jednej dobie UTC. Powtórki na tym samym paśmie i emisji się nie liczą.</string>
+    <string name="actv_rule_wwff">WWFF: 44 QSO, które można zebrać w kilku aktywacjach. Program krajowy może mieć ostrzejsze zasady.</string>
+    <string name="actv_history">Aktywacje w logu</string>
+    <string name="actv_history_empty">Nie ma jeszcze żadnych aktywacji</string>
+    <string name="actv_export">Zapisz plik ADIF z tej aktywacji</string>
 </resources>

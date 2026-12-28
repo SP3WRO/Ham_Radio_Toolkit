@@ -10,13 +10,19 @@ import androidx.lifecycle.viewModelScope
 import io.github.sp3wro.hamradiotoolkit.data.dxcc.CtyRepository
 import io.github.sp3wro.hamradiotoolkit.data.model.QsoEntry
 import io.github.sp3wro.hamradiotoolkit.data.network.LogUploadClient
+import io.github.sp3wro.hamradiotoolkit.data.network.QslDownload
+import io.github.sp3wro.hamradiotoolkit.data.network.QslDownloadClient
 import io.github.sp3wro.hamradiotoolkit.data.network.UploadOutcome
 import io.github.sp3wro.hamradiotoolkit.data.preferences.CredentialsRepository
 import io.github.sp3wro.hamradiotoolkit.data.repository.LogbookRepository
+import io.github.sp3wro.hamradiotoolkit.data.repository.QslService
 import io.github.sp3wro.hamradiotoolkit.data.repository.UploadService
 import io.github.sp3wro.hamradiotoolkit.utils.AdifGenerator
 import io.github.sp3wro.hamradiotoolkit.utils.AdifParser
+import io.github.sp3wro.hamradiotoolkit.utils.ParkActivation
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +40,7 @@ class LoggerViewModel(application: Application) : AndroidViewModel(application) 
     private val repository = LogbookRepository.get(application)
     private val credentialsRepository = CredentialsRepository(application)
     private val uploadClient = LogUploadClient()
+    private val qslClient = QslDownloadClient()
 
     // Kolejne operacje na dzienniku wykonywane po kolei, w kolejności wywołań
     private val fileMutex = Mutex()
@@ -53,7 +60,7 @@ class LoggerViewModel(application: Application) : AndroidViewModel(application) 
             terms.all { term ->
                 qso.callsign.contains(term, true) || qso.band.equals(term, true) || qso.mode.equals(term, true) ||
                     qso.country.contains(term, true) || qso.gridSquare.startsWith(term, true) ||
-                    qso.huntedRef.contains(term, true) || qso.name.contains(term, true) ||
+                    qso.huntedRef.contains(term, true) || qso.myRef.contains(term, true) || qso.name.contains(term, true) ||
                     qso.qth.contains(term, true) || qso.comment.contains(term, true) || qso.datetimeUtc.startsWith(term)
             }
         }
@@ -80,6 +87,8 @@ class LoggerViewModel(application: Application) : AndroidViewModel(application) 
     private var knownRevision = -1L
 
     init {
+        // Wpisy z częstotliwością spoza znanych wcześniej pasm miały błędnie "20m"
+        viewModelScope.launch { runOnLog { repository.repairBands() } }
         // Pierwsze wczytanie i odświeżanie po zmianach zrobionych z innych ekranów (DX Cluster, POTA…)
         viewModelScope.launch {
             repository.revision.collect { revision ->
@@ -98,18 +107,38 @@ class LoggerViewModel(application: Application) : AndroidViewModel(application) 
     fun loadLogs() = launchOnLog {}
 
     // Pojedyncze zmiany poprawiają listę w pamięci zamiast wczytywać cały dziennik z bazy od nowa
-    fun addQso(entry: QsoEntry) = launchEdit({ repository.addQso(entry) }) { list ->
-        val withoutOld = list.filter { it.id != entry.id }
-        // Lista posortowana od najnowszego QSO – wstawiamy przed pierwszym starszym
-        val index = withoutOld.indexOfFirst { it.datetimeUtc <= entry.datetimeUtc }.let { if (it < 0) withoutOld.size else it }
-        withoutOld.toMutableList().apply { add(index, entry) }
+    fun addQso(qso: QsoEntry) {
+        val entry = withDxcc(qso)
+        launchEdit({ repository.addQso(entry) }) { list ->
+            val withoutOld = list.filter { it.id != entry.id }
+            // Lista posortowana od najnowszego QSO – wstawiamy przed pierwszym starszym
+            val index = withoutOld.indexOfFirst { it.datetimeUtc <= entry.datetimeUtc }.let { if (it < 0) withoutOld.size else it }
+            withoutOld.toMutableList().apply { add(index, entry) }
+        }
     }
 
-    fun updateQso(entry: QsoEntry) = launchEdit({ repository.updateQso(entry) }) { list ->
-        val old = list.find { it.id == entry.id }
-        // Zmiana daty zmienia miejsce na liście – wtedy prościej posortować od nowa
-        if (old != null && old.datetimeUtc == entry.datetimeUtc) list.map { if (it.id == entry.id) entry else it }
-        else (list.filter { it.id != entry.id } + entry).sortedByDescending { it.datetimeUtc }
+    fun updateQso(qso: QsoEntry) {
+        val entry = withDxcc(qso)
+        val before = _logs.value.find { it.id == entry.id }
+        val contactChanged = before == null || before.callsign != entry.callsign || before.datetimeUtc != entry.datetimeUtc ||
+            before.band != entry.band || before.mode != entry.mode
+        launchEdit({
+            repository.updateQso(entry)
+            // Poprawiony znak, czas albo pasmo może teraz pasować do pobranego wcześniej potwierdzenia
+            if (contactChanged) repository.applyConfirmations()
+        }) { list ->
+            val old = list.find { it.id == entry.id }
+            // Zmiana daty zmienia miejsce na liście – wtedy prościej posortować od nowa
+            if (old != null && old.datetimeUtc == entry.datetimeUtc) list.map { if (it.id == entry.id) entry else it }
+            else (list.filter { it.id != entry.id } + entry).sortedByDescending { it.datetimeUtc }
+        }
+    }
+
+    // Zapis szybszy niż sprawdzenie znaku w oknie QSO: kraj z bazy już wczytanej do pamięci (bez czekania na sieć)
+    private fun withDxcc(qso: QsoEntry): QsoEntry {
+        if (qso.dxcc != null) return qso
+        val entity = CtyRepository.cached()?.resolve(qso.callsign) ?: return qso
+        return qso.copy(dxcc = entity.dxcc, country = qso.country.ifEmpty { entity.name })
     }
 
     fun deleteQso(id: String) = launchEdit({ repository.deleteQso(id) }) { list -> list.filter { it.id != id } }
@@ -141,12 +170,69 @@ class LoggerViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    /** Plik ADIF jednej aktywacji, gotowy do wysłania do POTA albo koordynatora WWFF. */
+    fun exportActivation(uri: Uri, activation: ParkActivation, stationCallsign: String) {
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    val text = AdifGenerator.generateActivation(activation, stationCallsign)
+                    getApplication<Application>().contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray()) }
+                        ?: throw IOException(s(R.string.log_cannot_open_file))
+                }
+                _message.value = s(R.string.log_exported, activation.qsos.size)
+            } catch (e: Exception) {
+                Log.e(TAG, "Eksport aktywacji nie powiódł się", e)
+                _message.value = s(R.string.log_file_write_error, e.message.orEmpty())
+            }
+        }
+    }
+
+    /** Pobiera nowe potwierdzenia z LoTW i eQSL (z serwisów, do których podano login) i oznacza QSO. */
+    fun downloadConfirmations() {
+        viewModelScope.launch {
+            val credentials = credentialsRepository.current()
+            if (!credentials.hasLotw && !credentials.hasEqsl) {
+                _message.value = s(R.string.qsl_no_credentials)
+                return@launch
+            }
+            val errors = mutableListOf<String>()
+            val done = mutableListOf<QslService>()
+            suspend fun load(service: QslService, label: String, login: String, download: suspend (String?) -> QslDownload) {
+                _busyMessage.value = s(R.string.qsl_downloading, label)
+                try {
+                    val since = withContext(Dispatchers.IO) { repository.qslSince(service, login) }
+                    val result = download(since)
+                    withContext(Dispatchers.IO) { repository.saveConfirmations(service, login, result.records, result.since) }
+                    done += service
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    errors += "$label: ${e.message ?: e.javaClass.simpleName}"
+                }
+            }
+            try {
+                if (credentials.hasLotw) load(QslService.LOTW, "LoTW", credentials.lotwUser) {
+                    qslClient.fromLotw(credentials.lotwUser, credentials.lotwPassword, it)
+                }
+                if (credentials.hasEqsl) load(QslService.EQSL, "eQSL", credentials.eqslUser) {
+                    qslClient.fromEqsl(credentials.eqslUser, credentials.eqslPassword, it)
+                }
+                var fresh = emptyMap<QslService, Int>()
+                if (done.isNotEmpty()) runOnLog { fresh = repository.applyConfirmations() }
+                _message.value = (done.map { s(R.string.qsl_result, if (it == QslService.LOTW) "LoTW" else "eQSL", fresh[it] ?: 0) } + errors)
+                    .joinToString("\n")
+            } finally {
+                _busyMessage.value = null
+            }
+        }
+    }
+
     /** Import ADIF z pliku – odczyt poza wątkiem UI (duże logi czytały się na nim kilka sekund). */
     fun importAdif(uri: Uri) {
         viewModelScope.launch {
             val text = try {
                 withContext(Dispatchers.IO) {
-                    getApplication<Application>().contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
+                    getApplication<Application>().contentResolver.openInputStream(uri)?.use { AdifParser.decode(it.readBytes()) }
                 }
             } catch (e: Exception) {
                 _message.value = s(R.string.log_file_read_error, e.message.orEmpty())
@@ -167,7 +253,10 @@ class LoggerViewModel(application: Application) : AndroidViewModel(application) 
                     else cty.resolve(qso.callsign)?.let { qso.copy(dxcc = it.dxcc, country = qso.country.ifEmpty { it.name }) } ?: qso
                 }
                 var added = 0
-                runOnLog { added = repository.importAll(withDxcc) }
+                runOnLog {
+                    added = repository.importAll(withDxcc)
+                    repository.applyConfirmations()
+                }
                 val duplicates = withDxcc.size - added
                 _message.value = buildString {
                     append(s(R.string.log_imported, added))
@@ -216,26 +305,40 @@ class LoggerViewModel(application: Application) : AndroidViewModel(application) 
     ): String {
         val pending = _logs.value.filter { if (service == UploadService.QRZ) !it.qrzUploaded else !it.eqslUploaded }
         if (pending.isEmpty()) return s(R.string.log_upload_all_done, label)
-        val done = mutableListOf<String>()
+        var doneCount = 0
+        val unsaved = mutableListOf<String>()
         var rejected = 0
         var lastReason: String? = null
-        for ((index, qso) in pending.withIndex()) {
-            _busyMessage.value = s(R.string.log_upload_progress, label, index + 1, pending.size)
-            when (val outcome = upload(qso)) {
-                UploadOutcome.Uploaded, UploadOutcome.AlreadyThere -> done += qso.id
-                is UploadOutcome.Rejected -> {
-                    rejected++
-                    lastReason = outcome.reason
-                }
-                is UploadOutcome.Fatal -> {
-                    lastReason = outcome.reason
-                    break
+        // Zapis także po przerwaniu wysyłki (wyjście z ekranu, zamknięcie aplikacji)
+        suspend fun saveProgress() = withContext(NonCancellable) {
+            val ids = unsaved.toList()
+            unsaved.clear()
+            if (ids.isNotEmpty()) runOnLog { repository.markUploaded(ids, service) }
+        }
+        try {
+            for ((index, qso) in pending.withIndex()) {
+                _busyMessage.value = s(R.string.log_upload_progress, label, index + 1, pending.size)
+                when (val outcome = upload(qso)) {
+                    UploadOutcome.Uploaded, UploadOutcome.AlreadyThere -> {
+                        unsaved += qso.id
+                        doneCount++
+                        if (unsaved.size >= UPLOAD_SAVE_EVERY) saveProgress()
+                    }
+                    is UploadOutcome.Rejected -> {
+                        rejected++
+                        lastReason = outcome.reason
+                    }
+                    is UploadOutcome.Fatal -> {
+                        lastReason = outcome.reason
+                        break
+                    }
                 }
             }
+        } finally {
+            saveProgress()
         }
-        runOnLog { repository.markUploaded(done, service) }
         return buildString {
-            append(s(R.string.log_upload_result, label, done.size, pending.size))
+            append(s(R.string.log_upload_result, label, doneCount, pending.size))
             if (rejected > 0) append(s(R.string.log_upload_rejected, rejected))
             if (lastReason != null) append(" ($lastReason)")
         }
@@ -298,5 +401,6 @@ class LoggerViewModel(application: Application) : AndroidViewModel(application) 
 
     private companion object {
         const val TAG = "LoggerViewModel"
+        const val UPLOAD_SAVE_EVERY = 20
     }
 }

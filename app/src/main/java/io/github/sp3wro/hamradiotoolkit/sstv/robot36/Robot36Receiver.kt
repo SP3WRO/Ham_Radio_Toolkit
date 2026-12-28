@@ -187,7 +187,7 @@ class Robot36Receiver {
         worker = null
         if (_state.value != State.IDLE) {
             _state.value = State.IDLE
-            _status.value = "Zatrzymano"
+            _status.value = AppStrings.get(R.string.dec_stopped)
         }
     }
 

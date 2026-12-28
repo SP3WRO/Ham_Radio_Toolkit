@@ -24,10 +24,18 @@ import io.github.sp3wro.hamradiotoolkit.data.dxcc.CtyRepository
 import io.github.sp3wro.hamradiotoolkit.data.dxcc.DxccEntity
 import io.github.sp3wro.hamradiotoolkit.data.model.QsoEntry
 import io.github.sp3wro.hamradiotoolkit.data.model.calculateBandFromFreq
+import io.github.sp3wro.hamradiotoolkit.data.model.isValidQsoDateTime
+import io.github.sp3wro.hamradiotoolkit.data.model.normalizeFrequencyKhz
+import io.github.sp3wro.hamradiotoolkit.data.model.parseFrequencyKhz
 import io.github.sp3wro.hamradiotoolkit.data.repository.LogbookRepository
+import io.github.sp3wro.hamradiotoolkit.data.preferences.UserPreferencesRepository
+import io.github.sp3wro.hamradiotoolkit.data.preferences.dataStore
+import io.github.sp3wro.hamradiotoolkit.utils.Activations
 import io.github.sp3wro.hamradiotoolkit.utils.GreatCircle
 import io.github.sp3wro.hamradiotoolkit.utils.LatLon
 import io.github.sp3wro.hamradiotoolkit.utils.Maidenhead
+import io.github.sp3wro.hamradiotoolkit.utils.ParkRefs
+import kotlinx.coroutines.flow.first
 import io.github.sp3wro.hamradiotoolkit.utils.UiLocale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -36,6 +44,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 private data class CallsignLookup(
+    val callsign: String,
     val entity: DxccEntity?,
     val newCountry: Boolean,
     val previous: List<QsoEntry>
@@ -69,6 +78,18 @@ fun QsoDialog(
     var gridSquare by rememberSaveable { mutableStateOf(initialQso?.gridSquare ?: "") }
     var huntedRef by rememberSaveable { mutableStateOf(initialQso?.huntedRef ?: prefillHuntedRef.uppercase()) }
 
+    // Podczas aktywacji nowe QSO samo dostaje mój obiekt; można go tu poprawić albo skasować
+    var myRef by rememberSaveable { mutableStateOf(initialQso?.myRef ?: "") }
+    var myRefFilled by rememberSaveable { mutableStateOf(initialQso != null) }
+    LaunchedEffect(Unit) {
+        if (!myRefFilled) {
+            val refs = UserPreferencesRepository(context.applicationContext.dataStore).activation.first().refs
+            if (myRef.isEmpty()) myRef = refs
+            myRefFilled = true
+        }
+    }
+    val myRefValid = myRef.isBlank() || ParkRefs.isValidList(myRef)
+
     var lookup by remember { mutableStateOf<CallsignLookup?>(null) }
     var hamQthStatus by rememberSaveable { mutableStateOf<String?>(null) }
     // Wartości wpisane automatycznie z HamQTH – czyszczone po zmianie znaku, jeśli użytkownik ich nie ruszał
@@ -79,6 +100,12 @@ fun QsoDialog(
     // Dropdown dla emisji (Mode)
     var expandedModeDropdown by remember { mutableStateOf(false) }
     val availableModes = listOf("SSB", "CW", "FT8", "FT4", "FM", "AM", "RTTY", "PSK31", "JS8", "SSTV", "DMR", "C4FM")
+
+    // Pasmo z częstotliwości; import bez częstotliwości (albo spoza listy pasm) zachowuje swoje pasmo.
+    // "20m" przy częstotliwości spoza pasm to ślad dawnego błędu, więc go nie powielamy
+    val band = calculateBandFromFreq(frequency).ifEmpty {
+        initialQso?.band?.takeIf { frequency.trim() == initialQso.frequency && (it != "20m" || frequency.isBlank()) }.orEmpty()
+    }
 
     // Real-time vs manual time toggle
     var isRealTime by rememberSaveable { mutableStateOf(initialQso == null) }
@@ -92,6 +119,8 @@ fun QsoDialog(
     var datetimeUtcInput by rememberSaveable {
         mutableStateOf(initialQso?.datetimeUtc ?: currentUtcString)
     }
+
+    val dateTimeValid = isRealTime || isValidQsoDateTime(datetimeUtcInput.trim())
 
     // Znak, dla którego zakończono sprawdzanie w callbooku – po obrocie ekranu nie kasujemy
     // pobranych danych i nie pytamy serwisów drugi raz o ten sam znak
@@ -122,6 +151,7 @@ fun QsoDialog(
             repo.previousContacts(call).filter { it.id != initialQso?.id } to repo.workedDxcc()
         }
         lookup = CallsignLookup(
+            callsign = call,
             entity = entity,
             newCountry = entity != null && entity.dxcc !in worked,
             previous = previous
@@ -164,11 +194,13 @@ fun QsoDialog(
 
                 CallsignInfoPanel(
                     lookup = lookup,
-                    band = calculateBandFromFreq(frequency),
+                    band = band,
                     mode = mode,
                     gridSquare = gridSquare,
                     stationPosition = stationPosition,
-                    hamQthStatus = hamQthStatus
+                    hamQthStatus = hamQthStatus,
+                    myRef = myRef,
+                    date = (if (isRealTime) currentUtcString else datetimeUtcInput.trim()).take(10)
                 )
 
                 Row(
@@ -179,6 +211,9 @@ fun QsoDialog(
                         value = frequency,
                         onValueChange = { frequency = it },
                         label = { Text(stringResource(R.string.qso_frequency)) },
+                        supportingText = {
+                            Text(if (band.isNotEmpty()) stringResource(R.string.calc_band, band) else stringResource(R.string.calc_outside_bands))
+                        },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.weight(1.2f)
@@ -272,13 +307,24 @@ fun QsoDialog(
                     OutlinedTextField(
                         value = huntedRef,
                         onValueChange = { huntedRef = it.uppercase().trim() },
-                        label = { Text("POTA/WWFF") },
+                        label = { Text(stringResource(R.string.qso_dx_ref)) },
                         placeholder = { Text("SP-0012") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                         modifier = Modifier.weight(1f)
                     )
                 }
+
+                OutlinedTextField(
+                    value = myRef,
+                    onValueChange = { myRef = it.uppercase() },
+                    label = { Text(stringResource(R.string.qso_my_ref)) },
+                    placeholder = { Text("SP-0012, SPFF-0001") },
+                    isError = !myRefValid,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
+                    modifier = Modifier.fillMaxWidth()
+                )
 
                 // Czas rzeczywisty toggle
                 Row(
@@ -303,6 +349,7 @@ fun QsoDialog(
                         value = datetimeUtcInput,
                         onValueChange = { datetimeUtcInput = it },
                         label = { Text(stringResource(R.string.qso_datetime)) },
+                        isError = !dateTimeValid,
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -321,14 +368,16 @@ fun QsoDialog(
             Button(
                 onClick = {
                     val finalDatetime = if (isRealTime) currentUtcString else datetimeUtcInput
-                    val calculatedBand = calculateBandFromFreq(frequency)
-                    val entity = lookup?.entity
+                    // Wynik dla poprzednio wpisanego znaku nie może trafić do tego QSO
+                    val call = callsign.trim()
+                    val entity = lookup?.takeIf { it.callsign == call }?.entity
+                    val unchangedCall = initialQso?.takeIf { it.callsign == call }
                     val entry = QsoEntry(
                         id = initialQso?.id ?: UUID.randomUUID().toString(),
                         callsign = callsign.trim(),
                         datetimeUtc = finalDatetime.trim(),
-                        frequency = frequency.trim().replace(',', '.'),
-                        band = calculatedBand,
+                        frequency = normalizeFrequencyKhz(frequency),
+                        band = band,
                         mode = mode.trim(),
                         rstSent = rstSent.trim(),
                         rstRcvd = rstRcvd.trim(),
@@ -336,15 +385,15 @@ fun QsoDialog(
                         name = name.trim(),
                         qth = qth.trim(),
                         gridSquare = gridSquare.trim().takeIf { Maidenhead.isValid(it) }.orEmpty(),
-                        dxcc = entity?.dxcc ?: initialQso?.dxcc,
-                        country = entity?.name ?: initialQso?.country.orEmpty(),
+                        dxcc = entity?.dxcc ?: unchangedCall?.dxcc,
+                        country = entity?.name ?: unchangedCall?.country.orEmpty(),
                         huntedRef = huntedRef.trim(),
-                        qrzUploaded = initialQso?.qrzUploaded ?: false,
-                        eqslUploaded = initialQso?.eqslUploaded ?: false
+                        myRef = ParkRefs.normalize(myRef)
                     )
-                    onSave(entry)
+                    onSave(if (initialQso != null) entry.afterEditOf(initialQso) else entry)
                 },
-                enabled = callsign.isNotBlank() && frequency.isNotBlank()
+                enabled = callsign.isNotBlank() && dateTimeValid && myRefValid &&
+                    (parseFrequencyKhz(frequency) != null || (frequency.isBlank() && band.isNotEmpty()))
             ) {
                 Text(stringResource(R.string.common_save))
             }
@@ -364,7 +413,9 @@ private fun CallsignInfoPanel(
     mode: String,
     gridSquare: String,
     stationPosition: LatLon?,
-    hamQthStatus: String?
+    hamQthStatus: String?,
+    myRef: String,
+    date: String
 ) {
     if (lookup == null && hamQthStatus == null) return
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -387,7 +438,9 @@ private fun CallsignInfoPanel(
             )
         }
         lookup?.previous?.takeIf { it.isNotEmpty() }?.let { previous ->
-            val dupe = previous.any { it.band.equals(band, ignoreCase = true) && it.mode.equals(mode, ignoreCase = true) }
+            // W aktywacji ta sama stacja liczy się znowu następnego dnia i z innego obiektu
+            val dupe = if (ParkRefs.isValidList(myRef)) Activations.isDupe(previous, myRef, date, band, mode)
+            else previous.any { it.band.equals(band, ignoreCase = true) && it.mode.equals(mode, ignoreCase = true) }
             val last = previous.first()
             Text(
                 if (dupe) stringResource(R.string.qso_dupe, band, mode)

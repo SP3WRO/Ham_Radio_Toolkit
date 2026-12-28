@@ -11,6 +11,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CellTower
 import androidx.compose.material.icons.filled.Hiking
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Public
@@ -26,10 +27,10 @@ import io.github.sp3wro.hamradiotoolkit.data.network.RepeaterSources
 import io.github.sp3wro.hamradiotoolkit.data.preferences.DEFAULT_APRS_ICON
 import io.github.sp3wro.hamradiotoolkit.data.preferences.DEFAULT_APRS_SSID
 import io.github.sp3wro.hamradiotoolkit.data.preferences.UserPreferencesRepository
-import io.github.sp3wro.hamradiotoolkit.data.network.AprsParser
-import io.github.sp3wro.hamradiotoolkit.ui.components.AprsSymbolPreview
+import io.github.sp3wro.hamradiotoolkit.ui.components.AprsSymbolItem
 import io.github.sp3wro.hamradiotoolkit.ui.components.SettingsChoiceItem
 import io.github.sp3wro.hamradiotoolkit.ui.components.SettingsDivider
+import io.github.sp3wro.hamradiotoolkit.ui.components.SettingsItem
 import io.github.sp3wro.hamradiotoolkit.ui.components.SettingsSection
 import io.github.sp3wro.hamradiotoolkit.ui.components.SettingsSliderItem
 import io.github.sp3wro.hamradiotoolkit.ui.components.SettingsSwitchItem
@@ -51,6 +52,7 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
 @Composable
 fun SettingsScreen(
     repository: UserPreferencesRepository,
+    onOpenNotifications: () -> Unit,
     onBack: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -216,32 +218,7 @@ fun SettingsScreen(
                     save { repository.saveAprsSettings(normalized, aprsIcon, aprsComment) }
                 }
                 SettingsDivider()
-                val aprsIconOptions = listOf(
-                    "/>" to stringResource(R.string.settings_aprs_icon_car),
-                    "/<" to stringResource(R.string.settings_aprs_icon_motorcycle),
-                    "/v" to stringResource(R.string.settings_aprs_icon_van),
-                    "/[" to stringResource(R.string.settings_aprs_icon_walker),
-                    "/-" to stringResource(R.string.settings_aprs_icon_home),
-                    "/;" to stringResource(R.string.settings_aprs_icon_tent)
-                )
-                val customIcon = aprsIcon.takeIf { code -> aprsIconOptions.none { it.first == code } }
-                SettingsChoiceItem(
-                    title = stringResource(R.string.settings_aprs_icon),
-                    options = aprsIconOptions,
-                    selected = aprsIcon,
-                    summaryOverride = customIcon?.let { stringResource(R.string.settings_aprs_icon_custom_value, it) }
-                ) { save { repository.saveAprsSettings(aprsSsid, it, aprsComment) } }
-                SettingsDivider()
-                val iconInvalid = stringResource(R.string.settings_aprs_icon_custom_invalid)
-                SettingsTextItem(
-                    title = stringResource(R.string.settings_aprs_icon_custom),
-                    value = customIcon.orEmpty(),
-                    emptySummary = stringResource(R.string.settings_aprs_icon_custom_desc),
-                    placeholder = "/b",
-                    validate = { if (it.isEmpty() || AprsParser.isValidSymbolCode(it)) null else iconInvalid },
-                    trailing = customIcon?.takeIf(AprsParser::isValidSymbolCode)?.let { code -> { AprsSymbolPreview(code) } },
-                    preview = { code -> if (AprsParser.isValidSymbolCode(code)) AprsSymbolPreview(code, size = 48.dp) }
-                ) { save { repository.saveAprsSettings(aprsSsid, it.ifEmpty { DEFAULT_APRS_ICON }, aprsComment) } }
+                AprsSymbolItem(stringResource(R.string.settings_aprs_icon), aprsIcon) { save { repository.saveAprsSettings(aprsSsid, it, aprsComment) } }
                 SettingsDivider()
                 SettingsTextItem(
                     title = stringResource(R.string.settings_aprs_comment),
@@ -276,7 +253,13 @@ fun SettingsScreen(
                 }
             }
 
-            NotificationsSettings(repository)
+            SettingsSection(stringResource(R.string.settings_section_notifications), Icons.Filled.Notifications) {
+                SettingsItem(
+                    title = stringResource(R.string.settings_notifications_open),
+                    summary = stringResource(R.string.settings_notifications_open_desc),
+                    onClick = onOpenNotifications
+                )
+            }
 
             AccountsSettings()
 

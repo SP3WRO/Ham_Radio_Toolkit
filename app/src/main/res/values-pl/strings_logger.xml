@@ -56,10 +56,26 @@
     <string name="stats_pota_parks">Parki POTA</string>
     <string name="stats_wwff_refs">Obiekty WWFF</string>
     <string name="stats_without_dxcc">%1$d QSO bez przypisanego kraju (baza DXCC jeszcze się nie pobrała albo nieznany prefiks).</string>
-    <string name="stats_worked_note">Statystyki pokazują kraje zrobione (worked). Potwierdzeń (LoTW / eQSL) aplikacja jeszcze nie pobiera.</string>
     <string name="stats_by_band_mode">QSO według pasm i emisji</string>
     <string name="stats_dxcc_count">Kraje DXCC (%1$d)</string>
     <string name="stats_no_data">Brak danych</string>
     <string name="stats_band">Pasmo</string>
     <string name="stats_phone">Fonia</string>
+    <string name="qsl_download">Pobierz potwierdzenia</string>
+    <string name="qsl_no_credentials">Uzupełnij login LoTW lub eQSL w Ustawieniach</string>
+    <string name="qsl_downloading">%1$s: pobieranie potwierdzeń… Za pierwszym razem może to potrwać kilka minut</string>
+    <string name="qsl_result">%1$s: nowo potwierdzone QSO: %2$d</string>
+    <string name="qsl_bad_login">%1$s: zły login lub hasło</string>
+    <string name="qsl_unexpected">Nieoczekiwana odpowiedź z %1$s. Spróbuj później.</string>
+    <string name="log_confirmed">Potwierdzone: %1$s</string>
+    <string name="log_from_ref">z %1$s</string>
+    <string name="qso_my_ref">Mój obiekt (POTA/WWFF)</string>
+    <string name="stats_dxcc_in">DXCC w %1$s</string>
+    <string name="stats_confirm_hint">Kraje zrobione. Aby zobaczyć potwierdzone, wybierz „Pobierz potwierdzenia” w menu Loggera.</string>
+    <string name="stats_confirm_note">Potwierdzone QSO: LoTW %1$d, eQSL %2$d. Z tych dwóch do dyplomu DXCC liczy się tylko LoTW.</string>
+    <string name="stats_confirmed">W LoTW</string>
+    <string name="stats_unconfirmed">Bez LoTW</string>
+    <string name="stats_phone_short">Fonia</string>
+    <string name="qso_dx_ref">Park DX</string>
+    <string name="log_open_qrz">Otwórz stronę %1$s na QRZ.com</string>
 </resources>

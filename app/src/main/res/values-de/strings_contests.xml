@@ -38,4 +38,9 @@
     <string name="ct_mode_cw">CW</string>
     <string name="ct_mode_ssb">SSB</string>
     <string name="ct_qrp">QRP</string>
+    <string name="ctr_add">An diesen Contest erinnern</string>
+    <string name="ctr_remove">Erinnerung ausschalten</string>
+    <string name="ctr_added">Erinnerung aktiv: %1$s vor dem Start</string>
+    <string name="ctr_removed">Erinnerung ausgeschaltet</string>
+    <string name="ctr_too_late">Der Contest beginnt früher als die gewählte Erinnerungszeit, daher kommt keine Benachrichtigung</string>
 </resources>

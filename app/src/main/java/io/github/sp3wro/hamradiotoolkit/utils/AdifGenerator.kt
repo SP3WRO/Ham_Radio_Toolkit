@@ -22,15 +22,19 @@ object AdifGenerator {
         "LSB" to "SSB"
     )
 
-    private val POTA_REF = Regex("^[A-Z0-9]{1,4}-\\d{4,5}$")
-    private val WWFF_REF = Regex("^[A-Z0-9]{1,4}FF-\\d{4}$")
-
     fun generateAdif(entries: List<QsoEntry>, stationCallsign: String? = null): String {
         val sb = StringBuilder()
         sb.append(header()).append('\n')
         for (qso in entries) {
-            sb.append(record(qso, stationCallsign)).append('\n')
+            sb.append(record(qso, stationCallsign, withUploadStatus = true)).append('\n')
         }
+        return sb.toString()
+    }
+
+    /** Plik jednej aktywacji: MY_SIG / MY_SIG_INFO wymagane przez POTA i WWFF. */
+    fun generateActivation(activation: ParkActivation, stationCallsign: String?): String {
+        val sb = StringBuilder(header()).append('\n')
+        for (qso in activation.qsos) sb.append(record(qso, stationCallsign, activation = activation)).append('\n')
         return sb.toString()
     }
 
@@ -44,8 +48,12 @@ object AdifGenerator {
         return sb.toString()
     }
 
-    /** Jeden rekord zakończony <EOR> (bez nagłówka) – także do wysyłki pojedynczego QSO. */
-    fun record(qso: QsoEntry, stationCallsign: String? = null): String {
+    /**
+     * Jeden rekord zakończony <EOR> (bez nagłówka) – także do wysyłki pojedynczego QSO.
+     * [withUploadStatus] – dopisuje, co już wysłano do QRZ i eQSL (plik z kopią dziennika), żeby po
+     * przeniesieniu na inny telefon nie wysyłać wszystkiego od nowa. "M" = zmienione po wysłaniu.
+     */
+    fun record(qso: QsoEntry, stationCallsign: String? = null, withUploadStatus: Boolean = false, activation: ParkActivation? = null): String {
         val sb = StringBuilder()
         val parts = qso.datetimeUtc.split(" ")
         val datePart = parts.getOrNull(0)?.replace("-", "") ?: ""
@@ -61,7 +69,7 @@ object AdifGenerator {
             sb.appendField("FREQ", String.format(java.util.Locale.US, "%.4f", khz / 1000.0))
         }
 
-        sb.appendField("BAND", qso.band.lowercase())
+        if (qso.band.isNotEmpty()) sb.appendField("BAND", qso.band.lowercase())
         val mode = qso.mode.uppercase()
         val parentMode = SUBMODES[mode]
         if (parentMode != null) {
@@ -78,21 +86,38 @@ object AdifGenerator {
         qso.dxcc?.let { sb.appendField("DXCC", it.toString()) }
         if (qso.country.isNotEmpty()) sb.appendField("COUNTRY", qso.country)
         val ref = qso.huntedRef.uppercase()
-        when {
-            WWFF_REF.matches(ref) -> {
+        // W pliku aktywacji obiekt korespondenta tylko z tego samego programu (inaczej to nie park–park)
+        when (ParkRefs.program(ref).takeIf { activation == null || it == activation.program }) {
+            ParkProgram.WWFF -> {
                 sb.appendField("WWFF_REF", ref)
                 sb.appendField("SIG", "WWFF")
                 sb.appendField("SIG_INFO", ref)
             }
-            POTA_REF.matches(ref) -> {
+            ParkProgram.POTA -> {
                 sb.appendField("POTA_REF", ref)
                 sb.appendField("SIG", "POTA")
                 sb.appendField("SIG_INFO", ref)
             }
+            null -> Unit
+        }
+        val myRefs = activation?.let { listOf(it.ref) } ?: if (withUploadStatus) ParkRefs.split(qso.myRef) else emptyList()
+        for ((program, refs) in myRefs.groupBy { ParkRefs.program(it) }) {
+            if (program != null) sb.appendField("MY_${program.name}_REF", refs.joinToString(","))
+        }
+        myRefs.firstOrNull { ParkRefs.program(it) != null }?.let {
+            sb.appendField("MY_SIG", ParkRefs.program(it)!!.name)
+            sb.appendField("MY_SIG_INFO", it)
         }
         if (qso.comment.isNotEmpty()) sb.appendField("COMMENT", qso.comment)
         if (!stationCallsign.isNullOrBlank() && stationCallsign != "NOCALL") {
             sb.appendField("STATION_CALLSIGN", stationCallsign.uppercase())
+        }
+        if (withUploadStatus) {
+            if (qso.qrzUploaded) sb.appendField("QRZCOM_QSO_UPLOAD_STATUS", "Y")
+            else if (qso.qrzModified) sb.appendField("QRZCOM_QSO_UPLOAD_STATUS", "M")
+            if (qso.eqslUploaded) sb.appendField("EQSL_QSL_SENT", "Y")
+            if (qso.eqslConfirmed) sb.appendField("EQSL_QSL_RCVD", "Y")
+            if (qso.lotwConfirmed) sb.appendField("LOTW_QSL_RCVD", "Y")
         }
         sb.append("<EOR>")
         return sb.toString()

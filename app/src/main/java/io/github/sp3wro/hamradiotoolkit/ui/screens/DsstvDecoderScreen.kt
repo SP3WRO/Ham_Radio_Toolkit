@@ -1,5 +1,6 @@
 package io.github.sp3wro.hamradiotoolkit.ui.screens
 
+import io.github.sp3wro.hamradiotoolkit.ui.KeepScreenOn
 import io.github.sp3wro.hamradiotoolkit.R
 import androidx.compose.ui.res.stringResource
 import android.content.ContentValues
@@ -102,6 +103,7 @@ fun DsstvDecoderScreen(onSettingsClick: () -> Unit = {}) {
     DisposableEffect(Unit) { onDispose { receiver.release() } }
 
     val listening by receiver.listening.collectAsState()
+    KeepScreenOn(listening)
     val busy by receiver.busy.collectAsState()
     val level by receiver.level.collectAsState()
     val sync by receiver.sync.collectAsState()

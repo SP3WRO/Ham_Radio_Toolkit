@@ -224,3 +224,51 @@ fun SettingsSliderItem(
         )
     }
 }
+
+/** Wybór kilku pozycji w okienku; zapis po "Zapisz". [emptySummary] – opis, gdy nic nie zaznaczono. */
+@Composable
+fun <T> SettingsMultiChoiceItem(
+    title: String,
+    options: List<Pair<T, String>>,
+    selected: Set<T>,
+    emptySummary: String,
+    allowEmpty: Boolean = true,
+    onSave: (Set<T>) -> Unit
+) {
+    var open by remember { mutableStateOf(false) }
+    val summary = options.filter { it.first in selected }.joinToString(", ") { it.second }.ifEmpty { emptySummary }
+    SettingsItem(title = title, summary = summary, onClick = { open = true })
+    if (open) {
+        var draft by remember { mutableStateOf(selected) }
+        AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text(title) },
+            text = {
+                LazyColumn {
+                    items(options) { (value, label) ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .toggleable(value = value in draft, role = Role.Checkbox) { on ->
+                                    draft = if (on) draft + value else draft - value
+                                }
+                                .padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Checkbox(checked = value in draft, onCheckedChange = null)
+                            Spacer(Modifier.width(12.dp))
+                            Text(label, style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = allowEmpty || draft.isNotEmpty(), onClick = {
+                    onSave(draft)
+                    open = false
+                }) { Text(stringResource(R.string.common_save)) }
+            },
+            dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.common_cancel)) } }
+        )
+    }
+}
