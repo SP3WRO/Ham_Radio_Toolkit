@@ -4,6 +4,7 @@ import io.github.sp3wro.hamradiotoolkit.utils.UiLocale
 import io.github.sp3wro.hamradiotoolkit.utils.polishPlural
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.util.Locale
 
 class PolishTest {
     @Test
@@ -19,8 +20,15 @@ class PolishTest {
 
     @Test
     fun thousandsSeparatorIsNotComma() {
-        val text = String.format(UiLocale, "%,.0f km", 7831.0)
-        assertEquals("7831", text.filter { it.isDigit() })
-        assertEquals(false, text.contains(','))
+        // Test dotyczy polskiego interfejsu, więc nie może zależeć od języka komputera, na którym działa
+        val system = Locale.getDefault()
+        Locale.setDefault(Locale.forLanguageTag("pl-PL"))
+        try {
+            val text = String.format(UiLocale, "%,.0f km", 7831.0)
+            assertEquals("7831", text.filter { it.isDigit() })
+            assertEquals(false, text.contains(','))
+        } finally {
+            Locale.setDefault(system)
+        }
     }
 }
