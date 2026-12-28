@@ -22,6 +22,8 @@ The app requires Android 7.0 or newer. The interface is available in English, Po
 <p>
   <img src="Screenshots/26.12.3_aktywacja_pota_wwff.jpg" alt="POTA/WWFF activation" width="260">
   &nbsp;
+  <img src="Screenshots/26.12.3_statystyki_logu.jpg" alt="Log statistics with confirmed countries" width="260">
+  &nbsp;
   <img src="Screenshots/26.12.3_alerty_dx.jpg" alt="DX alerts" width="260">
   &nbsp;
   <img src="Screenshots/26.12.3_ikony_aprs.jpg" alt="APRS icon picker" width="260">
@@ -232,6 +234,8 @@ Aplikacja wymaga Androida 7.0 lub nowszego. Interfejs jest dostępny po angielsk
 
 <p>
   <img src="Screenshots/26.12.3_aktywacja_pota_wwff.jpg" alt="Aktywacja POTA/WWFF" width="260">
+  &nbsp;
+  <img src="Screenshots/26.12.3_statystyki_logu.jpg" alt="Statystyki logu z krajami potwierdzonymi" width="260">
   &nbsp;
   <img src="Screenshots/26.12.3_alerty_dx.jpg" alt="Alerty DX" width="260">
   &nbsp;
