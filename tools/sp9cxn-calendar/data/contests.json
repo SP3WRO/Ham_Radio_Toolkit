@@ -1,7 +1,7 @@
 {
   "source": "SP9CXN",
   "source_url": "https://sp9cxn.pzk.pl/kalendarz.html",
-  "source_updated": "2026-12-26",
+  "source_updated": "2026-12-28",
   "months": [
     "2026-12",
     "2027-01",
@@ -1287,15 +1287,15 @@
       "end_utc": "2027-01-02T17:00:00Z",
       "start_raw": "02.01.2027 13:00",
       "end_raw": "02.01.2027 17:00",
-      "rules_url": "https://www.rsgbcc.org/hf/rules/2026/rafs.shtml",
-      "rules_pl_url": "https://www-rsgbcc-org.translate.goog/hf/rules/2026/rafs.shtml?_x_tr_sl=auto&_x_tr_tl=pl&_x_tr_hl=pl",
+      "rules_url": "https://www.rsgbcc.org/hf/rules/2027/rafs.shtml",
+      "rules_pl_url": "https://www-rsgbcc-org.translate.goog/hf/rules/2027/rafs.shtml?_x_tr_sl=auto&_x_tr_tl=pl&_x_tr_hl=pl",
       "rules_pl_machine_translated": true,
       "vhf": false,
       "modes": [
         "CW"
       ],
       "unconfirmed": false,
-      "old_rules": true,
+      "old_rules": false,
       "no_ru_by_contacts": true,
       "problems": []
     },
@@ -1670,15 +1670,15 @@
       "end_utc": "2027-01-10T17:00:00Z",
       "start_raw": "10.01.2027 13:00",
       "end_raw": "10.01.2027 17:00",
-      "rules_url": "https://www.rsgbcc.org/hf/rules/2026/rafs.shtml",
-      "rules_pl_url": "https://www-rsgbcc-org.translate.goog/hf/rules/2026/rafs.shtml?_x_tr_sl=auto&_x_tr_tl=pl&_x_tr_hl=pl",
+      "rules_url": "https://www.rsgbcc.org/hf/rules/2027/rafs.shtml",
+      "rules_pl_url": "https://www-rsgbcc-org.translate.goog/hf/rules/2027/rafs.shtml?_x_tr_sl=auto&_x_tr_tl=pl&_x_tr_hl=pl",
       "rules_pl_machine_translated": true,
       "vhf": false,
       "modes": [
         "DIGI"
       ],
       "unconfirmed": false,
-      "old_rules": true,
+      "old_rules": false,
       "no_ru_by_contacts": true,
       "problems": []
     },
@@ -1918,15 +1918,15 @@
       "end_utc": "2027-01-16T17:00:00Z",
       "start_raw": "16.01.2027 13:00",
       "end_raw": "16.01.2027 17:00",
-      "rules_url": "https://www.rsgbcc.org/hf/rules/2026/rafs.shtml",
-      "rules_pl_url": "https://www-rsgbcc-org.translate.goog/hf/rules/2026/rafs.shtml?_x_tr_sl=auto&_x_tr_tl=pl&_x_tr_hl=pl",
+      "rules_url": "https://www.rsgbcc.org/hf/rules/2027/rafs.shtml",
+      "rules_pl_url": "https://www-rsgbcc-org.translate.goog/hf/rules/2027/rafs.shtml?_x_tr_sl=auto&_x_tr_tl=pl&_x_tr_hl=pl",
       "rules_pl_machine_translated": true,
       "vhf": false,
       "modes": [
         "SSB"
       ],
       "unconfirmed": false,
-      "old_rules": true,
+      "old_rules": false,
       "no_ru_by_contacts": true,
       "problems": []
     },
@@ -2062,29 +2062,6 @@
       ],
       "unconfirmed": false,
       "old_rules": false,
-      "no_ru_by_contacts": false,
-      "problems": []
-    },
-    {
-      "id": "577262ee00a6",
-      "name": "RSGB FT4 Contest",
-      "section": "international",
-      "domestic": false,
-      "section_month": 1,
-      "section_year": 2027,
-      "start_utc": "2027-01-18T20:00:00Z",
-      "end_utc": "2027-01-18T22:00:00Z",
-      "start_raw": "18.01.2027 20:00",
-      "end_raw": "18.01.2027 22:00",
-      "rules_url": "https://www.rsgbcc.org/hf/rules/2026/r80m_ft4.shtml",
-      "rules_pl_url": "https://www-rsgbcc-org.translate.goog/hf/rules/2026/r80m_ft4.shtml?_x_tr_sl=auto&_x_tr_tl=pl&_x_tr_hl=pl",
-      "rules_pl_machine_translated": true,
-      "vhf": false,
-      "modes": [
-        "DIGI"
-      ],
-      "unconfirmed": false,
-      "old_rules": true,
       "no_ru_by_contacts": false,
       "problems": []
     },
@@ -2313,6 +2290,29 @@
       "unconfirmed": false,
       "old_rules": false,
       "no_ru_by_contacts": false,
+      "problems": []
+    },
+    {
+      "id": "971cff0528dd",
+      "name": "RSGB FT4 Contest",
+      "section": "international",
+      "domestic": false,
+      "section_month": 1,
+      "section_year": 2027,
+      "start_utc": "2027-01-25T20:00:00Z",
+      "end_utc": "2027-01-25T22:00:00Z",
+      "start_raw": "25.01.2027 20:00",
+      "end_raw": "25.01.2027 22:00",
+      "rules_url": "https://www.rsgbcc.org/hf/rules/2027/r80m_ft4.shtml",
+      "rules_pl_url": "https://www-rsgbcc-org.translate.goog/hf/rules/2027/r80m_ft4.shtml?_x_tr_sl=auto&_x_tr_tl=pl&_x_tr_hl=pl",
+      "rules_pl_machine_translated": true,
+      "vhf": false,
+      "modes": [
+        "DIGI"
+      ],
+      "unconfirmed": false,
+      "old_rules": false,
+      "no_ru_by_contacts": true,
       "problems": []
     },
     {
@@ -3184,8 +3184,8 @@
       "end_utc": "2027-02-13T23:00:00Z",
       "start_raw": "13.02.2027 20:00",
       "end_raw": "13.02.2027 23:00",
-      "rules_url": "https://www.rsgbcc.org/hf/rules/2026/r160m.shtml",
-      "rules_pl_url": "https://www-rsgbcc-org.translate.goog/hf/rules/2026/r160m.shtml?_x_tr_sl=auto&_x_tr_tl=pl&_x_tr_hl=pl",
+      "rules_url": "https://www.rsgbcc.org/hf/rules/2027/r160m.shtml",
+      "rules_pl_url": "https://www-rsgbcc-org.translate.goog/hf/rules/2027/r160m.shtml?_x_tr_sl=auto&_x_tr_tl=pl&_x_tr_hl=pl",
       "rules_pl_machine_translated": true,
       "vhf": true,
       "modes": [
@@ -3193,7 +3193,7 @@
         "SSB"
       ],
       "unconfirmed": false,
-      "old_rules": true,
+      "old_rules": false,
       "no_ru_by_contacts": true,
       "problems": []
     },
@@ -3288,6 +3288,29 @@
       "unconfirmed": false,
       "old_rules": false,
       "no_ru_by_contacts": false,
+      "problems": []
+    },
+    {
+      "id": "12902d2ebd0c",
+      "name": "RSGB FT4 Contest",
+      "section": "international",
+      "domestic": false,
+      "section_month": 2,
+      "section_year": 2027,
+      "start_utc": "2027-02-15T20:00:00Z",
+      "end_utc": "2027-02-15T22:00:00Z",
+      "start_raw": "15.02.2027 20:00",
+      "end_raw": "15.02.2027 22:00",
+      "rules_url": "https://www.rsgbcc.org/hf/rules/2027/r80m_ft4.shtml",
+      "rules_pl_url": "https://www-rsgbcc-org.translate.goog/hf/rules/2027/r80m_ft4.shtml?_x_tr_sl=auto&_x_tr_tl=pl&_x_tr_hl=pl",
+      "rules_pl_machine_translated": true,
+      "vhf": false,
+      "modes": [
+        "DIGI"
+      ],
+      "unconfirmed": false,
+      "old_rules": false,
+      "no_ru_by_contacts": true,
       "problems": []
     },
     {
@@ -3554,29 +3577,6 @@
       "unconfirmed": false,
       "old_rules": false,
       "no_ru_by_contacts": false,
-      "problems": []
-    },
-    {
-      "id": "0caa2c95abe0",
-      "name": "RSGB FT4 Contest",
-      "section": "international",
-      "domestic": false,
-      "section_month": 2,
-      "section_year": 2027,
-      "start_utc": "2027-02-22T20:00:00Z",
-      "end_utc": "2027-02-22T22:00:00Z",
-      "start_raw": "22.02.2027 20:00",
-      "end_raw": "22.02.2027 22:00",
-      "rules_url": "https://www.rsgbcc.org/hf/rules/2026/r80m_ft4.shtml",
-      "rules_pl_url": "https://www-rsgbcc-org.translate.goog/hf/rules/2026/r80m_ft4.shtml?_x_tr_sl=auto&_x_tr_tl=pl&_x_tr_hl=pl",
-      "rules_pl_machine_translated": true,
-      "vhf": false,
-      "modes": [
-        "DIGI"
-      ],
-      "unconfirmed": false,
-      "old_rules": true,
-      "no_ru_by_contacts": true,
       "problems": []
     },
     {
@@ -4730,8 +4730,8 @@
       "problems": []
     },
     {
-      "id": "a4bbb6cb7a97",
-      "name": "RSGB FT4 Contes",
+      "id": "eab1bdc2cfb7",
+      "name": "RSGB FT4 Contest",
       "section": "international",
       "domestic": false,
       "section_month": 3,
@@ -4740,16 +4740,16 @@
       "end_utc": "2027-03-15T22:00:00Z",
       "start_raw": "15.03.2027 20:00",
       "end_raw": "15.03.2027 22:00",
-      "rules_url": "https://www.rsgbcc.org/hf/rules/2026/r80m_ft4.shtml",
-      "rules_pl_url": "https://www-rsgbcc-org.translate.goog/hf/rules/2026/r80m_ft4.shtml?_x_tr_sl=auto&_x_tr_tl=pl&_x_tr_hl=pl",
+      "rules_url": "https://www.rsgbcc.org/hf/rules/2027/r80m_ft4.shtml",
+      "rules_pl_url": "https://www-rsgbcc-org.translate.goog/hf/rules/2027/r80m_ft4.shtml?_x_tr_sl=auto&_x_tr_tl=pl&_x_tr_hl=pl",
       "rules_pl_machine_translated": true,
       "vhf": false,
       "modes": [
         "DIGI"
       ],
       "unconfirmed": false,
-      "old_rules": true,
-      "no_ru_by_contacts": false,
+      "old_rules": false,
+      "no_ru_by_contacts": true,
       "problems": []
     },
     {
